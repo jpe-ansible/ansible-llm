@@ -1,0 +1,65 @@
+---
+# Loads the published infrastructure inventory and adds the containers this
+# repository works with. Managed hosts never live in the static inventory.
+- name: Load infrastructure inventory
+  hosts: localhost
+  become: false
+  gather_facts: false
+  tags: always
+  vars:
+    ansible_become: false
+    ansible_python_interpreter: auto_silent
+  tasks:
+    - name: Resolve the published inventory
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+      vars:
+        inventory_resolve_required_keys: [constants, containers, nodes, domain, cache_proxy_urls]
+
+    - name: Require the values the router and the package installs read
+      ansible.builtin.assert:
+        that:
+          - tofu_data.constants.service_ports is defined
+          - tofu_data.constants.llm_router_probe_paths.keys() | sort == ['liveliness', 'readiness']
+          - >-
+            tofu_data.constants.llm_router_probe_paths.values()
+            | reject('match', '/') | list | length == 0
+          - tofu_data.cache_proxy_urls.apt_cache | length > 0
+        fail_msg: >-
+          The published inventory lacks a service port, a router probe path or an APT cache
+          address. Publish it again from the infrastructure repository.
+        quiet: true
+
+    - name: Refuse the live medium GPU guest in the container-trial opt-in
+      ansible.builtin.import_tasks: load_tofu/refuse_container_trial_live_guest.yml
+
+    - name: Add the containers this repository works with
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+        tasks_from: add_containers
+      vars:
+        inventory_resolve_container_groups:
+          llm_router_group: [llm-router]
+          llm_redis_group: [llm-redis]
+          nvidia_gpu_group: [nvidia-gpu]
+          llm_vllm_group: [llm-vllm]
+          llm_classify: [llm-gpu-classify]
+          # Every guest that serves a model; add_llm_groups.yml picks its engine's groups.
+          llm_serving_api_group: [llm-fast]
+          # The router's configuration names these; no play here changes them.
+          crawl4ai_group: [crawl4ai]
+          freellmapi_group: [freellmapi]
+          hermes_agent_group: [hermes-agent]
+
+    - name: Add the groups and values that depend on the serving engine
+      ansible.builtin.import_tasks: load_tofu/add_llm_groups.yml
+
+    - name: Add selected profile guests to their engine's group
+      ansible.builtin.import_tasks: load_tofu/add_profile_guest_groups.yml
+
+    - name: Give every host the published inventory
+      ansible.builtin.set_fact:
+        tofu_data: "{{ tofu_data }}"
+      delegate_to: "{{ item }}"
+      delegate_facts: true
+      loop: "{{ groups.lxc_containers }}"

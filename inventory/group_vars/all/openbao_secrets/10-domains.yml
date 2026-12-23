@@ -1,0 +1,256 @@
+---
+# Repository-owned domain and path data for dryvist.homelab.openbao_secrets.
+# Field rules (optional, enabled, mount): docs/OPENBAO_SECRET_DOMAINS.md.
+_openbao_secrets_static_optional_domains:
+  - ai-public   # AppRole/policy on secret/data/ai/public/* not provisioned yet
+  - ai-runner   # CIDR-bound runner AppRole not provisioned yet
+  - hermes      # AppRole credentials not provisioned yet
+  - hermes-private # second Hermes identity has an independent AppRole
+  - donna       # named agent identities; features stay presence-gated until seeded
+  - jarvis
+  - clickhouse  # AppRole/policy is not provisioned yet in ansible-proxmox-apps.
+                #   This domain is prefetched for clickhouse_group and remains optional.
+  - clickhouse-wall  # AppRole/policy declared in asm v0.65.0, not applied yet. DELETE once applied.
+
+# One entry per resource-domain identity this Ansible converge fetches for.
+# Each domain's role_id/secret_id come from its own env vars — sourced from
+# the operator's keychain-backed resolver on macOS, or a root-only systemd
+# credential on Linux (never a shared/broad credential). Add a domain here as
+# new consumer roles are wired to read bao-first; each needs a matching
+# AppRole + policy in ansible-proxmox-apps' roles/openbao
+# (`openbao_approles`/`openbao_policies`) — the OpenBao server config stays
+# in that repo; this repo only CONSUMES the local-llm domain.
+# The static domain list is its two parts concatenated, in order: the fleet and runtime domains
+# below, then _openbao_secrets_static_domains_identities in 10-domains-identities.yml.
+_openbao_secrets_static_domains: >-
+  {{ _openbao_secrets_static_domains_fleet
+     + _openbao_secrets_static_domains_identities }}
+_openbao_secrets_static_domains_fleet:
+  # Apps domain — non-Hermes-identity app credentials generated at source by
+  # ansible-proxmox-apps' roles/openbao, next to the other app DB/auth
+  # credentials this repo's Docker-in-LXC roles consume.
+  - name: apps
+    paths:
+      - apps/hindsight  # hindsight_db_password, hindsight_cp_access_key (+ replication),
+                        #   hindsight_api_key, hindsight_llm_router_key
+      - apps/llm-router # llm_router_db_password — the router's login on the ai-VLAN Postgres
+                        #   cluster Hindsight uses; read at both ends (postgres_ai_group.yml)
+                        #   so the field cannot drift. NOT ai/llm-router (the Redis password).
+      - apps/hermes-ui  # hermes_ui_workspace_password, hermes_ui_hermes_api_token,
+                        #   hermes_ui_mission_control_auth_user/_auth_pass
+      - apps/authelia   # authelia_oidc_{litellm,phoenix}_client_secret — the
+                        #   shared OIDC client-secret path, consumed by llm_router
+                        #   generic-OIDC SSO (65-oidc.yml) and phoenix_docker.
+      # Per-caller router keys; contract in roles/llm_router/tasks/seed-keys.yml.
+      - {path: apps/github-actions, optional: true}
+      - {path: apps/evals, optional: true}
+      # Event-triggered agent flows use independent, local-only keys so each
+      # flow has a separate revoke point and router trace identity.
+      - {path: apps/github-actions-ci-fix, optional: true}
+      - {path: apps/github-actions-pr-review, optional: true}
+      # Off until the apps policy grants the converge read (asm openhands app
+      # secrets applied); a 403 fails every converge that reads this domain.
+      - path: apps/openhands
+        optional: true
+        enabled: "{{ llm_router_openhands_key_enabled | default(false) | bool }}"
+      # Fetched only once the apps side grants the read (the row plus one
+      # provisioning run): a 403 is a policy gap the fail-loud gate never
+      # tolerates, so the path is off until llm_router_oss_ci_key_enabled.
+      - path: apps/github-actions-oss
+        optional: true
+        enabled: "{{ llm_router_oss_ci_key_enabled | default(false) | bool }}"
+      # The Hatchet work-loop worker's router key uses the secret-path grammar.
+      - service: llm-router
+        instance: hatchet-work-loop
+        access: ro
+        optional: true
+        enabled: "{{ llm_router_hatchet_work_loop_key_enabled | default(false) | bool }}"
+      # The opt-in free-tier gateway caller's router key.
+      - service: llm-router
+        instance: freellmapi
+        access: ro
+        optional: true
+      - {path: apps/open-webui, optional: true}
+      - {path: apps/langgraph, optional: true}
+      # Langflow's local router key; absent until the shared seed is converged.
+      - {path: apps/langflow, optional: true}
+      # Optional: each role falls back to its environment variable.
+      - {path: apps/crawl4ai, optional: true}
+      - {path: apps/searxng, optional: true}
+      - path: apps/next-ai-drawio
+        optional: true
+        enabled: >-
+          {{ (groups.get('next_ai_drawio_group', []) | length == 1)
+             and (openbao_secrets_active_groups | default([])
+                  | intersect(['next_ai_drawio_group', 'llm_router_group']) | length > 0) }}
+      - {path: apps/n8n, optional: true}
+      # Home Assistant's router key uses the secret-path grammar.
+      - service: llm-router
+        instance: homeassistant
+        access: ro
+        optional: true
+        enabled: "{{ llm_router_homeassistant_key_enabled | default(false) | bool }}"
+      - {path: apps/zammad, optional: true}
+      - {path: apps/grafana-llm, optional: true}
+      - {path: apps/agentgateway, optional: true}
+      # AGENTMAIL_ADMIN_API_KEY for the agentgateway catalog's agentmail server
+      # (18-mcp-catalog.yml); an absent key leaves the server out of the catalog.
+      - {mount: admin, path: ext-ai/agentmail/main/management, optional: true}
+      - {path: apps/dify, optional: true}
+      - {path: apps/llamaindex, optional: true}
+      - {path: apps/langfuse, optional: true}
+      # The direct-only key is used by router routes across GPU profile drains.
+      - path: apps/benchmark
+        optional: true
+        enabled: "{{ inventory_hostname in (groups['llm_router_group'] | default([])) }}"
+      # Workstation-client router keys: each path is a key alias in 56-virtual-keys.yml.
+      - {path: apps/opencode, optional: true}
+      - {path: apps/raycast, optional: true}
+      - {path: apps/codex, optional: true}
+      - {path: apps/cursor, optional: true}
+      - {path: apps/claude-code, optional: true}
+      - {path: apps/litellm-local, optional: true}
+      - {path: apps/litellm-local-workstation, optional: true}
+      - {path: apps/litellm-local-fusion, optional: true}
+      - {path: apps/litellm-local-chatgpt-relay, optional: true}
+      # Enabled by default; the optional read skips key creation when no value exists.
+      - path: apps/local-cli
+        optional: true
+        enabled: "{{ llm_router_local_cli_key_enabled | default(false) | bool }}"
+      # One per Hermes operating profile, including the implicit `default`
+      # profile — path names match _llm_router_hermes_profile_keys' alias
+      # field exactly ('hermes-' ~ profile name, same file).
+      - path: apps/pepper
+        enabled: "{{ (llm_router_agent_key_enabled | default({})).get('pepper', false) | bool }}"
+      - {path: apps/hermes-default, optional: true}
+      - {path: apps/hermes-private, optional: true}
+      - {path: apps/hermes-splunk-admin, optional: true}
+      - {path: apps/hermes-homelab-admin, optional: true}
+      - {path: apps/hermes-github-maint, optional: true}
+      - {path: apps/agy, optional: true}
+      - {path: apps/donna, optional: true}
+      - path: apps/jarvis
+        optional: true
+        enabled: "{{ llm_router_jarvis_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-vikunja-clerk
+        optional: true
+        enabled: "{{ llm_router_hermes_vikunja_clerk_key_enabled | default(false) | bool }}"
+      # One leaf per tracker agent profile, all behind the one variants switch.
+      - path: apps/hermes-vikunja-clerk-workstation
+        optional: true
+        enabled: &tracker_variants >-
+          {{ llm_router_hermes_vikunja_clerk_variants_enabled | default(false) | bool }}
+      - {path: apps/hermes-vikunja-clerk-hermes, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-pepper, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-untrusted, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-jobs, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-inbox, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-openhands, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-triage, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-nightly, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-windows, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-clerk-acceptance, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-triage-acceptance, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-nightly-acceptance, optional: true, enabled: *tracker_variants}
+      - {path: apps/hermes-vikunja-windows-acceptance, optional: true, enabled: *tracker_variants}
+      # One leaf per Slack clerk profile: the base behind its key switch, variants behind theirs.
+      - path: apps/hermes-slack-clerk
+        optional: true
+        enabled: "{{ llm_router_hermes_slack_clerk_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-slack-clerk-workstation
+        optional: true
+        enabled: &slack_variants >-
+          {{ llm_router_hermes_slack_clerk_variants_enabled | default(false) | bool }}
+      - {path: apps/hermes-slack-clerk-hermes, optional: true, enabled: *slack_variants}
+      - {path: apps/hermes-slack-clerk-pepper, optional: true, enabled: *slack_variants}
+      - {path: apps/hermes-slack-clerk-openhands, optional: true, enabled: *slack_variants}
+      - {path: apps/hermes-slack-clerk-jobs, optional: true, enabled: *slack_variants}
+      # These profile-key buckets are in the apps read policy. The optional
+      # entries let an absent key stay empty until it is seeded.
+      - path: apps/hermes-vikunja-pm
+        optional: true
+        enabled: "{{ llm_router_hermes_vikunja_pm_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-ansible-code
+        optional: true
+        enabled: "{{ llm_router_hermes_ansible_code_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-zammad-ops
+        optional: true
+        enabled: "{{ llm_router_hermes_zammad_ops_key_enabled | default(false) | bool }}"
+      - mount: int
+        path: llm-router/youtrack-clerk/rw
+        optional: true
+        enabled: "{{ llm_router_hermes_youtrack_clerk_key_enabled | default(false) | bool }}"
+      - mount: int
+        path: llm-router/youtrack-clerk-eval-medium/rw
+        optional: true
+        enabled: "{{ llm_router_hermes_youtrack_clerk_eval_medium_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-zammad-clerk
+        optional: true
+        enabled: "{{ llm_router_hermes_zammad_clerk_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-semaphore-converge
+        optional: true
+        enabled: "{{ llm_router_hermes_semaphore_converge_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-web-reader
+        optional: true
+        enabled: "{{ llm_router_hermes_web_reader_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-orchestrator
+        optional: true
+        enabled: "{{ llm_router_hermes_orchestrator_key_enabled | default(false) | bool }}"
+      - path: apps/recorder
+        optional: true
+        enabled: "{{ llm_router_recorder_key_enabled | default(false) | bool }}"
+      - path: apps/judge
+        optional: true
+        enabled: "{{ llm_router_judge_key_enabled | default(false) | bool }}"
+      - path: apps/hermes-eval
+        optional: true
+        enabled: "{{ llm_router_hermes_eval_key_enabled | default(false) | bool }}"
+      - {path: apps/zcode, optional: true}
+      - {path: apps/qwen-code, optional: true}
+      # A missing sandbox-agent router-key path is skipped like other optional apps.
+      - {path: apps/sandbox-agent-router, optional: true}
+      - {path: apps/lane-walk-probe, optional: true}
+      # The job bucket: the router enables the zcode, opencode and qwen-code
+      # keys only when the bucket's *_ROUTER_KEY field equals the key's own
+      # source field (56a-target-keys.yml).
+      - {path: apps/open-llm, optional: true}
+      - {path: apps/prometheus, optional: true}
+      - {path: apps/glance, optional: true}
+      - path: apps/docs-router-snapshot
+        optional: true
+        enabled: "{{ llm_router_docs_router_snapshot_key_enabled | default(false) | bool }}"
+      # Route-only signing secret shared by the Vikunja task webhook and its Hermes route.
+      - {path: apps/vikunja-task-webhook, optional: true}
+  # Public (non-secret) fabric coordination data. Read-only, own least-privilege AppRole (NOT local-llm's
+  # broader ai/* grant): this domain's role_id/secret_id is also handed to
+  # CONSUMER GUESTS (hermes_agent, open_webui — see their *_brain_sync_* vars)
+  # for a runtime poll, and a guest holding a live copy of local-llm's
+  # credential could pull every OTHER ai/* secret. Needs a companion AppRole +
+  # read-only policy on secret/data/ai/public/* in ansible-proxmox-apps'
+  # roles/openbao before this domain resolves live.
+  - name: ai-public
+    paths:
+      - ai/public/brain  # active_model — the runtime fabric-brain override;
+                          #   see inventory/group_vars/all/ (ai_default_model)
+                          #   and roles/hermes_agent + roles/open_webui brain-sync.
+  # AI runner domain — the pooled agent guests (agent_guest role).
+  # Own least-privilege AppRole, CIDR-bound to the runner guest's fixed IP (the
+  # secret_id is bound to that guest's reservation). Reads only the queue token
+  # + the third-party model-provider keys the runner needs — NOT local-llm's
+  # broad ai/* grant. Needs a matching CIDR-bound AppRole + read-only policy on
+  # these paths in ansible-proxmox-apps' roles/openbao (openbao_approles/
+  # openbao_policies) before it resolves live; until then it no-ops (role_id/
+  # secret_id envs unset) and the role falls back to env secrets.
+  - name: ai-runner
+    paths:
+      - ai/vikunja          # VIKUNJA_API_TOKEN — the dispatch-queue credential
+      # optional: these two vendor keys are seeded only when the paid-provider
+      # feature is enabled, so the path legitimately does not exist yet. A 404
+      # is skipped with a visible warning; a 403 or any other error still
+      # fails. Verified 404 against the live store 2026-09-02.
+      - mount: "{{ openbao_secrets_ai_api_key_mount }}"
+        path: "{{ openbao_secrets_ai_api_key_path_prefix }}/anthropic"  # ANTHROPIC_API_KEY
+        optional: true
+      - mount: "{{ openbao_secrets_ai_api_key_mount }}"
+        path: "{{ openbao_secrets_ai_api_key_path_prefix }}/openai"     # OPENAI_API_KEY
+        optional: true

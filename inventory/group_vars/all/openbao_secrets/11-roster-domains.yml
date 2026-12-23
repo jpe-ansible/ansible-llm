@@ -1,0 +1,262 @@
+---
+# The YouTrack URL leaf every YouTrack client reads, named by service.
+openbao_secrets_youtrack_url_path: {config: true, service: youtrack, instance: main}
+
+# These paths extend runtime-only identity domains selected from the agent roster.
+openbao_secrets_agent_extra_paths:
+  pepper: >-
+    {{ [
+         {'service': 'slack', 'instance': 'pepper', 'access': 'rw'},
+         {'config': true, 'service': 'slack', 'instance': 'pepper'},
+         {'service': 'firecrawl', 'instance': 'pepper', 'access': 'ro'},
+         {'zone': 'ext-saas', 'service': 'grafana-cloud', 'instance': 'main', 'access': 'rw'},
+         {'mount': openbao_secrets_kv_mount, 'path': 'apps/pepper'}
+       ] }}
+  donna: >-
+    {{ [
+         {'config': true, 'service': 'slack', 'instance': 'donna'}
+       ] }}
+  jarvis: >-
+    {{ [
+         {'config': true, 'service': 'slack', 'instance': 'jarvis'},
+         {'zone': 'int', 'service': 'homeassistant', 'instance': 'mcp', 'access': 'rw'},
+         {'zone': 'int', 'service': 'bambuddy', 'instance': 'mcp', 'access': 'rw'}
+       ] }}
+  hermes: >-
+    {{ [
+         {'config': true, 'service': 'slack', 'instance': 'hermes'}
+       ] + ([
+         {'zone': 'int', 'service': 'youtrack', 'instance': 'youtrack-clerk', 'access': 'rw'},
+         {'zone': 'ext-slack', 'service': 'youtrack-clerk', 'instance': 'main', 'access': 'rw'},
+         {'config': true, 'service': 'slack', 'instance': 'youtrack-clerk'},
+         openbao_secrets_youtrack_url_path
+       ] if hermes_youtrack_clerk_plugins_enabled | default(false) | bool else []) }}
+
+# Match the Hermes runtime play and task tags before its always-tagged prerequisites run.
+openbao_secrets_agent_runtime_selected: >-
+  {%- set play_tags = ['hermes_agent', 'agent', 'ai', 'llm'] -%}
+  {%- set task_tags = ['hermes_runtime_install', 'hermes_content_scripts', 'hermes_config',
+        'hermes_profiles_env', 'hermes_patches', 'hermes_crons', 'hermes_units_gateways',
+        'hermes_agent_logging', 'hermes_delivery_probe'] -%}
+  {#- never-tagged entry points: they run only when a launch names them, never under all -#}
+  {%- set never_tags = ['hermes_cron_doctor', 'hermes_soul_drill'] -%}
+  {%- set run_tags = ansible_run_tags | default(['all']) -%}
+  {%- set skip_tags = ansible_skip_tags | default([]) -%}
+  {%- set selected_tasks = task_tags | difference(skip_tags) -%}
+  {{ (skip_tags | intersect(['all', 'tagged'] + play_tags) | length == 0)
+     and ((run_tags | intersect(['all', 'tagged'] + play_tags) | length > 0 and selected_tasks | length > 0)
+          or run_tags | intersect(selected_tasks + never_tags | difference(skip_tags)) | length > 0) }}
+
+# These variables narrow mapped Hermes component-tag runs to their shared domains;
+# any other tag or host keeps every domain. tags_required, which the *-tags templates
+# always pass to their refusal play, selects no secret read and is ignored.
+openbao_secrets_hermes_tag_domains:
+  hermes_config: [apps, local-llm]
+  hermes_crons: [local-llm]
+  hermes_profiles_env: [apps, local-llm]
+
+openbao_secrets_hermes_scoped_domains: >-
+  {%- set run_tags = ansible_run_tags | default([]) | reject('equalto', 'tags_required') | list -%}
+  {%- set tag_domains = openbao_secrets_hermes_tag_domains -%}
+  {%- set scoped_domains = [] -%}
+  {%- if run_tags | length > 0
+        and 'all' not in run_tags
+        and 'tagged' not in run_tags
+        and run_tags | difference(tag_domains.keys() | list) | length == 0
+        and ansible_skip_tags | default([]) | length == 0
+        and ansible_play_hosts_all | default([]) | length > 0
+        and ansible_play_hosts_all | default([])
+            | difference((groups | default({})).get('hermes_agent_group', [])) | length == 0 -%}
+    {%- for tag, domains_for_tag in tag_domains.items() if tag in run_tags -%}
+      {%- for domain in domains_for_tag -%}
+        {%- if domain not in scoped_domains -%}
+          {%- set _ = scoped_domains.append(domain) -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {{ scoped_domains }}
+
+# Each roster identity gets its own AppRole domain; the shared role derives its
+# OPENBAO_APPROLE_<NAME>_ROLE_ID/_SECRET_ID variables from the domain name.
+# The agentgateway-agent-keys reader domain covers every gateway key holder
+# (`ai_agent_gateway_key_fields`: roster agents plus registry callers enabled
+# for gateway keys), with one optional secret leaf each. Legacy callers use
+# apps/<caller>-gw; the override below declares callers using another mount.
+# The gateway role still asserts roster keys before it deploys; agent roles can
+# keep their direct path until a key is seeded.
+# The agent-evals gateway key read stays off until the agentgateway-agent-keys
+# policy grants int agentgateway/agent-evals/rw.
+agentgateway_agent_evals_key_enabled: false
+openbao_secrets_gateway_key_path_overrides:
+  agent-evals:
+    mount: int
+    path: agentgateway/agent-evals/rw
+    optional: true
+    # Off until the agentgateway-agent-keys policy grants this int read.
+    enabled: "{{ agentgateway_agent_evals_key_enabled | default(false) | bool }}"
+openbao_secrets_optional_domains: >-
+  {%- set optional_domains = _openbao_secrets_static_optional_domains.copy() -%}
+  {%- if ai_agents | default({}) -%}
+    {%- set _ = optional_domains.append('llm-router-agent-keys') -%}
+  {%- endif -%}
+  {%- if ai_agent_gateway_key_fields | default({}) -%}
+    {%- set _ = optional_domains.append('agentgateway-agent-keys') -%}
+  {%- endif -%}
+  {%- for reader in openbao_app_agent_tier_reader_domains -%}
+    {%- set _ = optional_domains.append(reader.name) -%}
+  {%- endfor -%}
+  {{ optional_domains }}
+
+# A roster agent's own domain is fetched by the router, by its guest-backed
+# runtime, or by its matching Hermes runtime when it has extra paths.
+openbao_secrets_domain_groups: >-
+  {%- set by_domain = {} -%}
+  {%- set extra_paths = openbao_secrets_agent_extra_paths | default({}) -%}
+  {%- for agent_name, agent in (ai_agents | default({})).items() -%}
+    {%- set groups = (['hermes_agent_group'] if agent_name in extra_paths else ['llm_router_group'])
+          + (['hermes_agent_group'] if agent.container | default(none) else []) -%}
+    {%- set _ = by_domain.update({agent_name: groups | unique | list}) -%}
+  {%- endfor -%}
+  {%- for agent_name in openbao_secrets_extra_path_identities | default([]) -%}
+    {%- set _ = by_domain.update({agent_name: ['hermes_agent_group']}) -%}
+  {%- endfor -%}
+  {#- The wall reader's static domain is read only by the ClickHouse guest's play. -#}
+  {%- set _ = by_domain.update({'clickhouse-wall': ['clickhouse_group']}) -%}
+  {{ by_domain }}
+
+# Remove owned MCP paths from static legacy domains before adding roster domains.
+openbao_secrets_domains: >-
+  {%- set selected_identities = [] -%}
+  {%- if openbao_secrets_agent_runtime_selected | default(false) -%}
+    {%- for host in ansible_play_hosts_all | default([]) -%}
+      {%- set identity = hostvars[host].hermes_agent_identity | default('') -%}
+      {%- if identity -%}
+        {%- set _ = selected_identities.append(identity) -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- set owners = ai_agent_owner | default({}) -%}
+  {%- set domains = [] -%}
+  {%- set extra_paths_by_agent = openbao_secrets_agent_extra_paths | default({}) -%}
+  {%- for domain in _openbao_secrets_static_domains -%}
+    {%- set paths = [] -%}
+    {%- for path in domain.paths -%}
+      {%- set kv_path = path.get('path', '') if path is mapping else path -%}
+      {%- if not (kv_path.startswith('ai/mcp/') and kv_path[7:] in owners) -%}
+        {%- set _ = paths.append(path) -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- set extra_paths = extra_paths_by_agent.get(domain.name) -%}
+    {%- if extra_paths -%}
+      {%- if domain.name in selected_identities and openbao_secrets_agent_runtime_selected | bool -%}
+        {%- for extra_path in extra_paths | list -%}
+          {%- if extra_path not in paths -%}
+            {%- set _ = paths.append(extra_path) -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endif -%}
+    {#- A roster entry's secret_paths lists extra leaves its own policy grants. -#}
+    {%- set roster_agent = (ai_agents | default({})).get(domain.name) -%}
+    {%- if roster_agent is mapping and domain.name in selected_identities
+          and openbao_secrets_agent_runtime_selected | bool -%}
+      {%- for secret_path in roster_agent.secret_paths | default([]) -%}
+        {%- if secret_path not in paths -%}
+          {%- set _ = paths.append(secret_path) -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {%- set legacy_domain = domain.copy() -%}
+    {%- set _ = legacy_domain.update({'paths': paths}) -%}
+    {%- set _ = domains.append(legacy_domain) -%}
+  {%- endfor -%}
+  {%- for reader in openbao_app_agent_tier_reader_domains -%}
+    {%- set _ = domains.append({'name': reader.name, 'paths': [
+        {'mount': openbao_agent_tier_mount, 'path': reader.path, 'optional': true}]}) -%}
+  {%- endfor -%}
+  {%- set agents = ai_agents | default({}) -%}
+  {%- set router_paths = [] -%}
+  {%- set gateway_paths = [] -%}
+  {%- for agent_name, agent in agents.items() -%}
+    {%- set extra_paths = extra_paths_by_agent.get(agent_name) -%}
+    {%- if agent_name in extra_paths_by_agent -%}
+      {#- An extra-path entry marks an identity domain that only its selected Hermes runtime reads. -#}
+      {%- set has_app_path = extra_paths | select('mapping') | selectattr('path', 'defined')
+            | selectattr('path', 'equalto', 'apps/' ~ agent_name) | list | length > 0 -%}
+      {%- set paths = extra_paths | list -%}
+      {%- if not has_app_path -%}
+        {%- set paths = ['apps/' ~ agent_name] + paths -%}
+      {%- endif -%}
+      {%- if agent_name in selected_identities and openbao_secrets_agent_runtime_selected | bool -%}
+        {%- for secret_path in agent.secret_paths | default([]) -%}
+          {%- if secret_path not in paths -%}
+            {%- set _ = paths.append(secret_path) -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if agent_name in selected_identities and openbao_secrets_agent_runtime_selected | bool
+            and agent_name not in domains | map(attribute='name') | list -%}
+        {%- set _ = domains.append({'name': agent_name, 'paths': paths, 'required': true}) -%}
+      {%- endif -%}
+    {%- else -%}
+    {#- Only a guest-backed agent's runtime reads ai/<agent> (hermes_agent_group settings). Every
+        field it reads there is optional and no roster seed creates the leaf, so a 404 is not fatal. -#}
+    {%- set paths = ([{'path': 'ai/' ~ agent_name, 'optional': true}] if agent.container | default(none) else [])
+                    + ['apps/' ~ agent_name] -%}
+    {%- set _ = paths.append({'path': 'apps/' ~ agent_name ~ '-gw', 'optional': true}) -%}
+    {%- set _ = router_paths.append('apps/' ~ agent_name) -%}
+    {%- for slug in agent.owns | default([]) -%}
+      {%- set _ = paths.append('ai/mcp/' ~ slug) -%}
+    {%- endfor -%}
+    {%- if agent_name in selected_identities and openbao_secrets_agent_runtime_selected | bool -%}
+      {%- for secret_path in agent.secret_paths | default([]) -%}
+        {%- if secret_path not in paths -%}
+          {%- set _ = paths.append(secret_path) -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {#- A container-less agent that owns nothing has no consumer of its own domain: the router
+        reads apps/<agent> via llm-router-agent-keys and the gateway reads apps/<agent>-gw via
+        agentgateway-agent-keys, so it gets no required AppRole login of its own. -#}
+    {%- if agent.container | default(none) or agent.owns | default([]) -%}
+      {%- set _ = domains.append({'name': agent_name, 'paths': paths, 'required': true}) -%}
+    {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- for agent_name in openbao_secrets_extra_path_identities | default([]) -%}
+    {%- set extra_paths = extra_paths_by_agent.get(agent_name) -%}
+    {#- An extra-path identity domain is read by its selected Hermes runtime. -#}
+    {%- set has_app_path = extra_paths | select('mapping') | selectattr('path', 'defined')
+          | selectattr('path', 'equalto', 'apps/' ~ agent_name) | list | length > 0 -%}
+    {%- set paths = extra_paths | list -%}
+    {%- if not has_app_path -%}
+      {%- set paths = ['apps/' ~ agent_name] + paths -%}
+    {%- endif -%}
+    {%- if agent_name in selected_identities and openbao_secrets_agent_runtime_selected | bool
+          and agent_name not in domains | map(attribute='name') | list -%}
+      {%- set _ = domains.append({'name': agent_name, 'paths': paths, 'required': true}) -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- set gateway_path_overrides = openbao_secrets_gateway_key_path_overrides | default({}) -%}
+  {%- for caller_name in ai_agent_gateway_key_fields | default({}) -%}
+    {#- A registry caller's leaf may not be seeded yet: a 404 leaves it keyless, so it gets no bank. -#}
+    {%- set leaf = 'apps/' ~ caller_name ~ '-gw' -%}
+    {%- set legacy_path = {'path': leaf, 'optional': true} -%}
+    {%- set _ = gateway_paths.append(gateway_path_overrides.get(caller_name, legacy_path)) -%}
+  {%- endfor -%}
+  {%- if agents -%}
+    {%- set _ = domains.append({'name': 'llm-router-agent-keys', 'paths': router_paths}) -%}
+  {%- endif -%}
+  {%- if gateway_paths -%}
+    {%- set _ = domains.append({'name': 'agentgateway-agent-keys', 'paths': gateway_paths}) -%}
+  {%- endif -%}
+  {#- A scoped Hermes component run keeps its shared domains plus each host's identity domain. -#}
+  {%- if openbao_secrets_hermes_scoped_domains | default([]) | length > 0 -%}
+    {%- set _keep = openbao_secrets_hermes_scoped_domains | list -%}
+    {%- for host in ansible_play_hosts_all -%}
+      {%- set _ = _keep.append(hostvars[host].hermes_agent_identity | default('hermes', true)) -%}
+    {%- endfor -%}
+    {%- set domains = domains | selectattr('name', 'in', _keep) | list -%}
+  {%- endif -%}
+  {{ domains }}

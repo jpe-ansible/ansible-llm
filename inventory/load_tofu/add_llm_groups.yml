@@ -1,0 +1,109 @@
+---
+# Groups and host values a tag list alone can't give: they depend on the published
+# GPU engine selector, on tags a guest must not have, or on a published constant.
+- name: Read the engine selector and the guests that declare an engine
+  ansible.builtin.set_fact:
+    llm_engine_selector: "{{ tofu_data.llm_gpu_engine | default('llama_cpp') }}"
+    llm_engine_members: >-
+      {{ tofu_data.containers | dict2items
+         | selectattr('value.llm_gpu_engine_identity', 'defined')
+         | selectattr('value.llm_gpu_engine_identity', 'in', ['llama_cpp', 'vllm', 'sglang', 'strata']) }}
+
+- name: Require a known selector and one started guest that matches it
+  ansible.builtin.assert:
+    that:
+      - llm_engine_selector in ['llama_cpp', 'vllm', 'sglang', 'strata']
+      - >-
+        llm_engine_members | length == 0
+        or (engines | unique | length == engines | length
+            and ['llama_cpp', 'vllm'] | difference(engines) | length == 0
+            and started == [llm_engine_selector])
+    fail_msg: >-
+      The published GPU engine guests must be none, or one each for llama_cpp and vllm with
+      optional sglang and strata guests, and only the selected one may be started.
+    quiet: true
+  vars:
+    engines: "{{ llm_engine_members | map(attribute='value.llm_gpu_engine_identity') }}"
+    started: >-
+      {{ llm_engine_members | selectattr('value.started', 'equalto', true)
+         | map(attribute='value.llm_gpu_engine_identity') }}
+
+- name: Add the engine groups and the values the roles read
+  ansible.builtin.add_host:
+    name: "{{ item }}"
+    groups: "{{ llm_groups }}"
+    # The shared mounts of the model store, empty when the guest has none.
+    container_models_mount_path: "{{ guest.models_mount_path | default('', true) }}"
+    container_models_cache_mount_path: "{{ guest.models_cache_mount_path | default('', true) }}"
+    container_models_origin_mount_path: "{{ guest.models_origin_mount_path | default('', true) }}"
+    container_models_origin_mount_read_only: "{{ read_only }}"
+    # A host value outranks the group's, so a guest without its own label gets none here.
+    llm_gpu_accelerator: "{{ guest.llm_gpu_accelerator | default(omit) }}"
+    # The router asks each Hermes agent under the identity its guest runs.
+    hermes_agent_identity: "{{ hermes_identity if 'hermes-agent' in guest_tags else omit }}"
+  loop: "{{ groups.lxc_containers }}"
+  changed_when: false
+  vars:
+    guest: "{{ tofu_data.containers[item] }}"
+    guest_tags: "{{ guest.tags | default([], true) }}"
+    engine: "{{ guest.llm_gpu_engine_identity | default('', true) }}"
+    read_only: "{{ guest.models_origin_mount_read_only | default(true) | bool }}"
+    cpu: "{{ tofu_data.constants.llm_cpu_scaler | default({'pool_tags': [], 'tags': {}}) }}"
+    # A roster agent's own guest first, then the guest's marker in this order.
+    hermes_identity: >-
+      {{ (tofu_data.agents | default({}, true) | dict2items
+          | selectattr('value.container', 'defined')
+          | selectattr('value.container', 'equalto', item) | map(attribute='key') | list
+          + ['hermes-pepper', 'hermes-private', 'hermes-donna', 'hermes-jarvis'] | select('in', guest_tags)
+            | map('regex_replace', '^hermes-(?!private)', '') | list
+          + ['hermes']) | first }}
+    llm_groups: >-
+      {%- set found = [] -%}
+      {%- if 'llm-gpu-small-router' in guest_tags -%}{%- set _ = found.append('nvidia_gpu_group') -%}{%- endif -%}
+      {%- if 'llm-container-trial' in guest_tags -%}
+      {%- set _ = found.append('llm_gpu_container_trial_group') -%}
+      {%- endif -%}
+      {#- llm-fast names the serving interface; a GPU or CPU pool tag names another engine. -#}
+      {%- if 'llm-fast' in guest_tags
+            and not guest_tags | intersect(['llm-vllm', 'llm-gpu', 'llm-gpu-small'] + cpu.pool_tags) -%}
+      {%- set _ = found.append('llm_fast_group') -%}
+      {%- endif -%}
+      {%- if guest_tags | intersect(cpu.pool_tags) -%}{%- set _ = found.append('llm_cpu_pool_group') -%}{%- endif -%}
+      {%- if cpu.tags.moe | default('-') in guest_tags -%}{%- set _ = found.append('llm_cpu_moe_group') -%}{%- endif -%}
+      {%- if cpu.tags.nine_b | default('-') in guest_tags -%}
+      {%- set _ = found.append('llm_cpu_9b_group') -%}
+      {%- endif -%}
+      {#- Without engine guests the tagged GPU guests serve; with them only the selected engine does. -#}
+      {%- if not llm_engine_members -%}
+      {%- if guest_tags | intersect(['llm-gpu', 'llm-gpu-small', 'llm-gpu-small-router']) -%}
+      {%- set _ = found.append('llm_gpu_legacy_group') -%}
+      {%- endif -%}
+      {%- if guest_tags | intersect(['llm-gpu', 'llm-gpu-small-router']) -%}
+      {%- set _ = found.append('llm_gpu_group') -%}
+      {%- endif -%}
+      {%- elif engine -%}
+      {%- set _ = found.append('llm_gpu_engine_' ~ engine ~ '_group') -%}
+      {%- if engine == llm_engine_selector -%}
+      {%- set _ = found.append('llm_gpu_serving_' ~ engine ~ '_group') -%}
+      {%- if engine != 'strata' -%}{%- set _ = found.append('llm_gpu_group') -%}{%- endif -%}
+      {%- endif -%}
+      {%- endif -%}
+      {%- if guest_tags | intersect(['llm-vllm', 'llm-gpu'])
+            and guest.models_origin_mount_path | default('', true) and not read_only -%}
+      {%- set _ = found.append('llm_model_store_writer_group') -%}
+      {%- endif -%}
+      {{ found }}
+
+- name: Add the started vLLM guest of the medium lane to the campaign's target group
+  ansible.builtin.add_host:
+    name: "{{ item.key }}"
+    groups: llm_campaign_medium_vllm_target
+  loop: "{{ llm_engine_members }}"
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: false
+  when:
+    - llm_engine_selector == 'vllm'
+    - item.value.llm_gpu_engine_identity == 'vllm'
+    - item.value.started | default(false) | bool
+    - hostvars[item.key].llm_lane | default('') == 'medium'

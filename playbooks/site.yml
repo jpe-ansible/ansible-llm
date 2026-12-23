@@ -1,0 +1,94 @@
+---
+# Each play records its own failure and lets the next one run; the last play fails the run.
+- name: Refuse a tags-only launch that names no tags
+  hosts: localhost
+  gather_facts: false
+  tags: [never, tags_required]
+  tasks:
+    - name: Require one or more tags besides tags_required
+      ansible.builtin.assert:
+        that: ansible_run_tags | reject('eq', 'tags_required') | list | length > 0
+        fail_msg: This template runs only the tags you name. Add --tags <tag>[,<tag>...].
+        quiet: true
+
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Read each domain's secrets from OpenBao
+  hosts: llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify
+  gather_facts: false
+  tags: always
+  pre_tasks:
+    - name: Load the harness caller registry
+      ansible.builtin.import_tasks: tasks/load_agent_callers.yml
+  tasks:
+    - name: Read each domain through its own login
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_skip_cidr_refusals: true
+        openbao_secrets_isolate_optional_login_failures: false
+        openbao_secrets_strict_reads: true
+        openbao_secrets_isolate_optional_read_failures: false
+        openbao_secrets_active_groups: >-
+          {{ ansible_play_hosts_all | map('extract', hostvars, 'group_names') | flatten | unique }}
+
+    - name: Reconcile the generated secrets of the local models
+      ansible.builtin.include_tasks: tasks/openbao_secrets_seed_local_llm.yml
+      loop: "{{ openbao_secrets_local_llm_seed_specs }}"
+      loop_control:
+        loop_var: local_llm_secret
+        label: "{{ local_llm_secret.label }}"
+      run_once: true
+      when:
+        - openbao_secrets_active
+        - "'local-llm' in (hostvars['localhost'].openbao_secrets_by_domain | default({}))"
+
+    # The domains were read once, on the controller. A domain that was skipped is absent.
+    - name: Give each host the secrets its roles read
+      ansible.builtin.set_fact:
+        bao_local_llm_secrets: "{{ domains['local-llm'] | default({}) }}"
+        bao_apps_secrets: "{{ domains['apps'] | default({}) }}"
+        bao_ai_public_secrets: "{{ domains['ai-public'] | default({}) }}"
+        openbao_secrets_by_domain: "{{ domains }}"
+      vars:
+        domains: "{{ hostvars['localhost'].openbao_secrets_by_domain | default({}) }}"
+      no_log: true
+      when: inventory_hostname not in groups.llm_classify
+
+    - name: Give the classifier guests only their own key
+      ansible.builtin.set_fact:
+        bao_local_llm_secrets:
+          laya_api_key: >-
+            {{ (hostvars['localhost'].openbao_secrets_by_domain | default({}))
+               .get('local-llm', {}).get('laya_api_key', '') }}
+      no_log: true
+      when: inventory_hostname in groups.llm_classify
+
+- name: Configure the serving guests, the spend store and the router
+  ansible.builtin.import_playbook: llm-serving.yml
+
+# Runs only when a launch names its tag.
+- name: Read-only preflight of the router's database
+  ansible.builtin.import_playbook: llm-router-db-preflight.yml
+
+- name: Run a named model benchmark campaign
+  ansible.builtin.import_playbook: llm-model-campaign.yml
+  tags: [never, model_campaign]
+
+- name: Fail the run if any isolated play recorded a failure
+  hosts: localhost
+  gather_facts: false
+  tags: always
+  tasks:
+    - name: Name the plays that failed
+      ansible.builtin.fail:
+        msg: "{{ failures | length }} isolated play failure(s): {{ failures | join('; ') }}"
+      when: failures | length > 0
+      vars:
+        failures: >-
+          {{ groups['all'] | union(['localhost'])
+             | map('extract', hostvars, 'site_isolated_failures')
+             | select('defined') | flatten }}

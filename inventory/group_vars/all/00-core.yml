@@ -1,0 +1,100 @@
+---
+# Values the router and the serving roles share.
+ansible_become: true
+
+# Where Ansible finds the installed collections: some plays read a role's defaults by path.
+llm_collections_dir: >-
+  {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+     | product(['/ansible_collections/jacobpevans/llm_router']) | map('join')
+     | select('ansible.builtin.directory') | first | dirname | dirname }}
+
+ai_subdomain: "{{ lookup('env', 'PROXMOX_SUBDOMAIN') or undef('PROXMOX_SUBDOMAIN required') }}"
+ai_orchestration_otel_endpoint: "https://otel.{{ ai_subdomain }}"
+
+# The large serving host: the published constants first, then the environment. The router
+# role stops when neither names it, and reports which one did.
+llm_large_serving_host: >-
+  {{ ((tofu_data.constants.serving | default({})).host | default('', true))
+     or (lookup('env', 'LLM_LARGE_RUNNER_HOST') | split('.') | first) }}
+llm_large_serving_ip: >-
+  {{ ((tofu_data.constants.serving | default({})).ip | default('', true))
+     or lookup('env', 'LLM_LARGE_RUNNER_IP') }}
+llm_large_serving_source: >-
+  {{ 'constants'
+     if ((tofu_data.constants.serving | default({})).host | default('', true))
+     else ('environment' if lookup('env', 'LLM_LARGE_RUNNER_HOST') else 'unset') }}
+ai_llm_concurrency: >-
+  {{ (tofu_data.constants.serving | default({})).llm_concurrency | default(16) }}
+
+# The capability a consumer gets when it names none.
+ai_default_model: "{{ bao_ai_public_secrets.active_model | default('medium', true) }}"
+hermes_brain_model: medium
+# Agentic Hermes cron work: the smallest capability whose window meets Hermes' 64K minimum.
+hermes_agent_cron_model: medium
+hindsight_retain_model: medium
+llm_router_hindsight_key_model: "{{ hindsight_retain_model }}"
+# A judge must not score its own model's output, so it has its own name.
+hermes_goal_judge_model: judge
+hindsight_service_enabled: >-
+  {{ (tofu_data | default({})).get('constants', {}).get('service_state', {})
+     .get('hindsight_enabled', false) is sameas true }}
+
+# Each outer layer must outlive the inner one, so only the client gives up:
+# model server guard (3600) > router attempt > client's stream read.
+ai_stream_read_timeout_seconds: 1800
+ai_router_request_timeout_seconds: 2400
+# Tier 2 adds waiting time to both.
+ai_tier_2_wait_timeout_seconds: 43200
+ai_tier_2_router_request_timeout_seconds: >-
+  {{ (ai_tier_2_wait_timeout_seconds | int) + (ai_router_request_timeout_seconds | int) }}
+ai_tier_2_client_timeout_seconds: >-
+  {{ (ai_tier_2_wait_timeout_seconds | int) + (ai_stream_read_timeout_seconds | int) }}
+ai_router_retry_after_seconds: 2
+# The HTTPS entrance's limit for the first byte. Every local rung's limit stays below it,
+# or the caller sees the entrance's 504 before the router's fallback. Change both together.
+ai_ingress_response_header_timeout_seconds: 120
+
+# Each switch mints one router key and reads its path. A path whose policy grants no read
+# fails the whole domain, so its switch stays off until the grant exists.
+llm_router_oss_ci_key_enabled: true
+llm_router_hatchet_work_loop_key_enabled: true
+llm_router_recorder_key_enabled: false
+llm_router_judge_key_enabled: false
+llm_router_hermes_orchestrator_key_enabled: true
+llm_router_hermes_eval_key_enabled: true
+llm_router_hermes_vikunja_pm_key_enabled: true
+llm_router_hermes_zammad_ops_key_enabled: true
+llm_router_hermes_ansible_code_key_enabled: false
+llm_router_homeassistant_key_enabled: true
+llm_router_hermes_youtrack_clerk_key_enabled: true
+hermes_youtrack_clerk_plugins_enabled: true
+llm_router_hermes_vikunja_clerk_key_enabled: true
+llm_router_hermes_zammad_clerk_key_enabled: true
+llm_router_hermes_vikunja_clerk_variants_enabled: true
+llm_router_hermes_slack_clerk_key_enabled: false
+llm_router_hermes_slack_clerk_variants_enabled: false
+llm_router_hermes_semaphore_converge_key_enabled: true
+llm_router_hermes_web_reader_key_enabled: true
+llm_router_docs_router_snapshot_key_enabled: true
+llm_router_openhands_key_enabled: true
+llm_router_jarvis_key_enabled: true
+llm_router_local_cli_key_enabled: true
+hermes_agent_homeassistant_token_bao_enabled: true
+# A key only for local models, and the agents whose private work stays on them.
+llm_router_agent_key_enabled: {pepper: true}
+llm_router_agent_local_only: [donna, jarvis]
+
+# Routes to compare the current model with a weaker registered one.
+llm_router_acceptance_candidates_enabled: true
+llm_router_acceptance_weak_model: c12-weak
+
+llm_router_gpu_profiles_enabled: "{{ (groups['llm_gpu_group'] | default([])) | length > 0 }}"
+# The small capability answers from the medium model while this is off.
+llm_router_4080_profiles_enabled: false
+
+systemd_restart_policy_services: [docker]
+
+# Empty until site.yml reads the secrets, so a role's fallback to its environment works.
+bao_local_llm_secrets: {}
+bao_ai_public_secrets: {}
+bao_apps_secrets: {}
