@@ -7,11 +7,13 @@ from typing import Any
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/llm_model_trial"
+ROLE = role_dir("llm_model_trial")
 SPEC = importlib.util.spec_from_file_location(
-    "model_trial_container", ROLE / "filter_plugins/model_trial_container.py"
+    "model_trial_container", ROLE.parents[1] / "plugins/filter/model_trial_container.py"
 )
 assert SPEC and SPEC.loader
 PLUGIN = importlib.util.module_from_spec(SPEC)

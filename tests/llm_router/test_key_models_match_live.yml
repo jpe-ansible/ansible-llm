@@ -14,7 +14,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Live keys that carry the Studio model, by key alias.
     _studio_keys:
       - agy
@@ -153,7 +153,7 @@
 
     - name: Load registry projections
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     # The live trust tiers come from the harness caller registry the roster
@@ -189,7 +189,7 @@
 
     - name: Materialize the projections for the Studio-down pass
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Resolve the declared keys with the Studio down
@@ -210,7 +210,7 @@
 
     - name: Materialize the projections for the Studio-up pass
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Resolve the declared keys with the Studio up

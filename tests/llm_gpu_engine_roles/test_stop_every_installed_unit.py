@@ -1,9 +1,10 @@
-from pathlib import Path
 
 import pytest
 import yaml
 
-ROLES = Path(__file__).resolve().parents[2] / "roles"
+from _collection_files import source_file
+
+ROLES = source_file("roles/vllm_serving").parent
 SERVING_ROLES = ["llm_gpu_serving", "vllm_serving", "sglang_serving", "llamacpp_serving"]
 
 

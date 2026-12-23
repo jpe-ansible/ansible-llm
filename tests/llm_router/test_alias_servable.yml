@@ -25,7 +25,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _defaults_dir: "{{ playbook_dir }}/../../roles/llm_router/defaults/main"
+    _defaults_dir: "{{ router_role_dir }}/defaults/main"
     tofu_data:
       constants:
         service_ports:
@@ -71,7 +71,7 @@
     - name: Load Hermes profiles the way the router converge does
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"
       vars:
-        _hermes_agent_role_dir: "{{ playbook_dir }}/../../roles/hermes_agent"
+        _hermes_agent_role_dir: "{{ hermes_role_dir }}"
 
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:
@@ -93,7 +93,7 @@
     # converge's own lookup was broken.
     - name: Load the fabric model registry the way the converge does
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Every alias target resolves into the servable set

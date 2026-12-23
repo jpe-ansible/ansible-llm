@@ -12,9 +12,11 @@ import yaml
 
 from test_gpu_registry import _serving_profiles
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_DIR = REPO_ROOT / "llm-models.d"
-ROUTER_CONFIG_TEMPLATE = REPO_ROOT / "roles/llm_router/templates/config.yaml.j2"
+ROUTER_CONFIG_TEMPLATE = role_dir("llm_router") / "templates/config.yaml.j2"
 MEDIUM = "medium"
 ENGINE_WINDOW_FIELD = "max_model_len"
 

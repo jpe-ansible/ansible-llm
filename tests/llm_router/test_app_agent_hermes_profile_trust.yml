@@ -5,10 +5,14 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_subdomain: pve.example.test
     ai_orchestration_otel_endpoint: "http://otel.example.test:4318"
   tasks:
+    - name: Load the app agents' package pins
+      ansible.builtin.include_vars:
+        file: "{{ _role_dir }}/defaults/main/82-app-agent-package-pins.yml"
+
     - name: Reuse the pinned Vikunja MCP package version
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"
 

@@ -23,7 +23,7 @@
   gather_facts: false
   vars:
     _group_vars: "{{ playbook_dir }}/../../inventory/group_vars/all/00-core.yml"
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load the shared group vars as they ship
       ansible.builtin.include_vars:
@@ -80,7 +80,7 @@
     - name: Prove an undescribed serving host fails the role assert
       block:
         - name: Import the serving-identity assert with no authority supplied
-          ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-serving-identity.yml
+          ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-serving-identity.yml"
           vars:
             tofu_data:
               constants: {}

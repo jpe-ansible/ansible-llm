@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import source_files
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 PROJECTION_GLOBS = ("roles/llm_router/**/*.yml", "tests/llm_router/**/*.yml", "playbooks/**/*.yml", "tests/**/*.py")
@@ -110,7 +112,7 @@ def _literals(path: Path):
 
 def _hits(root: Path, globs, values, contextual_values=frozenset()):
     for pattern in globs:
-        for path in sorted(root.glob(pattern)):
+        for path, name in source_files(root, pattern):
             if "llm-models.d" in path.parts or not path.is_file():
                 continue
             for where, literal in _literals(path):
@@ -119,7 +121,7 @@ def _hits(root: Path, globs, values, contextual_values=frozenset()):
                         value not in contextual_values
                         or _model_value_context(path, where, literal)
                     ):
-                        yield f"{path.relative_to(root)} [{where}] spells '{value}'"
+                        yield f"{name} [{where}] spells '{value}'"
 
 
 def _model_value_context(path: Path, where: str, scalar: str) -> bool:

@@ -15,7 +15,9 @@ from pathlib import Path
 import jinja2
 import yaml
 
-ROLE_DIR = Path(__file__).resolve().parents[2] / "roles/llm_router"
+from _collection_files import source_file
+
+ROLE_DIR = source_file("roles/llm_router")
 DEFAULTS = ROLE_DIR / "defaults/main/39-guardrails.yml"
 TEMPLATES = ROLE_DIR / "templates"
 GUARDRAIL_TEMPLATE = "guardrails.yaml.j2"

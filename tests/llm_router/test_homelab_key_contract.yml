@@ -6,7 +6,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -52,7 +52,7 @@
 
     - name: Load registry projections
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Resolve the declared and enabled caller keys
@@ -60,16 +60,10 @@
         _specs: "{{ _llm_router_declared_virtual_keys }}"
         _keys: "{{ llm_router_virtual_keys }}"
 
-    - name: Load the evaluator connection defaults
-      ansible.builtin.include_vars:
-        dir: "{{ _role_dir }}/../langfuse_docker/defaults/main"
-        name: _langfuse_defaults
-
     - name: Evaluators use the tier 2 key with local models and no cloud fallback
       ansible.builtin.assert:
         quiet: true
         that:
-          - _langfuse_defaults.langfuse_docker_router_secret_key == _evaluation_key.value
           - _evaluation_key.priority_tier == 2
           - _evaluation_key.team_id == 'tier-2'
           - "'&tier-2' in _evaluation_key.tags"

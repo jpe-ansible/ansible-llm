@@ -6,7 +6,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_drift_summary:
       text: "LiteLLM router drift: total=1 sources=inventory/router-a.yml"
       fingerprint: 1c1e1a4bd3bbdbf1a5c4a723c5bb6f2e4c13e48f6c5bafab7cd1e6e6f5adbe05

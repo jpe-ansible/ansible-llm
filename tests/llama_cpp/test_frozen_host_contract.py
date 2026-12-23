@@ -12,12 +12,13 @@ These assertions pin the task and handler behavior that enforces the flag.
 """
 
 import re
-from pathlib import Path
 
 import yaml
 
+from _collection_files import source_file
 
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "llama_cpp"
+
+ROLE = source_file("roles/llama_cpp")
 HANDLERS = yaml.safe_load((ROLE / "handlers" / "main.yml").read_text())
 # defaults/main.yml was split into defaults/main/*.yml to stay under the
 # token budget — merge every file the same way Ansible merges a

@@ -9,7 +9,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -58,7 +58,7 @@
 
     - name: Load the fabric model registry and role projections used by the key defaults
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Evaluate the production Hermes profile key projection
@@ -151,7 +151,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
     _llm_router_drift_expected_keys:
       - alias: mcp-drift-key
@@ -186,7 +186,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _chat_class_fixtures:
       - class: local
         client_model_id: fixture-local

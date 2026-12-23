@@ -7,9 +7,11 @@ import subprocess
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/llm_router"
+ROLE = role_dir("llm_router")
 MARKER = "sk-fixture-privacy-output-marker"
 
 

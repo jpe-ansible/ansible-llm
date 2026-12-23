@@ -18,7 +18,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Every advertised base URL points at "localhost", which every runner
     # resolves via /etc/hosts — this fixture is about the guard's own logic,
     # not about the specific hostnames a real converge builds.
@@ -37,7 +37,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_llm_fast_base_url: "http://localhost:10434/v1"
     llm_router_llm_fast_enabled: true
     llm_router_llm_light_base_url: "http://localhost:10434/v1"
@@ -65,7 +65,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_llm_fast_base_url: "http://llm-fast-disabled-fixture.invalid:10434/v1"
     llm_router_llm_light_base_url: "http://localhost:10434/v1"
     llm_router_llm_large_base_url: "https://localhost:11434/v1"
@@ -90,7 +90,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_llm_fast_base_url: "http://llm-fast-enabled-fixture.invalid:10434/v1"
     llm_router_llm_light_base_url: "http://localhost:10434/v1"
     llm_router_llm_large_base_url: "https://localhost:11434/v1"
@@ -133,7 +133,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_llm_fast_base_url: "http://localhost:10434/v1"
     llm_router_llm_fast_enabled: true
     llm_router_llm_light_base_url: "http://localhost:10434/v1"
@@ -175,7 +175,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_llm_fast_base_url: "http://localhost:10434/v1"
     llm_router_llm_fast_enabled: true
     llm_router_llm_light_base_url: "http://localhost:10434/v1"

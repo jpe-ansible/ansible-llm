@@ -7,15 +7,17 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir, source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TASK_FILE = REPO_ROOT / "roles/llm_gpu_serving/tasks/install-cuda-toolkit.yml"
-NVIDIA_TASK_FILE = REPO_ROOT / "roles/nvidia_gpu_guest/tasks/install-cuda-toolkit.yml"
+TASK_FILE = role_dir("llm_gpu_serving") / "tasks/install-cuda-toolkit.yml"
+NVIDIA_TASK_FILE = role_dir("nvidia_gpu_guest") / "tasks/install-cuda-toolkit.yml"
 
 
 def test_gpu_guest_roles_pin_the_latest_cuda_minor():
     for role in ("nvidia_gpu_guest", "llm_gpu_serving"):
         defaults = yaml.safe_load(
-            (REPO_ROOT / f"roles/{role}/defaults/main/00-core.yml").read_text(
+            (source_file(f"roles/{role}/defaults/main/00-core.yml")).read_text(
                 encoding="utf-8"
             )
         )
@@ -25,7 +27,7 @@ def test_gpu_guest_roles_pin_the_latest_cuda_minor():
 def test_cuda_cache_refresh_tracks_the_shared_repo_result_and_skips_safely():
     task = yaml.safe_load(TASK_FILE.read_text(encoding="utf-8"))[0]
     assert task["ansible.builtin.include_role"] == {
-        "name": "nvidia_gpu_guest",
+        "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
         "tasks_from": "install-cuda-toolkit.yml",
     }
     shared_task = yaml.safe_load(NVIDIA_TASK_FILE.read_text(encoding="utf-8"))[0]

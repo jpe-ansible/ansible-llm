@@ -8,9 +8,11 @@ from typing import Literal
 
 import yaml
 
+from _collection_files import role_dir, source_file
+
 ROOT = Path(__file__).resolve().parents[2]
 HF_VERSION = yaml.safe_load(
-    (ROOT / "roles/nvidia_gpu_guest/defaults/main/00-core.yml").read_text()
+    (role_dir("nvidia_gpu_guest") / "defaults/main/00-core.yml").read_text()
 )["nvidia_gpu_guest_huggingface_hub_version"]
 FIXTURE = ROOT / f"tests/llamacpp_release/fixtures/hf-{HF_VERSION}-update-check.txt"
 
@@ -44,11 +46,11 @@ def test_pinned_cli_would_query_pypi_without_the_supported_flag(tmp_path):
 
 def test_shared_role_environment_prevents_the_pinned_cli_update_request(tmp_path):
     for role in ("nvidia_gpu_guest", "llm_gpu_serving"):
-        core = yaml.safe_load((ROOT / f"roles/{role}/defaults/main/00-core.yml").read_text())
+        core = yaml.safe_load((source_file(f"roles/{role}/defaults/main/00-core.yml")).read_text())
         version = core[f"{role}_huggingface_hub_version"]
         assert FIXTURE.name == f"hf-{version}-update-check.txt"
     defaults = yaml.safe_load(
-        (ROOT / "roles/llamacpp_release/defaults/main/00-release.yml").read_text()
+        (role_dir("llamacpp_release") / "defaults/main/00-release.yml").read_text()
     )
     value = defaults["llamacpp_release_proxy_environment"]["HF_HUB_DISABLE_UPDATE_CHECK"]
     assert value == "1"

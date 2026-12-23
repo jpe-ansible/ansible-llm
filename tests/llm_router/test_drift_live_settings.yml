@@ -4,7 +4,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _router_fixture: "{{ playbook_dir }}/fixtures/router-settings-with-source.json"
     _router_no_source_fixture: "{{ playbook_dir }}/fixtures/router-settings-no-source.json"
     _ui_fixture: "{{ playbook_dir }}/fixtures/ui-settings-with-source.json"

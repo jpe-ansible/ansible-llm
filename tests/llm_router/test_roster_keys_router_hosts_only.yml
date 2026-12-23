@@ -7,7 +7,7 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
       ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
@@ -26,7 +26,7 @@
 
         - name: Refresh the router projections without the roster key
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assertion-inputs.yml
 
         - name: Require an empty roster projection
@@ -54,7 +54,7 @@
   tasks:
     - name: Load the role default
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/56a-consumer-key-support.yml"
+        file: "{{ router_role_dir }}/defaults/main/56a-consumer-key-support.yml"
         name: _key_defaults
 
     - name: Require roster keys on the router host only

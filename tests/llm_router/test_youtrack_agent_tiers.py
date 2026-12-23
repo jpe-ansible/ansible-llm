@@ -6,12 +6,14 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import source_file
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _yaml(path: str) -> dict:
-    return yaml.safe_load((REPO_ROOT / path).read_text(encoding="utf-8"))
+    return yaml.safe_load((source_file(path)).read_text(encoding="utf-8"))
 
 
 def test_clerk_and_eval_tiers_share_the_youtrack_write_tools() -> None:

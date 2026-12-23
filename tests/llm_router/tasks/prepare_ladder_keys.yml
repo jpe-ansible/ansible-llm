@@ -24,7 +24,7 @@
 
 - name: Resolve the registry through the role
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
 
 - name: Give existing router projection fixtures their trusted caller tier

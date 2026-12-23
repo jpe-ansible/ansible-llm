@@ -12,8 +12,10 @@ import yaml
 
 from config_walk_support import walk_mappings
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
+ROLE_ROOT = role_dir("nvidia_gpu_guest")
 USERSPACE_TASKS = ROLE_ROOT / "tasks/install-nvidia-userspace.yml"
 
 

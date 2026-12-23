@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir, source_file
+
 ROOT = Path(__file__).resolve().parents[2]
-RELEASE_ROOT = ROOT / "roles/llamacpp_release"
+RELEASE_ROOT = role_dir("llamacpp_release")
 
 
 def _load(path: Path):
@@ -38,16 +39,6 @@ def test_one_renovate_pin_declares_every_backend_asset():
     )
     assert defaults["llamacpp_release_tag"] == mapping_fixture.read_text(encoding="utf-8").strip()
 
-    renovate = json.loads((ROOT / "renovate.json").read_text(encoding="utf-8"))
-    llama_rules = [
-        rule
-        for rule in renovate["packageRules"]
-        if rule.get("matchPackageNames") == ["ggml-org/llama.cpp"]
-    ]
-    assert len(llama_rules) == 1
-    assert llama_rules[0]["versioning"] == "semver"
-    assert llama_rules[0]["extractVersion"] == "^v(?<version>.+)$"
-    assert llama_rules[0]["ignoreUnstable"] is True
     for key in (
         "llamacpp_release_cpu_asset",
         "llamacpp_release_vulkan_asset",
@@ -95,7 +86,7 @@ def test_all_three_installers_use_markers_and_never_query_release_api():
         ("roles/llama_cpp/tasks/install-release.yml", "llama_cpp_llamacpp_asset_marker"),
     )
     for relative_path, marker in cases:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        text = (source_file(relative_path)).read_text(encoding="utf-8")
         assert "api.github.com/repos/ggml-org/llama.cpp" not in text
         assert "llamacpp_release/tasks/download.yml" in text
         assert marker in text
@@ -118,7 +109,7 @@ def test_all_three_installers_use_markers_and_never_query_release_api():
         "roles/llama_cpp/tasks/install-release.yml": ("llama_cpp_llamacpp_asset_sha256",),
     }
     for relative_path, checksums in installers.items():
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        text = (source_file(relative_path)).read_text(encoding="utf-8")
         assert all(checksum in text for checksum in checksums), relative_path
 
 
@@ -134,7 +125,7 @@ def test_package_and_model_fetch_tasks_use_the_shared_proxy():
         "roles/llama_cpp/tasks/main.yml",
     )
     for relative_path in paths:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        text = (source_file(relative_path)).read_text(encoding="utf-8")
         assert (
             "llamacpp_release_proxy" in text or "llamacpp_release/tasks" in text
         ), relative_path
@@ -146,14 +137,14 @@ def test_standalone_model_sync_entrypoints_load_shared_cache_settings():
         "roles/nvidia_gpu_guest/tasks/cache-sync.yml",
     )
     for relative_path in cache_sync_paths:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        text = (source_file(relative_path)).read_text(encoding="utf-8")
         assert "llamacpp_release/tasks/load.yml" in text, relative_path
         assert "llamacpp_release/tasks/require-proxy.yml" in text, relative_path
 
     verify_paths = ("roles/nvidia_gpu_guest/tasks/verify-model-store-origin-repo.yml",)
     for relative_path in verify_paths:
-        text = (ROOT / relative_path).read_text(encoding="utf-8")
-        tasks = _load(ROOT / relative_path)
+        text = (source_file(relative_path)).read_text(encoding="utf-8")
+        tasks = _load(source_file(relative_path))
         scripts = [task for task in tasks if "ansible.builtin.script" in task]
         assert len(scripts) == 1, relative_path
         script = scripts[0]

@@ -10,8 +10,10 @@ import yaml
 
 from test_engine_profiles import _registry_profiles
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/vllm_container_serving"
+ROLE_ROOT = role_dir("vllm_container_serving")
 
 
 def _load_yaml(path: Path) -> dict:

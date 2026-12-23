@@ -7,10 +7,12 @@ import yaml
 
 from test_engine_profiles import _profiles, _registry_profiles
 
+from _collection_files import role_dir
+
 ROOT = Path(__file__).resolve().parents[2]
-SGLANG_ROOT = ROOT / "roles/sglang_serving"
-VLLM_CONTAINER_ROOT = ROOT / "roles/vllm_container_serving"
-LEGACY_ROOT = ROOT / "roles/llm_gpu_serving"
+SGLANG_ROOT = role_dir("sglang_serving")
+VLLM_CONTAINER_ROOT = role_dir("vllm_container_serving")
+LEGACY_ROOT = role_dir("llm_gpu_serving")
 
 
 def _sglang_profiles() -> dict:

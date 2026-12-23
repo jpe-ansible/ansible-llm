@@ -7,6 +7,8 @@ import yaml
 from _gpu_registry_small_alternatives import assert_small_alternatives
 from test_gpu_model_info_profile import _projected_entries
 
+from _collection_files import role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_FILES = (
@@ -15,13 +17,13 @@ REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/62-gpu-matrix.yml",
 )
 ARTIFACT_FILES = tuple(sorted((REPO_ROOT / "llm-models.d").glob("*artifacts*.yml")))
-REGISTRY_DEFAULTS = REPO_ROOT / "roles/llm_router/defaults/main/20-registry.yml"
-REGISTRY_TASKS = REPO_ROOT / "roles/llm_router/tasks/registry.yml"
-VLLM_DEFAULTS = REPO_ROOT / "roles/vllm_serving/defaults/main/10-profiles.yml"
-LLAMACPP_DEFAULTS = REPO_ROOT / "roles/llamacpp_serving/defaults/main/10-profiles.yml"
-SGLANG_DEFAULTS = REPO_ROOT / "roles/sglang_serving/defaults/main/10-profiles.yml"
-VLLM_CONTAINER_DEFAULTS = REPO_ROOT / "roles/vllm_container_serving/defaults/main/10-profiles.yml"
-VLLM_CORE_DEFAULTS = REPO_ROOT / "roles/vllm_serving/defaults/main/00-engine.yml"
+REGISTRY_DEFAULTS = role_dir("llm_router") / "defaults/main/20-registry.yml"
+REGISTRY_TASKS = role_dir("llm_router") / "tasks/registry.yml"
+VLLM_DEFAULTS = role_dir("vllm_serving") / "defaults/main/10-profiles.yml"
+LLAMACPP_DEFAULTS = role_dir("llamacpp_serving") / "defaults/main/10-profiles.yml"
+SGLANG_DEFAULTS = role_dir("sglang_serving") / "defaults/main/10-profiles.yml"
+VLLM_CONTAINER_DEFAULTS = role_dir("vllm_container_serving") / "defaults/main/10-profiles.yml"
+VLLM_CORE_DEFAULTS = role_dir("vllm_serving") / "defaults/main/00-engine.yml"
 
 
 def _entries() -> list[dict]:
@@ -34,8 +36,8 @@ def _entries() -> list[dict]:
     ]
 
 
-GPU_CORE_DEFAULTS = REPO_ROOT / "roles/llm_gpu_serving/defaults/main/00-core.yml"
-LEGACY_DEFAULTS = REPO_ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml"
+GPU_CORE_DEFAULTS = role_dir("llm_gpu_serving") / "defaults/main/00-core.yml"
+LEGACY_DEFAULTS = role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml"
 
 
 def _serving_profiles() -> dict:

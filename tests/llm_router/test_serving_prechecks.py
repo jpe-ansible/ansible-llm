@@ -4,16 +4,18 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_load_and_serve_request_is_bounded_and_uses_the_listing_target():
     tasks = yaml.safe_load(
-        (ROOT / "roles/llm_router/tasks/verify-servable.yml").read_text()
+        (role_dir("llm_router") / "tasks/verify-servable.yml").read_text()
     )
     defaults = yaml.safe_load(
-        (ROOT / "roles/llm_router/defaults/main/52-probe.yml").read_text()
+        (role_dir("llm_router") / "defaults/main/52-probe.yml").read_text()
     )
     completion = next(
         task for task in tasks

@@ -11,7 +11,7 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Skip the shared trusted-caller fixture so the untrusted ceiling is exercised.
     llm_router_unforced_trust_fixture: true
   tasks:
@@ -115,7 +115,7 @@
 
     - name: Refresh the projection after adding the fixture callers
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Capture the effective keys and their trust markers
@@ -184,7 +184,7 @@
 
     - name: Refresh the projection with the enforcement off
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: The local-only key is not marked when the enforcement is off

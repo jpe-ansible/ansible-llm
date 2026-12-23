@@ -22,7 +22,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_db_password: "s3cr3t-P@ss/word"
     _tasks: "{{ lookup('ansible.builtin.file', _role_dir ~ '/tasks/lens-rename-repair.yml') | from_yaml }}"
     _push_tasks: "{{ lookup('ansible.builtin.file', _role_dir ~ '/tasks/schema-push.yml') | from_yaml }}"

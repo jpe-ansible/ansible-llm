@@ -26,18 +26,18 @@
 
     - name: Load the role's core defaults the profiles reference
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_gpu_serving/defaults/main/00-core.yml"
+        file: "{{ serving_roles_dir }}/llm_gpu_serving/defaults/main/00-core.yml"
 
     - name: Load the role's profile defaults for the assertions
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_gpu_serving/defaults/main/10-profiles.yml"
+        file: "{{ serving_roles_dir }}/llm_gpu_serving/defaults/main/10-profiles.yml"
         name: _role_profiles
 
     - name: Exercise the all-profiles host contract renderer
       block:
         - name: Render every profile unit and the PVE extra-vars contract
           ansible.builtin.include_role:
-            name: llm_gpu_serving
+            name: jpe_ansible.llm_serving.llm_gpu_serving
             tasks_from: render-host-contract.yml
           vars:
             llm_gpu_serving_host_contract_scope: all

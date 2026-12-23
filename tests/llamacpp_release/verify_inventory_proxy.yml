@@ -8,11 +8,11 @@
   tasks:
     - name: Load the shared release settings
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llamacpp_release/defaults/main/00-release.yml"
+        file: "{{ serving_roles_dir }}/llamacpp_release/defaults/main/00-release.yml"
 
     - name: Require the published endpoint list
       ansible.builtin.include_tasks:
-        file: "{{ playbook_dir }}/../../roles/llamacpp_release/tasks/require-proxy.yml"
+        file: "{{ serving_roles_dir }}/llamacpp_release/tasks/require-proxy.yml"
 
     - name: Verify both FQDN endpoints and the client proxy value
       ansible.builtin.assert:

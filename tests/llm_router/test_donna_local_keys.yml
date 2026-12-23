@@ -5,7 +5,7 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_agent_local_only: [donna]
     ai_agents:
       donna:
@@ -102,7 +102,7 @@
 
     - name: Load Hermes role defaults for direct cron job definitions
       ansible.builtin.include_vars:
-        dir: "{{ playbook_dir }}/../../roles/hermes_agent/defaults/main"
+        dir: "{{ hermes_role_dir }}/defaults/main"
 
     - name: Enable Donna gateway key for direct cron model checks
       ansible.builtin.set_fact:

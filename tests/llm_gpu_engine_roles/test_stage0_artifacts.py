@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE0_FILE = REPO_ROOT / "llm-models.d/68-gpu-stage0-artifacts.yml"
 ENGINE_ROLES = ("nvidia_gpu_guest", "llm_gpu_serving")
@@ -51,13 +53,13 @@ def test_stage0_artifacts_are_pinned_and_separate_from_campaign_data():
 
 def test_engine_and_cache_sync_loaders_include_stage0_artifacts():
     loader = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_gpu_serving/tasks/load-artifacts.yml").read_text()
+        (role_dir("llm_gpu_serving") / "tasks/load-artifacts.yml").read_text()
     )
     loader_pattern = loader[0]["ansible.builtin.include_vars"]["files_matching"]
     assert "llm_gpu_serving_artifact_files_matching" in loader_pattern
     assert ".*artifacts.*" in loader_pattern
     for role in ENGINE_ROLES:
-        role_root = REPO_ROOT / "roles" / role
+        role_root = role_dir(role)
         load_tasks = yaml.safe_load((role_root / "tasks/load-registry.yml").read_text())
         cache_tasks = yaml.safe_load((role_root / "tasks/cache-sync.yml").read_text())
 
@@ -74,7 +76,7 @@ def test_engine_and_cache_sync_loaders_include_stage0_artifacts():
             else:
                 assert any(
                     task.get("ansible.builtin.include_role") == {
-                        "name": "llm_gpu_serving",
+                        "name": "jpe_ansible.llm_serving.llm_gpu_serving",
                         "tasks_from": "load-artifacts.yml",
                     }
                     for task in tasks
@@ -89,7 +91,7 @@ def test_engine_and_cache_sync_loaders_include_stage0_artifacts():
 def test_loader_checks_model_task_provenance_for_all_artifacts():
     for role in ENGINE_ROLES:
         tasks = yaml.safe_load(
-            (REPO_ROOT / "roles" / role / "tasks/load-registry.yml").read_text()
+            (role_dir(role) / "tasks/load-registry.yml").read_text()
         )
         validation = next(
             task
@@ -121,7 +123,7 @@ def test_benchmark_only_artifacts_can_name_external_evaluation_engines():
 
     for role in ENGINE_ROLES:
         tasks = yaml.safe_load(
-            (REPO_ROOT / "roles" / role / "tasks/load-registry.yml").read_text(
+            (role_dir(role) / "tasks/load-registry.yml").read_text(
                 encoding="utf-8"
             )
         )

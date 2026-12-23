@@ -13,7 +13,7 @@
 
 - name: Load the registry through the role task
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
 
 - name: Materialize the full key scope for this capability state
@@ -25,7 +25,7 @@
   vars:
     _llm_router_key_scope_all: "{{ _small_case_key_scope_all }}"
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: assertion-inputs.yml
 
 - name: Materialize the router projections for this capability state

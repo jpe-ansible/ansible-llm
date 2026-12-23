@@ -23,7 +23,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _vllm_tier_enabled: false
     tofu_data:
       constants:

@@ -3,6 +3,8 @@
 from pathlib import Path
 import re
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_NUMBER = re.compile(
@@ -13,7 +15,7 @@ MODEL_NUMBER = re.compile(
 
 
 def test_model_numbers_are_projected_from_the_single_catalog():
-    source_dirs = [ROOT / "roles/llm_router"]
+    source_dirs = [role_dir("llm_router")]
     violations = [
         f"{path.relative_to(ROOT)}:{line_number}: {line.strip()}"
         for directory in source_dirs

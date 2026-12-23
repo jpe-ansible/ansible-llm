@@ -3,7 +3,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_seed_mode: initial
     llm_router_mcp_default_object_permission:
       mcp_servers: [no-mcp-servers]

@@ -8,8 +8,10 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/llamacpp_serving"
+ROLE_ROOT = role_dir("llamacpp_serving")
 PROFILE_DEFAULTS = ROLE_ROOT / "defaults/main/10-profiles.yml"
 TEMPLATE_DIR = ROLE_ROOT / "templates"
 REGISTRY_FILES = (

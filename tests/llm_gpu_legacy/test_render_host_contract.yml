@@ -21,7 +21,7 @@
       block:
         - name: Render the profile and PVE extra-vars contract
           ansible.builtin.include_role:
-            name: llm_gpu_serving
+            name: jpe_ansible.llm_serving.llm_gpu_serving
             tasks_from: render-host-contract.yml
           vars:
             llm_gpu_serving_host_model_cache_mount_path: /tmp/model-cache

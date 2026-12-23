@@ -6,7 +6,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load existing ladder fixture
       ansible.builtin.include_vars: ladder_keys_fixture.yml
@@ -17,7 +17,7 @@
 
     - name: Load registry projections
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry
 
     - name: Load the sanitized benchmark app-field fixture

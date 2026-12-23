@@ -59,7 +59,7 @@
   tasks:
     - name: Load the revert projection
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/76-drift.yml"
+        file: "{{ router_role_dir }}/defaults/main/76-drift.yml"
 
     - name: Assert the reverted set, in row order
       ansible.builtin.assert:
@@ -125,7 +125,7 @@
   tasks:
     - name: Load the revert projection
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/76-drift.yml"
+        file: "{{ router_role_dir }}/defaults/main/76-drift.yml"
 
     - name: Assert no row is reverted
       ansible.builtin.assert:
@@ -138,7 +138,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Read the model-row reader and the retire task sources
       ansible.builtin.slurp:
@@ -182,7 +182,7 @@
   tasks:
     - name: Load the revert projection
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/76-drift.yml"
+        file: "{{ router_role_dir }}/defaults/main/76-drift.yml"
 
     - name: Assert an empty render refuses every estate delete
       ansible.builtin.assert:
@@ -226,5 +226,5 @@
             < _names.index('Delete each reported deployment')
       vars:
         _names: >-
-          {{ lookup('ansible.builtin.file', playbook_dir ~ '/../../roles/llm_router/tasks/retire-role-deployments.yml')
+          {{ lookup('ansible.builtin.file', router_role_dir ~ '/tasks/retire-role-deployments.yml')
              | from_yaml | map(attribute='name') | list }}

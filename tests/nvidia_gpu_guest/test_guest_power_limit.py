@@ -3,9 +3,11 @@ from pathlib import Path
 from jinja2 import Environment
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/nvidia_gpu_guest"
+ROLE = role_dir("nvidia_gpu_guest")
 
 
 def _load(path: Path):
@@ -44,4 +46,4 @@ def test_serving_playbook_applies_power_limit_on_every_nvidia_guest():
         t["ansible.builtin.include_role"] for t in play["tasks"]
         if t.get("ansible.builtin.include_role", {}).get("tasks_from") == "install-power-limit.yml"
     )
-    assert include["name"] == "nvidia_gpu_guest"
+    assert include["name"] == "jpe_ansible.llm_serving.nvidia_gpu_guest"

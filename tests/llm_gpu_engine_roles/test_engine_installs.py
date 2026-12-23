@@ -5,9 +5,11 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NVIDIA_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
-VLLM_ROOT = REPO_ROOT / "roles/vllm_serving"
+NVIDIA_ROOT = role_dir("nvidia_gpu_guest")
+VLLM_ROOT = role_dir("vllm_serving")
 
 
 def test_hf_cli_and_uv_are_pinned_and_store_tools_on_the_tofu_cache_mount():
@@ -38,7 +40,7 @@ def test_hf_cli_and_uv_are_pinned_and_store_tools_on_the_tofu_cache_mount():
     assert "datasource=pypi depName=b12x" in vllm_defaults_path.read_text(encoding="utf-8")
     vllm_argv = vllm_install["ansible.builtin.command"]["argv"]
     assert "vllm=={{ vllm_serving_version }}" in vllm_argv
-    assert f"b12x=={{{{ vllm_serving_b12x_version }}}}" in vllm_argv
+    assert "b12x=={{ vllm_serving_b12x_version }}" in vllm_argv
     assert re.fullmatch(r"\d+\.\d+\.\d+", vllm_defaults["vllm_serving_version"])
     assert vllm_defaults["vllm_serving_b12x_version"] == "1.5.1"
     assert not any("[b12x]" in str(arg) for arg in vllm_argv)

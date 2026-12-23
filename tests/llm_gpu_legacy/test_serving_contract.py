@@ -60,7 +60,7 @@ def test_legacy_profile_switch_role_targets_only_the_legacy_nvidia_group():
     assert play["serial"] == 1
     assert play["hosts"] == "llm_gpu_legacy_group"
     assert "llm_gpu_serving" in play["tags"]
-    assert roles == ["llm_gpu_serving", "nvidia_gpu_guest"]
+    assert roles == ["jpe_ansible.llm_serving.llm_gpu_serving", "jpe_ansible.llm_serving.nvidia_gpu_guest"]
 
 
 def test_legacy_and_replacement_engine_plays_precede_the_router_pool():

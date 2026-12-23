@@ -15,6 +15,8 @@ import yaml
 
 from test_model_trial import PLUGIN, ROOT, fixture, select
 
+from _collection_files import role_dir
+
 
 def test_original_model_uses_created_at_without_modification_date_fallback() -> None:
     data = fixture("nvidia-modelopt-nvfp4.json")
@@ -100,9 +102,9 @@ def test_registry_projection_excludes_ineligible_models(case: str) -> None:
         policy["models"] = []
     else:
         policy["models"][0]["dossier"] = ""
-    defaults = yaml.safe_load((ROOT / "roles/llm_router/defaults/main/20-registry.yml").read_text())
+    defaults = yaml.safe_load((role_dir("llm_router") / "defaults/main/20-registry.yml").read_text())
     env = jinja2.Environment(undefined=jinja2.StrictUndefined)
-    env.filters["llm_model_policy_allowed"] = PLUGIN._POLICY.registry_policy_allowed
+    env.filters["jpe_ansible.llm_serving.llm_model_policy_allowed"] = PLUGIN._POLICY.registry_policy_allowed
     template = env.from_string(defaults["_llm_router_registry_enabled_source"])
     inputs = {"llm_router_model_registry": [model], "llm_model_trial_policy_data": policy,
               "llm_router_local_registry_tiers": ["local-large", model["tier"]]}
@@ -157,6 +159,10 @@ def test_policy_loader_prefers_explicit_input_and_defaults_to_collection(
                             Path(policy["models"][0]["dossier"]).relative_to("ansible")).read_text())
         policy.pop("_dossier_root")
         path.write_text(json.dumps(policy))
+    collection = role_dir("llm_model_trial").parents[1]
+    link = tmp_path / "ansible_collections" / collection.parent.name / collection.name
+    link.parent.mkdir(parents=True)
+    link.symlink_to(collection)
     result = subprocess.run(
         ["ansible-playbook", "-i", "localhost,", "-c", "local",
          str(Path(__file__).with_name("test_model_policy.yml")), "-e",
@@ -164,7 +170,7 @@ def test_policy_loader_prefers_explicit_input_and_defaults_to_collection(
                      "expected_deny": policy["deny"] if use_collection else [],
                      "expected_allowed": not (use_collection and denied)})],
         cwd=ROOT, text=True, capture_output=True, timeout=60,
-        env=os.environ | {"ANSIBLE_ROLES_PATH": str(ROOT / "roles"),
+        env=os.environ | {"ANSIBLE_ROLES_PATH": str(role_dir("llm_model_trial").parent),
                           "ANSIBLE_COLLECTIONS_PATH": str(tmp_path)},
     )
     assert result.returncode == 0, result.stdout + result.stderr

@@ -1,11 +1,12 @@
 """Tests for the bounded router drift notification summary."""
 
 from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
 import unittest
 
+from _collection_files import source_file
 
-PLUGIN = Path(__file__).parents[2] / "roles/llm_router/filter_plugins/drift_notifications.py"
+
+PLUGIN = source_file("roles/llm_router/../../plugins/filter/drift_notification_summary.py")
 SPEC = spec_from_file_location("drift_notifications", PLUGIN.resolve())
 MODULE = module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)

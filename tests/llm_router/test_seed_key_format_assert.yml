@@ -17,7 +17,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_unseeded_keys:
       - alias: open-webui
         value: "sk-{{ 'a' * 20 }}"
@@ -33,7 +33,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Same shape as the live 400: a random alnum value with no 'sk-' prefix —
     # exactly what community.general.random_string (no prefix) produces in
     # ansible-proxmox-apps' seed_generated_app_secret.yml.
@@ -73,7 +73,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_unseeded_keys:
       - alias: prometheus-scrape
         value: "sk-short"

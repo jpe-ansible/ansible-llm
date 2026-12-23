@@ -9,7 +9,6 @@ import yaml
 
 from test_engine_profiles import (
     LEGACY_ROOT,
-    VLLM_ROOT,
     _vllm_profiles as load_vllm_profiles,
     _artifacts,
     _comment_filter,

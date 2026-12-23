@@ -8,7 +8,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _assert_file: "{{ playbook_dir }}/../../roles/llm_router/tasks/assert-hermes-profile-key-brain-model.yml"
+    _assert_file: "{{ router_role_dir }}/tasks/assert-hermes-profile-key-brain-model.yml"
     llm_router_review_aliases: {local: fixture-review}
     _llm_router_hermes_local_only_profiles: [fixture-clerk, fixture-clerk-eval-medium, fixture-eval-small]
     hermes_agent_profiles:

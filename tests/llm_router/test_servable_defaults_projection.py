@@ -6,10 +6,12 @@ from jinja2 import StrictUndefined
 from jinja2.nativetypes import NativeEnvironment
 import yaml
 
+from _collection_files import role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVABLE_DEFAULTS = (
-    REPO_ROOT / "roles/llm_router/defaults/main/50-servable.yml"
+    role_dir("llm_router") / "defaults/main/50-servable.yml"
 )
 
 

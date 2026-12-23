@@ -5,7 +5,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -48,7 +48,7 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the logged-in cloud fixture
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Capture Hermes cloud route-group membership and ordering
       ansible.builtin.set_fact:
@@ -126,7 +126,7 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the logged-out cloud fixture
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Render the config for the logged-out cloud fixture
       ansible.builtin.set_fact:
@@ -151,7 +151,7 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the offline price fixture
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Resolve fixture accounting rates with the real controller task
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/price-map-rates.yml"
@@ -175,7 +175,7 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the fixture render
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Share the controller projection with the localhost render fixture
       ansible.builtin.set_fact:

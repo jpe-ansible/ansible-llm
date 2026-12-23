@@ -16,11 +16,11 @@
 - name: Load the fabric model registry the way the converge does
   vars:
     llm_model_trial_policy: >-
-      {{ lookup('template', _role_dir ~ '/../../tests/llm_router/fixtures/model-policy.yml.j2') | from_yaml }}
+      {{ lookup('template', playbook_dir ~ '/fixtures/model-policy.yml.j2') | from_yaml }}
   block:
     - name: Load registry entries and model admission evidence
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
 - name: Model the enabled 4080 endpoint's successful pre-render probe
@@ -46,5 +46,5 @@
 
 - name: Refresh cached router projections after enabling the vLLM fixture
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: assertion-inputs.yml

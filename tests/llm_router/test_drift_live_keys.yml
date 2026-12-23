@@ -6,7 +6,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _fixture: "{{ playbook_dir }}/fixtures/key-list-page.json"
     _llm_router_drift_keys_page_1:
       json: "{{ lookup('ansible.builtin.file', _fixture) | from_json }}"

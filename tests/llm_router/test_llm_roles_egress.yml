@@ -15,7 +15,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     bao_apps_secrets: {}
     bao_local_llm_secrets: {}
     tofu_data:
@@ -46,7 +46,7 @@
 
     - name: Load the fabric model registry and role map the way the converge does
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: The shipped chains and registry pass both asserts

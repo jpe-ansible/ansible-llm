@@ -6,13 +6,14 @@ assert on a model that is about to be resident. The read-back task polls until
 no model is mid-load, bounded by two role defaults, and only then asserts.
 """
 
-from pathlib import Path
 
 import jinja2
 import yaml
 
+from _collection_files import source_file
 
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "llama_cpp"
+
+ROLE = source_file("roles/llama_cpp")
 DEFAULTS: dict = {}
 for _defaults_file in sorted((ROLE / "defaults" / "main").glob("*.yml")):
     DEFAULTS.update(yaml.safe_load(_defaults_file.read_text()))

@@ -61,7 +61,7 @@ def test_lane_names_match_shared_contract(tmp_path: Path) -> None:
             "to run local shared lane parity; CI runs this check."
         )
 
-    names_file = tmp_path / "ansible-proxmox-ai-lane-alias-names.json"
+    names_file = tmp_path / "ansible-llm-lane-alias-names.json"
     exported = subprocess.run(
         [sys.executable, str(EXPORTER)],
         cwd=REPO_ROOT,

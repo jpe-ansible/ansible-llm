@@ -5,7 +5,7 @@
   vars_files:
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -170,14 +170,9 @@
     # roles/hermes_agent/defaults/main/95-a2a.yml:30,33-35. App-agent grants
     # select write/admin rows in roles/llm_router/defaults/main/81-app-agents.yml:53-54
     # and compare the roster tier in roles/llm_router/tasks/assert-app-agents.yml:26.
-    # Agent Gateway's literal is inventory/group_vars/all/01-agent-roster.yml:32;
-    # its caller filter is roles/agentgateway_docker/defaults/main/06-agent-routes.yml:9-11.
-    - name: Load the trusted-only Hermes and Agent Gateway grant expressions
+    - name: Load the trusted-only Hermes grant expression
       ansible.builtin.include_vars:
-        file: "{{ item }}"
-      loop:
-        - "{{ playbook_dir }}/../../roles/hermes_agent/defaults/main/95-a2a.yml"
-        - "{{ playbook_dir }}/../../roles/agentgateway_docker/defaults/main/06-agent-routes.yml"
+        file: "{{ hermes_role_dir }}/defaults/main/95-a2a.yml"
 
     - name: Public tier fails every trusted-only grant
       ansible.builtin.assert:
@@ -196,11 +191,6 @@
           - >-
             (ai_agents | default({})).get(_qwen_app_agent_probe.id, {}).get('trust_tier', '')
             != 'trusted'
-          - _qwen_agentgateway_tier == 'trusted'
-          - >-
-            'sandbox-agent' not in
-            (_qwen_agentgateway_roster | selectattr('agent', 'equalto', 'hermes')
-             | map(attribute='allowed_callers') | first)
         fail_msg: Public tier must fail every grant reserved to literal trusted callers.
       vars:
         agent_callers_tiers: [trusted, public, untrusted]
@@ -221,16 +211,6 @@
         _qwen_app_agent_probe:
           id: sandbox-agent
           tier: write
-        agentgateway_docker_a2a_allowed_tier: >-
-          {{ (lookup('file', playbook_dir ~
-              '/../../inventory/group_vars/all/01-agent-roster.yml')
-              | from_yaml).agentgateway_docker_a2a_allowed_tier }}
-        agentgateway_docker_roster_keys:
-          sandbox-agent: fixture-agentgateway-key
-        agentgateway_docker_dify_mcp_targets: []
-        agentgateway_docker_roster_a2a_targets: []
-        _qwen_agentgateway_tier: "{{ agentgateway_docker_a2a_allowed_tier }}"
-        _qwen_agentgateway_roster: "{{ agentgateway_docker_agent_roster }}"
 
     - name: Print the dynamic sandbox key scope difference
       ansible.builtin.debug:

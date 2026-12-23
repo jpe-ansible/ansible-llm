@@ -6,7 +6,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _policy_file: "{{ playbook_dir }}/../../roles/llm_router/tasks/reconcile-seeded-key-policy.yml"
+    _policy_file: "{{ router_role_dir }}/tasks/reconcile-seeded-key-policy.yml"
     llm_router_seed_mode: initial
     llm_router_mcp_default_object_permission:
       mcp_servers: [no-mcp-servers]

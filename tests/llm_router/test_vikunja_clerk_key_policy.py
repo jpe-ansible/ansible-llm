@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+from _role_render import defaults_of, render
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "hermes_agent"))
-from _shell_harness_shared import defaults_of, render  # noqa: E402
 
 ROUTER = defaults_of("llm_router")
 CALLING_ROLES = ["workstation", "hermes", "pepper", "openhands", "untrusted", "jobs", "inbox"]
@@ -118,10 +118,10 @@ def test_evaluation_key_reaches_only_acceptance_variants() -> None:
 
 
 def test_key_scopes_consume_the_policy_and_template_honours_the_gate() -> None:
-    scopes = (REPO_ROOT / "roles/llm_router/defaults/main/59c-declared-virtual-keys.yml").read_text(encoding="utf-8")
+    scopes = (role_dir("llm_router") / "defaults/main/59c-declared-virtual-keys.yml").read_text(encoding="utf-8")
     assert "llm_router_vikunja_clerk_key_policy" in scopes
     assert "excluded_key_aliases" in scopes
-    template = (REPO_ROOT / "roles/llm_router/templates/model-list-hermes-agents.yaml.j2").read_text(encoding="utf-8")
+    template = (role_dir("llm_router") / "templates/model-list-hermes-agents.yaml.j2").read_text(encoding="utf-8")
     assert "feature_gate" in template
 
 
@@ -281,7 +281,7 @@ def test_openhands_gets_its_narrow_role_and_zcode_stays_outside_trusted() -> Non
 
 def test_default_alias_renders_outside_the_registry_alias_map() -> None:
     """Registry asserts accept only served models, and the public clerk name targets an agent profile model."""
-    role = REPO_ROOT / "roles" / "llm_router"
+    role = role_dir("llm_router")
     assert "vikunja_clerk_key_policy" not in (role / "defaults/main/50-direct-routes.yml").read_text()
     template = (role / "templates/config.yaml.j2").read_text()
     block = template[template.index("  model_group_alias:") : template.index("{% if _hermes_default_fallback_chain")]

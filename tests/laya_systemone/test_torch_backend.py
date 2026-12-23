@@ -12,7 +12,9 @@ import yaml
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar, trust_as_template
 
-ROLE = Path(__file__).resolve().parents[2] / "roles/laya_systemone"
+from _collection_files import source_file
+
+ROLE = source_file("roles/laya_systemone")
 DEFAULTS = yaml.safe_load((ROLE / "defaults/main/10-torch-backend.yml").read_text())
 BACKENDS = DEFAULTS["laya_systemone_torch_backends"]
 BACKEND_EXPRESSION = DEFAULTS["laya_systemone_torch_backend"]

@@ -8,6 +8,8 @@ import subprocess
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 KEY_MARKER = "sk-fixture-sensitivity-guard-output-marker"
@@ -25,7 +27,7 @@ KEY_MARKER = "sk-fixture-sensitivity-guard-output-marker"
 )
 def test_sensitivity_guard_output(tmp_path, sensitivity_tag, expected_failure):
     tasks = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_router/tasks/seed-keys.yml").read_text(encoding="utf-8")
+        (role_dir("llm_router") / "tasks/seed-keys.yml").read_text(encoding="utf-8")
     )
     guard = next(
         task for task in tasks

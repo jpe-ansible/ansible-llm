@@ -1,0 +1,32 @@
+---
+# With engine guests published, only the started guest of the selected engine serves.
+#
+# Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory-engines.json" \
+#   ansible-playbook tests/verify_engine_groups.yml
+
+- name: Load the sample inventory with one guest for each engine
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Verify the groups that follow the engine selector
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Require the selected engine's guest to serve and to be the medium campaign target
+      ansible.builtin.assert:
+        that: groups[item.key] | default([]) | sort == item.value
+        fail_msg: "{{ item.key }} holds {{ groups[item.key] | default([]) }}, expected {{ item.value }}"
+        quiet: true
+      loop: "{{ expected | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      vars:
+        medium: llm-blackwell-7-96GB-medium
+        expected:
+          llm_gpu_engine_llama_cpp_group: [engine-llama-a]
+          llm_gpu_engine_vllm_group: ["{{ medium }}"]
+          # A guest without an engine of its own runs the shared llama.cpp profile.
+          llm_gpu_serving_llama_cpp_group: [gpu-small-a]
+          llm_gpu_serving_vllm_group: ["{{ medium }}"]
+          llm_gpu_group: ["{{ medium }}"]
+          llm_gpu_legacy_group: []
+          llm_campaign_medium_vllm_target: ["{{ medium }}"]

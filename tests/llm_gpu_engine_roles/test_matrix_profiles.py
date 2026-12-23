@@ -6,6 +6,8 @@ import yaml
 
 from test_engine_profiles import _artifacts, _vllm_profiles
 
+from _collection_files import role_dir
+
 ROOT = Path(__file__).resolve().parents[2]
 VLLM_PROFILES = _vllm_profiles()
 GPU_MATRIX = yaml.safe_load((ROOT / "llm-models.d/62-gpu-matrix.yml").read_text())[
@@ -44,10 +46,10 @@ def test_vllm_candidate_context_and_parser_defaults():
 def test_matrix_profiles_stay_within_the_registered_artifact_context():
     artifacts = {artifact["artifact_id"]: artifact for artifact in _artifacts()}
     llama_profiles = yaml.safe_load(
-        (ROOT / "roles/llamacpp_serving/defaults/main/10-profiles.yml").read_text()
+        (role_dir("llamacpp_serving") / "defaults/main/10-profiles.yml").read_text()
     )["llamacpp_serving_profiles"]
     legacy_profiles = yaml.safe_load(
-        (ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml").read_text()
+        (role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml").read_text()
     )["llm_profiles"]
 
     for entry in GPU_MATRIX:

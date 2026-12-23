@@ -9,13 +9,15 @@ import jinja2
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/llm_model_trial"
+ROLE = role_dir("llm_model_trial")
 FIXTURES = Path(__file__).parent / "fixtures"
 RULES = yaml.safe_load((ROLE / "defaults/main/engine-rules.yml").read_text())
 SPEC = importlib.util.spec_from_file_location(
-    "model_trial", ROLE / "filter_plugins/model_trial.py"
+    "model_trial", ROLE.parents[1] / "plugins/filter/model_trial.py"
 )
 assert SPEC and SPEC.loader
 PLUGIN = importlib.util.module_from_spec(SPEC)

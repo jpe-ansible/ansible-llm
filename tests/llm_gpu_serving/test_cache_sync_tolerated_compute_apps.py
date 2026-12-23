@@ -9,6 +9,8 @@ import pytest
 import yaml
 from ansible.plugins.filter.core import FilterModule
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LLAMA_SERVER_LINES = [
     "153188, /opt/llama-cpp/llama-server, 6381 MiB",
@@ -17,7 +19,7 @@ LLAMA_SERVER_LINES = [
 
 
 def _guard() -> jinja2.Template:
-    tasks = yaml.safe_load((REPO_ROOT / "roles/llm_gpu_serving/tasks/cache-sync.yml").read_text(encoding="utf-8"))
+    tasks = yaml.safe_load((role_dir("llm_gpu_serving") / "tasks/cache-sync.yml").read_text(encoding="utf-8"))
     task = next(item for item in tasks if item.get("name") == "Require an idle GPU before downloading a registered artifact")
     env = jinja2.Environment()
     env.filters.update(FilterModule().filters())
@@ -43,7 +45,7 @@ def test_download_guard_tolerates_only_named_processes(lines: list[str], tolerat
 
 
 def test_role_default_keeps_the_gpu_idle_and_the_llama_cpp_play_tolerates_its_server() -> None:
-    core = yaml.safe_load((REPO_ROOT / "roles/llm_gpu_serving/defaults/main/00-core.yml").read_text(encoding="utf-8"))
+    core = yaml.safe_load((role_dir("llm_gpu_serving") / "defaults/main/00-core.yml").read_text(encoding="utf-8"))
     plays = yaml.safe_load((REPO_ROOT / "playbooks/llm-serving-llama-cpp.yml").read_text(encoding="utf-8"))
     play = next(item for item in plays if item["hosts"] == "llm_vllm_group")
     block = next(item for item in play["tasks"] if "co-resident" in item["name"])["block"]

@@ -9,7 +9,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _policy_file: "{{ _role_dir }}/tasks/reconcile-seeded-key-policy.yml"
     _diff_task_name: "Compute the key policy update each live key still needs, if any"
     llm_router_seed_mode: initial

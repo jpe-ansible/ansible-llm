@@ -18,13 +18,13 @@
   tasks:
     - name: Run the safe production comparator as a role task
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: drift-compare.yml
 
     - name: Summarize comparator results with the role filter
       ansible.builtin.set_fact:
         _test_drift_summary: >-
-          {{ _llm_router_drift_messages | drift_notification_summary('') }}
+          {{ _llm_router_drift_messages | jacobpevans.llm_router.drift_notification_summary('') }}
 
     - name: Keep summary shape and values sanitized
       ansible.builtin.assert:

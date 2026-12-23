@@ -116,7 +116,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:
@@ -136,7 +136,7 @@
     - name: Prove the unbacked budget stops the converge
       block:
         - name: Import the budget-backing assert with no store configured
-          ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+          ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
         - name: Fail because the assert admitted an unbacked budget
           ansible.builtin.fail:
@@ -170,7 +170,7 @@
         llm_router_redis_host: redis.example.test
 
     - name: Import the budget-backing assert with a store and no budget
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
     # And neither-nor, which is exactly the configuration that shipped between
     # the two inversions. It must stay valid: this contract is about honesty,
@@ -181,7 +181,7 @@
         llm_router_redis_host: ""
 
     - name: Import the budget-backing assert with neither configured
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
     # A named host with no credential is the second route to the same dishonest
     # ceiling: the redis role makes AUTH mandatory, so an empty password means every
@@ -196,7 +196,7 @@
     - name: Prove a credential-less store stops the converge
       block:
         - name: Import the budget-backing assert with no store credential
-          ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+          ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
         - name: Fail because the assert admitted an unreachable store
           ansible.builtin.fail:
@@ -231,7 +231,7 @@
         llm_router_redis_password: not-a-real-password
 
     - name: Import the budget-backing assert with the pair fully configured
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
     # The full-model-scope assert, both directions. A key covering every id
     # the scope names is "full-scope" whether or not it is literally built
@@ -249,7 +249,7 @@
     - name: Prove an unbudgeted full-scope key stops the converge
       block:
         - name: Import the budget-backing assert with an unbudgeted full-scope key
-          ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+          ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
         - name: Fail because the assert admitted an unbudgeted full-scope key
           ansible.builtin.fail:
@@ -283,7 +283,7 @@
             daily_budget: 0.5
 
     - name: Import the budget-backing assert with a budgeted full-scope key
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
 
     # And with no database, the SAME unbudgeted full-scope key from above must
     # NOT trip the assert — the self-arming gate every other budget check
@@ -297,4 +297,4 @@
             models: ["alpha", "beta", "gamma"]
 
     - name: Import the budget-backing assert with no database configured
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-budget-backing.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"

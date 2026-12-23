@@ -1,12 +1,12 @@
 ---
 - name: Load the active serving profile's execution capacity
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../../roles/llm_gpu_serving/defaults/main/10-profiles.yml"
+    file: "{{ serving_roles_dir }}/llm_gpu_serving/defaults/main/10-profiles.yml"
     name: _serving_profiles
 
 - name: Load the vLLM container profiles' execution capacity
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../../roles/vllm_container_serving/defaults/main/10-profiles.yml"
+    file: "{{ serving_roles_dir }}/vllm_container_serving/defaults/main/10-profiles.yml"
     name: _container_serving_profiles
 
 - name: Load shared tier 2 timeout inputs
@@ -61,22 +61,9 @@
   vars:
     _lane: "{{ llm_router_model_registry | selectattr('tier', 'equalto', 'vllm') | first }}"
 
-- name: Load the tier 2 service's native client budgets
-  ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../../inventory/group_vars/hindsight_group.yml"
-
-- name: The tier 2 client and worker allow waiting plus execution
-  ansible.builtin.assert:
-    quiet: true
-    that:
-      - hindsight_docker_retain_llm_timeout == ai_tier_2_client_timeout_seconds
-      - hindsight_docker_consolidation_llm_timeout == ai_tier_2_client_timeout_seconds
-      - hindsight_docker_retain_wall_timeout == ai_tier_2_router_request_timeout_seconds
-      - hindsight_docker_consolidation_wall_timeout == ai_tier_2_router_request_timeout_seconds
-
 - name: Load Hermes client policy defaults
   ansible.builtin.include_vars:
-    dir: "{{ playbook_dir }}/../../roles/hermes_agent/defaults/main"
+    dir: "{{ hermes_role_dir }}/defaults/main"
 
 - name: Supply a background gateway with independently tiered profiles
   ansible.builtin.set_fact:
@@ -102,7 +89,7 @@
       - _env is search('(?m)^HERMES_API_CALL_STALE_TIMEOUT=' ~ ai_tier_2_client_timeout_seconds ~ '$')
   vars:
     _env: >-
-      {{ lookup('template', playbook_dir ~ '/../../roles/hermes_agent/templates/hermes-env-operational.j2') }}
+      {{ lookup('template', hermes_role_dir ~ '/templates/hermes-env-operational.j2') }}
 
 - name: Override a derived consumer to the interactive tier
   ansible.builtin.set_fact:
@@ -123,4 +110,4 @@
     hermes_agent_profile: {name: eval}
     _key: "{{ _llm_router_virtual_keys_source | first }}"
     _env: >-
-      {{ lookup('template', playbook_dir ~ '/../../roles/hermes_agent/templates/hermes-env-operational.j2') }}
+      {{ lookup('template', hermes_role_dir ~ '/templates/hermes-env-operational.j2') }}

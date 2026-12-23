@@ -9,13 +9,13 @@ test_guardrail_declared.py::test_forbidden_options_appear_nowhere_in_the_role.
 
 import json
 import re
-from pathlib import Path
 
 import yaml
 
+from _collection_files import source_file
+
 POLICY = (
-    Path(__file__).resolve().parents[2]
-    / "roles/llm_router/files/guardrails/prompt_injection_data_exfiltration.yaml"
+    source_file("roles/llm_router/files/guardrails/prompt_injection_data_exfiltration.yaml")
 )
 PATTERNS = yaml.safe_load(POLICY.read_text(encoding="utf-8"))["phrase_patterns"]
 

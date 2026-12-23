@@ -6,30 +6,30 @@
   block:
     - name: Mark the member pending when its running unit predates its rendered config
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: mark-restart-pending.yml
 
     - name: Restart litellm
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: restart.yml
       when: llm_router_restart_pending | default(false) | bool
 
     - name: Wait for liveness before syncing router settings
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: verify-liveness.yml
       when: llm_router_sync_settings_pending | default(false) | bool
 
     - name: Sync router settings into the database
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: sync-router-settings-request.yml
       when: llm_router_sync_settings_pending | default(false) | bool
 
     - name: Verify the rendered router runtime
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: verify-runtime.yml
   rescue:
     - name: Record the failure for the end-of-run gate

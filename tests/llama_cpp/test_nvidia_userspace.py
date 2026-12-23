@@ -7,8 +7,10 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/llama_cpp"
+ROLE_ROOT = role_dir("llama_cpp")
 
 
 def _load(path: Path):
@@ -52,7 +54,7 @@ def test_nvidia_userspace_runs_only_for_nvidia_backed_vulkan_guests():
     template = jinja2.Environment().from_string("{{ " + expression + " }}")
 
     assert include == {
-        "name": "nvidia_gpu_guest",
+        "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
         "tasks_from": "install-nvidia-userspace.yml",
     }
 

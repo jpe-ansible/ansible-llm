@@ -32,6 +32,8 @@
           - -c
           - local
           - -e
+          - "@{{ playbook_dir }}/../collection_paths.yml"
+          - -e
           - "llama_cpp_check_mode_root={{ llama_cpp_check_mode_root }}"
       register: llama_cpp_check_mode_run
       changed_when: false
@@ -56,7 +58,7 @@
       when: ansible_check_mode
 
     - name: Include the release install
-      ansible.builtin.include_tasks: ../../roles/llama_cpp/tasks/install-release.yml
+      ansible.builtin.include_tasks: "{{ serving_roles_dir }}/llama_cpp/tasks/install-release.yml"
       when: ansible_check_mode
 
     - name: Inspect the install directory after check mode

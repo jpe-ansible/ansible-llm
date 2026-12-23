@@ -22,7 +22,7 @@
     - "{{ playbook_dir }}/../../inventory/group_vars/all/openbao_secrets/11-roster-domains.yml"
     - "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
   vars:
-    _role_defaults_dir: "{{ playbook_dir }}/../../roles/llm_router/defaults/main"
+    _role_defaults_dir: "{{ router_role_dir }}/defaults/main"
     bao_ai_public_secrets: {}
     bao_apps_secrets: {}
     bao_local_llm_secrets: {}
@@ -37,13 +37,13 @@
 
     - name: Load the same registry and role map as the router converge
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
 
     - name: Validate Hermes cloud class and rank fields from the loaded registry
       ansible.builtin.import_tasks: >-
-        {{ playbook_dir }}/../../roles/llm_router/tasks/assert-hermes-cloud-price-class.yml
+        {{ router_role_dir }}/tasks/assert-hermes-cloud-price-class.yml
 
     - name: Prepare malformed cloud entries for negative guard checks
       ansible.builtin.set_fact:
@@ -61,7 +61,7 @@
       block:
         - name: Try the guard with a route group missing its class
           ansible.builtin.include_tasks: >-
-            {{ playbook_dir }}/../../roles/llm_router/tasks/assert-hermes-cloud-price-class.yml
+            {{ router_role_dir }}/tasks/assert-hermes-cloud-price-class.yml
           vars:
             llm_router_model_registry: "{{ _registry_with_missing_cloud_class }}"
       rescue:
@@ -73,7 +73,7 @@
       block:
         - name: Try the guard with an unknown class
           ansible.builtin.include_tasks: >-
-            {{ playbook_dir }}/../../roles/llm_router/tasks/assert-hermes-cloud-price-class.yml
+            {{ router_role_dir }}/tasks/assert-hermes-cloud-price-class.yml
           vars:
             llm_router_model_registry: "{{ _registry_with_unknown_cloud_class }}"
       rescue:
@@ -149,18 +149,18 @@
 
     - name: Materialize the router assertion inputs
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Run the contracts that consume the cached projections
       ansible.builtin.import_tasks: >-
-        {{ playbook_dir }}/../../roles/llm_router/tasks/assert-hermes-profile-key-brain-model.yml
+        {{ router_role_dir }}/tasks/assert-hermes-profile-key-brain-model.yml
     - name: Validate the cached fallback chain
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/../../roles/llm_router/tasks/assert-fallback-chain.yml"
+      ansible.builtin.import_tasks: "{{ router_role_dir }}/tasks/assert-fallback-chain.yml"
     - name: Validate the cached key and provider budgets
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/../../roles/llm_router/tasks/assert-budget-backing.yml"
+      ansible.builtin.import_tasks: "{{ router_role_dir }}/tasks/assert-budget-backing.yml"
     - name: Validate the cached egress projection
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/../../roles/llm_router/tasks/assert-egress.yml"
+      ansible.builtin.import_tasks: "{{ router_role_dir }}/tasks/assert-egress.yml"
 
     - name: Confirm materialization preserves every assertion input
       ansible.builtin.assert:

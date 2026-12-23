@@ -6,8 +6,10 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/vllm_serving"
+ROLE_ROOT = role_dir("vllm_serving")
 
 
 def test_campaign_tools_are_linked_onto_the_default_path_after_install():
@@ -15,7 +17,7 @@ def test_campaign_tools_are_linked_onto_the_default_path_after_install():
     names = [task["name"] for task in tasks]
     link = tasks[names.index("Put the vLLM and Hugging Face CLIs on the default PATH")]
     shared_tasks = yaml.safe_load(
-        (REPO_ROOT / "roles/nvidia_gpu_guest/tasks/main.yml").read_text(encoding="utf-8")
+        (role_dir("nvidia_gpu_guest") / "tasks/main.yml").read_text(encoding="utf-8")
     )
     main_tasks = yaml.safe_load((ROLE_ROOT / "tasks/main.yml").read_text(encoding="utf-8"))
     install_engine_index = next(

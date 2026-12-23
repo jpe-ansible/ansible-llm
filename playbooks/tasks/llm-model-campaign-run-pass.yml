@@ -4,7 +4,7 @@
 
 - name: Download only the selected registry artifact into the target cache
   ansible.builtin.include_role:
-    name: nvidia_gpu_guest
+    name: jpe_ansible.llm_serving.nvidia_gpu_guest
     tasks_from: cache-sync.yml
   loop: >-
     {{ [_llm_campaign_model.artifact_id]

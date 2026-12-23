@@ -10,8 +10,10 @@ import yaml
 
 from _group_vars import group_var
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-GPU_PROFILES = REPO_ROOT / "roles/llm_router/defaults/main/21-gpu-profiles.yml"
+GPU_PROFILES = role_dir("llm_router") / "defaults/main/21-gpu-profiles.yml"
 PRIMARY_LABEL = group_var("llm_gpu_accelerator")
 LEGACY_LABEL = group_var("llm_gpu_accelerator", group="llm_gpu_legacy_group")
 MEMBERS = [

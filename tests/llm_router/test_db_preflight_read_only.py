@@ -14,10 +14,12 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLAYBOOK = REPO_ROOT / "playbooks/llm-router-db-preflight.yml"
 SITE = REPO_ROOT / "playbooks/site.yml"
-TASK_FILE = REPO_ROOT / "roles/llm_router/tasks/db-preflight.yml"
+TASK_FILE = role_dir("llm_router") / "tasks/db-preflight.yml"
 WRITE_KEYWORDS = re.compile(
     r"\b(INSERT|UPDATE|DELETE|ALTER|DROP|CREATE|TRUNCATE|GRANT|REVOKE)\b", re.IGNORECASE
 )
@@ -57,7 +59,7 @@ def test_play_targets_the_router_group():
 
 
 def test_site_imports_the_playbook():
-    imports = [p.get("import_playbook") for p in _load(SITE)]
+    imports = [p.get("ansible.builtin.import_playbook") for p in _load(SITE)]
     assert "llm-router-db-preflight.yml" in imports
 
 

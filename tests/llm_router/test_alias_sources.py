@@ -26,6 +26,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir, source_files
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCAN_GLOBS = ("roles/**/*.yml", "playbooks/**/*.yml", "inventory/**/*.yml")
 ALIAS_KEYS = {"stable_aliases", "model_group_alias"}
@@ -69,8 +71,7 @@ def _walk(node: object, where: str, problems: list[str]) -> None:
 def alias_source_problems(root: Path) -> list[str]:
     problems: list[str] = []
     for pattern in SCAN_GLOBS:
-        for path in sorted(root.glob(pattern)):
-            where = str(path.relative_to(root))
+        for path, where in source_files(root, pattern):
             for doc in load_yaml_documents(path):
                 if isinstance(doc, dict) and "/tasks/" not in f"/{where}":
                     for name, value in doc.items():
@@ -122,6 +123,12 @@ def test_projected_values_pass(tmp_path: Path) -> None:
     assert alias_source_problems(root) == []
 
 
+def role_names() -> set[str]:
+    """The roles the router seeds into its database."""
+    doc = load_yaml_documents(role_dir("llm_router") / "defaults/main/55-roles.yml")[0]
+    return {str(d["role"]) for d in doc["_llm_router_role_deployments_source"]}
+
+
 def registry_names(root: Path) -> set[str]:
     """Every name a caller can address: client ids, route groups, aliases, DB roles."""
     names: set[str] = set()
@@ -134,11 +141,7 @@ def registry_names(root: Path) -> set[str]:
                 names.update(str(entry[key]) for key in ("client_model_id", "route_group") if key in entry)
                 for key in ("stable_aliases", "direct_route_aliases"):
                     names.update(str(name) for name in entry.get(key) or [])
-    roles = root / "roles/llm_router/defaults/main/55-roles.yml"
-    if roles.exists():
-        documents = load_yaml_documents(roles)
-        doc = documents[0] if documents and isinstance(documents[0], dict) else {}
-        names.update(str(d["role"]) for d in doc.get("_llm_router_role_deployments_source", []))
+    names |= role_names()
     return names
 
 
@@ -183,7 +186,7 @@ def test_planted_unserved_lane_name_fails(
         tmp_path,
         llm_lane_contract["vocabulary"],
         set(llm_lane_contract["pending"]),
-    ) == sorted(set(llm_lane_contract["vocabulary"]) - set(llm_lane_contract["pending"]))
+    ) == sorted(set(llm_lane_contract["vocabulary"]) - set(llm_lane_contract["pending"]) - role_names())
 
 
 def test_planted_unregistered_selection_fails(tmp_path: Path) -> None:

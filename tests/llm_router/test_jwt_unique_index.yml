@@ -16,7 +16,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_db_password: "s3cr3t-P@ss/word"
     _defaults: "{{ lookup('ansible.builtin.file', _role_dir ~ '/defaults/main/47-jwt-unique-index.yml') | from_yaml }}"
     _tasks: "{{ lookup('ansible.builtin.file', _role_dir ~ '/tasks/jwt-unique-index.yml') | from_yaml }}"

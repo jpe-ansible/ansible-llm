@@ -19,16 +19,21 @@ import yaml
 
 from _group_vars import group_var
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_DIR = REPO_ROOT / "roles/llm_router/templates"
+REGISTRY_DIRS = {
+    name: str(REPO_ROOT / "llm-models.d") for name in ("llm_router_registry_dir", "llm_gpu_serving_registry_dir")
+}
+TEMPLATE_DIR = role_dir("llm_router") / "templates"
 PRIORITY_TIERS = yaml.safe_load(
-    (REPO_ROOT / "roles/llm_router/defaults/main/56d-priority-tiers.yml").read_text()
+    (role_dir("llm_router") / "defaults/main/56d-priority-tiers.yml").read_text()
 )["llm_router_priority_tiers"]
-VLLM_DEFAULTS = REPO_ROOT / "roles/vllm_serving/defaults/main/10-profiles.yml"
-LLAMACPP_DEFAULTS = REPO_ROOT / "roles/llamacpp_serving/defaults/main/10-profiles.yml"
-SGLANG_DEFAULTS = REPO_ROOT / "roles/sglang_serving/defaults/main/10-profiles.yml"
-LEGACY_DEFAULTS = REPO_ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml"
-VLLM_CONTAINER_DEFAULTS = REPO_ROOT / "roles/vllm_container_serving/defaults/main/10-profiles.yml"
+VLLM_DEFAULTS = role_dir("vllm_serving") / "defaults/main/10-profiles.yml"
+LLAMACPP_DEFAULTS = role_dir("llamacpp_serving") / "defaults/main/10-profiles.yml"
+SGLANG_DEFAULTS = role_dir("sglang_serving") / "defaults/main/10-profiles.yml"
+LEGACY_DEFAULTS = role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml"
+VLLM_CONTAINER_DEFAULTS = role_dir("vllm_container_serving") / "defaults/main/10-profiles.yml"
 RETIRED_FLASH_NEXT_NVFP4_PROFILES = {
     "flash-next-64k-1-fp8-mtp",
     "flash-next-64k-4-fp8-mtp",
@@ -54,7 +59,7 @@ def project_registry(extra_vars: dict) -> list[dict]:
         output = Path(temp_dir) / "gpu-registry.json"
         vars_file = Path(temp_dir) / "extra-vars.json"
         vars_file.write_text(
-            json.dumps({"projection_output": str(output), **extra_vars}), encoding="utf-8"
+            json.dumps({"projection_output": str(output), **REGISTRY_DIRS, **extra_vars}), encoding="utf-8"
         )
         result = subprocess.run(
             [

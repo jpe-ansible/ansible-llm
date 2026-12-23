@@ -1,0 +1,17 @@
+---
+# Where the playbook tests find the installed collections and this repository's registry.
+# They run without the inventory: ansible-playbook <test> -i localhost, -c local -e @tests/collection_paths.yml
+llm_collections_dir: >-
+  {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+     | product(['/ansible_collections/jacobpevans/llm_router']) | map('join')
+     | select('ansible.builtin.directory') | first | dirname | dirname }}
+router_role_dir: "{{ llm_collections_dir }}/jacobpevans/llm_router/roles/llm_router"
+hermes_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
+serving_roles_dir: "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles"
+llm_router_registry_dir: "{{ lookup('env', 'PWD') }}/llm-models.d"
+llm_gpu_serving_registry_dir: "{{ llm_router_registry_dir }}"
+llm_router_pip_packages: >-
+  {{ lookup('file', router_role_dir ~ '/files/requirements.in')
+     | regex_findall('(?m)^[^\s#][^\r\n]+') }}
+# The tests render and compare; none of them needs root.
+ansible_become: false

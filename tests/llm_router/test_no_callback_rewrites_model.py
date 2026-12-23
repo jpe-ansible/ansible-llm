@@ -10,10 +10,12 @@ there, never in a callback.
 import re
 from pathlib import Path
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CALLBACK_DIRS = [
-    REPO_ROOT / "roles/llm_router/files/callbacks",
-    REPO_ROOT / "roles/llm_router/templates/callbacks",
+    role_dir("llm_router") / "files/callbacks",
+    role_dir("llm_router") / "templates/callbacks",
 ]
 REWRITE = re.compile(
     r"""\[\s*["']model["']\s*\]\s*=(?!=)"""  # data["model"] = ...

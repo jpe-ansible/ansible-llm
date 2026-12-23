@@ -3,10 +3,10 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - "{{ playbook_dir }}/../../roles/llm_router/defaults/main/56a-consumer-key-support.yml"
-    - "{{ playbook_dir }}/../../roles/llm_router/defaults/main/80-mcp.yml"
+    - "{{ router_role_dir }}/defaults/main/56a-consumer-key-support.yml"
+    - "{{ router_role_dir }}/defaults/main/80-mcp.yml"
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     bao_local_llm_secrets: {}
     llm_router_mcp_slack_enabled: false
     llm_router_mcp_crawl4ai_enabled: false

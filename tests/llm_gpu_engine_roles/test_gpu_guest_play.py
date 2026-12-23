@@ -11,17 +11,19 @@ import yaml
 
 from _group_vars import load_group_vars_all
 
+from _collection_files import role_dir, source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NVIDIA_ROLE_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
-LLAMACPP_ROLE_ROOT = REPO_ROOT / "roles/llamacpp_serving"
-VLLM_ROLE_ROOT = REPO_ROOT / "roles/vllm_serving"
-SGLANG_ROLE_ROOT = REPO_ROOT / "roles/sglang_serving"
+NVIDIA_ROLE_ROOT = role_dir("nvidia_gpu_guest")
+LLAMACPP_ROLE_ROOT = role_dir("llamacpp_serving")
+VLLM_ROLE_ROOT = role_dir("vllm_serving")
+SGLANG_ROLE_ROOT = role_dir("sglang_serving")
 SERVING_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving.yml"
 LLAMACPP_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving-llama-cpp.yml"
 GPU_ENGINE_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving-gpu-engines.yml"
 SITE_PLAYBOOK = REPO_ROOT / "playbooks/site.yml"
-LLM_GPU_SERVING_ROLE_ROOT = REPO_ROOT / "roles/llm_gpu_serving"
-ROUTER_DEFAULTS = REPO_ROOT / "roles/llm_router/defaults/main/20-registry.yml"
+LLM_GPU_SERVING_ROLE_ROOT = role_dir("llm_gpu_serving")
+ROUTER_DEFAULTS = role_dir("llm_router") / "defaults/main/20-registry.yml"
 
 
 def _load(path: Path):
@@ -73,10 +75,10 @@ def _walk(node):
 
 def test_serving_plays_apply_the_selected_engine_role_to_one_guest_at_a_time() -> None:
     expected_roles = {
-        "llm_gpu_serving_llama_cpp_group": ["llama_cpp", "llm_gpu_serving", "llamacpp_serving"],
-        "llm_gpu_serving_vllm_group": ["vllm_serving"],
-        "llm_gpu_serving_sglang_group": ["sglang_serving"],
-        "llm_gpu_serving_strata_group": ["strata_serving"],
+        "llm_gpu_serving_llama_cpp_group": ["jpe_ansible.llm_serving.llama_cpp", "jpe_ansible.llm_serving.llm_gpu_serving", "jpe_ansible.llm_serving.llamacpp_serving"],
+        "llm_gpu_serving_vllm_group": ["jpe_ansible.llm_serving.vllm_serving"],
+        "llm_gpu_serving_sglang_group": ["jpe_ansible.llm_serving.sglang_serving"],
+        "llm_gpu_serving_strata_group": ["jpe_ansible.llm_serving.strata_serving"],
     }
 
     for host_group, play in _engine_plays().items():
@@ -122,7 +124,7 @@ def test_serving_play_precedes_the_router_pool() -> None:
 
 
 def test_site_reaches_the_serving_playbook_without_a_tag_filter() -> None:
-    imports = [play for play in _load(SITE_PLAYBOOK) if play.get("import_playbook") == "llm-serving.yml"]
+    imports = [play for play in _load(SITE_PLAYBOOK) if play.get("ansible.builtin.import_playbook") == "llm-serving.yml"]
 
     assert len(imports) == 1
     assert "tags" not in imports[0]
@@ -168,28 +170,28 @@ def test_no_play_gives_the_gpu_guest_a_container_engine() -> None:
     # timeout unless the recipe requests a Docker sandbox, so the guest carries
     # no engine. A second mechanism for the same job is not added.
     assert all("docker_engine" not in yaml.safe_dump(play) for play in _engine_plays().values())
-    site_imports = [play for play in _load(SITE_PLAYBOOK) if play.get("import_playbook") == "llm-serving.yml"]
+    site_imports = [play for play in _load(SITE_PLAYBOOK) if play.get("ansible.builtin.import_playbook") == "llm-serving.yml"]
     assert len(site_imports) == 1
     assert "docker_engine" not in yaml.safe_dump(site_imports[0])
     assert "docker_engine" not in yaml.safe_dump(_load(LLAMACPP_ROLE_ROOT / "tasks/main.yml"))
     assert "docker_engine" not in yaml.safe_dump(_load(VLLM_ROLE_ROOT / "tasks/main.yml"))
     assert "docker_engine" not in yaml.safe_dump(_load(SGLANG_ROLE_ROOT / "tasks/main.yml"))
-    assert "docker_engine" not in yaml.safe_dump(_load(REPO_ROOT / "roles/strata_serving/tasks/main.yml"))
+    assert "docker_engine" not in yaml.safe_dump(_load(role_dir("strata_serving") / "tasks/main.yml"))
 
 
 def test_engine_roles_depend_on_the_shared_nvidia_guest_role() -> None:
-    for role_root in (LLAMACPP_ROLE_ROOT, VLLM_ROLE_ROOT, SGLANG_ROLE_ROOT, REPO_ROOT / "roles/strata_serving"):
+    for role_root in (LLAMACPP_ROLE_ROOT, VLLM_ROLE_ROOT, SGLANG_ROLE_ROOT, role_dir("strata_serving")):
         includes = [
             task["ansible.builtin.include_role"]["name"]
             for task in _walk(_load(role_root / "tasks/main.yml"))
             if "ansible.builtin.include_role" in task
         ]
-        assert includes == ["nvidia_gpu_guest", "nvidia_gpu_guest"]
+        assert includes == ["jpe_ansible.llm_serving.nvidia_gpu_guest", "jpe_ansible.llm_serving.nvidia_gpu_guest"]
 
     for role in ("laya_systemone", "llamacpp_serving", "sglang_serving", "strata_serving", "vllm_serving"):
         # The role's own defaults read nvidia_gpu_guest_* values; a private include leaves them undefined.
-        install = _load(REPO_ROOT / f"roles/{role}/tasks/main.yml")[0]["ansible.builtin.include_role"]
-        assert install == {"name": "nvidia_gpu_guest", "public": True}, role
+        install = _load(source_file(f"roles/{role}/tasks/main.yml"))[0]["ansible.builtin.include_role"]
+        assert install == {"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "public": True}, role
 
     context = _load(NVIDIA_ROLE_ROOT / "defaults/main/10-engine-context.yml")
     assert "sglang_serving_engine" in context["nvidia_gpu_guest_engine"]
@@ -205,7 +207,7 @@ def test_legacy_gpu_serving_role_uses_the_shared_userspace_installer() -> None:
         if task.get("name") == "Install NVIDIA userspace from the host module version"
     ]
 
-    assert includes == [{"name": "nvidia_gpu_guest", "tasks_from": "install-nvidia-userspace.yml"}]
+    assert includes == [{"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "tasks_from": "install-nvidia-userspace.yml"}]
 
 
 def test_legacy_serving_play_installs_fan_control_only_when_enabled() -> None:
@@ -222,7 +224,7 @@ def test_legacy_serving_play_installs_fan_control_only_when_enabled() -> None:
 
     assert "llm_gpu_serving" in play["tags"]
     assert fan_control["ansible.builtin.include_role"] == {
-        "name": "nvidia_gpu_guest",
+        "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
         "tasks_from": "install-fan-control.yml",
     }
     assert fan_control["when"] == "nvidia_gpu_guest_fan_control_enabled | default(false) | bool"

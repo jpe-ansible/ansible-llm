@@ -6,11 +6,13 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SHARED_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
+SHARED_ROOT = role_dir("nvidia_gpu_guest")
 ENGINE_ROOTS = {
-    "vllm_serving": REPO_ROOT / "roles/vllm_serving",
-    "llamacpp_serving": REPO_ROOT / "roles/llamacpp_serving",
+    "vllm_serving": role_dir("vllm_serving"),
+    "llamacpp_serving": role_dir("llamacpp_serving"),
 }
 HEALTH_TASK = "Verify the active GPU serving profile is healthy"
 

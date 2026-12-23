@@ -6,7 +6,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -52,7 +52,7 @@
 
     - name: Load the same model and key catalogs as the router
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
 
@@ -71,7 +71,7 @@
       ansible.builtin.import_tasks: ../../playbooks/tasks/resolve_llm_router_model_inputs.yml
 
     - name: Materialize the convergence assertion input projections
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Render the proxy config without external calls
       ansible.builtin.set_fact:
@@ -138,7 +138,7 @@
              | map(attribute='direct_route_aliases') | flatten | unique | list }}
 
     - name: Keep the safe-model assertion active with GPU profiles drained
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-safe-models.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
     - name: Drain Studio profiles explicitly
       ansible.builtin.set_fact:
@@ -196,19 +196,19 @@
                 choices: []
 
     - name: Apply the real serving admission gates
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-serving-prechecks.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-serving-prechecks.yml"
 
     - name: Refresh projections after the Studio probe failure
       ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     - name: Keep pre-probe consumer inputs safe through the refreshed aliases
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-safe-models.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
     - name: Resolve consumer inputs after lane exclusion
       ansible.builtin.import_tasks: ../../playbooks/tasks/resolve_llm_router_model_inputs.yml
 
     - name: Evaluate safety after GPU and Studio exclusion
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assert-safe-models.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
     - name: Render the surviving local candidates
       ansible.builtin.set_fact:
@@ -243,7 +243,7 @@
           ansible.builtin.include_tasks: tasks/materialize_router_inputs.yml
 
         - name: Evaluate the real safety guard without a local chat model
-          ansible.builtin.include_tasks: ../../roles/llm_router/tasks/assert-safe-models.yml
+          ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
         - name: Require the safety guard to reject the empty local chat set
           ansible.builtin.fail:

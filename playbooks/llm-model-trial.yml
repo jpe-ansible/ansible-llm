@@ -26,7 +26,7 @@
 
     - name: Run the controller-side Hugging Face preflight
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: preflight.yml
         apply:
           tags:
@@ -50,7 +50,7 @@
   tasks:
     - name: Pre-stage the container candidate files
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: prestage-container.yml
       when:
         - hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool
@@ -66,7 +66,7 @@
   tasks:
     - name: Run the live-guest container trial suspension
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: container-suspend.yml
       when: hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool
       tags:
@@ -80,7 +80,7 @@
   tasks:
     - name: Run the target-side model trial role
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: serve.yml
       when: not (hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool)
       tags:
@@ -88,7 +88,7 @@
 
     - name: Run the target-side container trial
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: serve-container.yml
       when: hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool
       tags:
@@ -102,7 +102,7 @@
   tasks:
     - name: Run the live-guest container trial restoration
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: restore-container.yml
       when: hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool
       tags:

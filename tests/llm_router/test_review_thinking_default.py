@@ -7,13 +7,14 @@ import asyncio
 import copy
 import sys
 import types
-from pathlib import Path
 
 import pytest
 
 from test_lane_fallback_chains import load_registry
 
-SOURCE = Path(__file__).resolve().parents[2] / "roles/llm_router/files/callbacks/ci_effort_pin.py"
+from _collection_files import source_file
+
+SOURCE = source_file("roles/llm_router/files/callbacks/ci_effort_pin.py")
 THINKING_OFF = {"enable_thinking": False}
 
 

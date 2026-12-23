@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+from _role_render import defaults_of, render
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "hermes_agent"))
-from _shell_harness_shared import defaults_of, render  # noqa: E402
 
 ROUTER = defaults_of("llm_router")
 HERMES = defaults_of("hermes_agent")
@@ -86,7 +86,7 @@ def _servers(context: dict) -> dict:
             "ansible_managed": "managed by Ansible",
         }
     )
-    template = (REPO_ROOT / "roles/llm_router/templates/mcp-servers.yaml.j2").read_text(
+    template = (role_dir("llm_router") / "templates/mcp-servers.yaml.j2").read_text(
         encoding="utf-8"
     )
     return yaml.safe_load(render(template, context))["mcp_servers"]

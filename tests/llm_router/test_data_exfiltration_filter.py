@@ -3,10 +3,11 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import source_file
+
 
 POLICY = (
-    Path(__file__).resolve().parents[2]
-    / "roles/llm_router/files/guardrails/prompt_injection_data_exfiltration.yaml"
+    source_file("roles/llm_router/files/guardrails/prompt_injection_data_exfiltration.yaml")
 )
 DATA_DIR = Path(__file__).resolve().parent / "data"
 ANNOUNCEMENT_CONTINUATION = (

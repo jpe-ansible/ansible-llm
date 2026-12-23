@@ -17,11 +17,13 @@ import yaml
 
 from test_alias_sources import REPO_ROOT, _Permissive
 
+from _collection_files import role_dir
+
 LANES = ("light", "standard", "critical", "long")
 LIGHT_ALIASES = ("light", "fast", "cheap")
 # Mirrors llm_router_local_registry_tiers (59-key-scopes.yml).
 LOCAL_TIERS = frozenset({"local-large", "light", "vllm", "gpu", "hermes-local", "cpu-moe", "cpu-9b"})
-ROUTER_DEFAULTS = REPO_ROOT / "roles/llm_router/defaults/main"
+ROUTER_DEFAULTS = role_dir("llm_router") / "defaults/main"
 
 
 def _render_role_default(file_name: str, variable: str, **context):

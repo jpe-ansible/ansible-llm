@@ -2,8 +2,10 @@
 
 from pathlib import Path
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE = REPO_ROOT / "roles/llm_gpu_serving/templates/llm-gpu-serving.service.j2"
+TEMPLATE = role_dir("llm_gpu_serving") / "templates/llm-gpu-serving.service.j2"
 
 
 def _vllm_branch(text: str) -> str:

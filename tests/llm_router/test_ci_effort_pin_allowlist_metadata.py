@@ -9,8 +9,10 @@ from pathlib import Path
 
 import pytest
 
+from _collection_files import role_dir
+
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "roles/llm_router/files/callbacks/ci_effort_pin.py"
+SOURCE = role_dir("llm_router") / "files/callbacks/ci_effort_pin.py"
 ALIAS = "github-actions"
 TAG_FAMILIES = (
     ("acompletion", "metadata", {"messages": []}),

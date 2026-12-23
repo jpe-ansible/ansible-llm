@@ -5,10 +5,12 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESTART_TASKS = REPO_ROOT / "playbooks/tasks/llm_router_rolling_restart.yml"
-PENDING_TASKS = REPO_ROOT / "roles/llm_router/tasks/mark-restart-pending.yml"
+PENDING_TASKS = role_dir("llm_router") / "tasks/mark-restart-pending.yml"
 ROUTER_ROLLING_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving.yml"
 
 
@@ -54,7 +56,7 @@ def test_rolling_restart_detects_config_written_after_active_unit_start() -> Non
         "Mark the member pending when its running unit predates its rendered config"
     ]
     assert mark_pending["ansible.builtin.include_role"] == {
-        "name": "llm_router",
+        "name": "jacobpevans.llm_router.llm_router",
         "tasks_from": "mark-restart-pending.yml",
     }
     assert block["block"].index(mark_pending) < block["block"].index(

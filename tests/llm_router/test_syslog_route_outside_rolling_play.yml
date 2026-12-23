@@ -12,7 +12,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _main: "{{ lookup('file', playbook_dir ~ '/../../roles/llm_router/tasks/main.yml') | from_yaml }}"
+    _main: "{{ lookup('file', router_role_dir ~ '/tasks/main.yml') | from_yaml }}"
     _plays: "{{ lookup('file', playbook_dir ~ '/../../playbooks/llm-serving.yml') | from_yaml }}"
     _names: "{{ _plays | map(attribute='name') | list }}"
     _restart_idx: "{{ _names.index('Roll LiteLLM restarts (one member at a time)') }}"
@@ -37,7 +37,7 @@
           - _tail | length == 1
           - _tail[0].hosts == 'llm_router_group'
           - _tail_idx | int > _restart_idx | int
-          - _tail_include.name | default('') == 'llm_router'
+          - _tail_include.name | default('') == 'jacobpevans.llm_router.llm_router'
           - _tail_include.tasks_from | default('') == '10-llm-router-syslog.yml'
           - _tail_rescue['ansible.builtin.include_tasks'] | default('') == 'tasks/record_isolated_failure.yml'
         fail_msg: "tail play: {{ _tail }}"

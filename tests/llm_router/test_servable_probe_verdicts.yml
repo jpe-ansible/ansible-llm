@@ -15,7 +15,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Only fixture-model-a is registered. The other two ids are unregistered and
     # would each be fatal above — the ONLY thing that exempts them here is the
     # gate's own label on the record. An alias appears in the listing when the
@@ -72,7 +72,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # The serving host auto-registers every downloaded model that fits, so a
     # disabled registry entry still on disk IS listed by the gate. Before this
     # verdict existed that failed every converge as "unregistered" and, under
@@ -128,7 +128,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-model-a]
     _llm_router_servable_served_ids: [fixture-model-a]
     llm_router_registry_enabled:

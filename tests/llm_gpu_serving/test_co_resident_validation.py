@@ -5,6 +5,8 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # 95 GiB of device memory in MiB, as nvidia-smi reports it to assert-profile-fit.
@@ -17,7 +19,7 @@ SCENARIO_PROFILES = {
 
 
 def _load(path: str):
-    return yaml.safe_load((REPO_ROOT / path).read_text(encoding="utf-8"))
+    return yaml.safe_load((source_file(path)).read_text(encoding="utf-8"))
 
 
 def _task(tasks: list[dict], name: str) -> dict:

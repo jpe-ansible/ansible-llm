@@ -86,7 +86,7 @@
             | map(attribute='name') | list == [_render_name, _restart_name]
           - _seed_pre_tasks | map(attribute='name')
             | select('equalto', "Load Hermes' operating-profile list") | list | length == 1
-          - "'registry.yml' in lookup('file', playbook_dir ~ '/../../roles/llm_router/tasks/seed-consumers.yml')"
+          - "'registry.yml' in lookup('file', router_role_dir ~ '/tasks/seed-consumers.yml')"
         fail_msg: >-
           llm_router_rolling must tag both router plays, and the seed play must
           load the Hermes profiles and the registry itself.

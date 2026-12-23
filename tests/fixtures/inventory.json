@@ -1,0 +1,25 @@
+{
+  "domain": "example.test",
+  "nodes": {"node-a": {"role": "node-a"}, "node-b": {"role": "node-b"}},
+  "constants": {"service_ports": {"llm_fast_api": 8080, "ollama_api": 11434, "next_ai_drawio_mcp": 3011, "redis_default": 6379, "postgres_default": 5432, "llm_router_api": 4000, "openbao_api": 8200}, "llm_router_probe_paths": {"liveliness": "/health/liveliness", "readiness": "/health/readiness"}, "llm_cpu_scaler": {"tags": {"moe": "llm-cpu-moe", "nine_b": "llm-cpu-9b"}, "pool_tags": ["llm-cpu-moe", "llm-cpu-9b"]}, "serving": {"host": "serving-a", "ip": "192.0.2.40", "llm_concurrency": 16}},
+  "cache_proxy_urls": {"apt_cache": ["http://192.0.2.41:3142"]},
+  "agents": {"sample-agent": {"container": "hermes-d"}},
+  "hermes_agents": {},
+  "containers": {
+    "router-a": {"vmid": 101, "node": "node-a", "ip": "192.0.2.11", "tags": ["ai", "llm-router", "docker"]},
+    "router-b": {"vmid": 102, "node": "node-b", "ip": "192.0.2.12", "tags": ["ai", "llm-router", "docker"]},
+    "redis-a": {"vmid": 103, "node": "node-a", "ip": "192.0.2.13", "tags": ["llm-redis"]},
+    "gpu-small-a": {"vmid": 104, "node": "node-a", "ip": "192.0.2.14", "tags": ["llm-vllm", "llm-fast", "llm-gpu-small-router", "nvidia-gpu"], "models_mount_path": "/srv/models", "models_origin_mount_path": "/srv/origin", "models_origin_mount_read_only": false, "llm_gpu_accelerator": "gpu-sample"},
+    "gpu-medium-a": {"vmid": 105, "node": "node-b", "ip": "192.0.2.15", "tags": ["llm-fast", "llm-gpu", "nvidia-gpu"]},
+    "gpu-trial-a": {"vmid": 106, "node": "node-b", "ip": "192.0.2.16", "tags": ["llm-fast", "llm-gpu-small", "llm-container-trial", "nvidia-gpu"]},
+    "classify-a": {"vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["llm-gpu-classify", "nvidia-gpu"]},
+    "light-a": {"vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["llm-fast"]},
+    "crawler-a": {"vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["ai", "crawl4ai"]},
+    "gateway-a": {"vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["ai", "freellmapi"]},
+    "hermes-a": {"vmid": 111, "node": "node-a", "ip": "192.0.2.21", "tags": ["hermes-agent"]},
+    "hermes-b": {"vmid": 112, "node": "node-a", "ip": "192.0.2.22", "tags": ["hermes-agent", "hermes-donna"]},
+    "hermes-c": {"vmid": 113, "node": "node-a", "ip": "192.0.2.23", "tags": ["hermes-agent", "hermes-private"]},
+    "hermes-d": {"vmid": 114, "node": "node-a", "ip": "192.0.2.24", "tags": ["hermes-agent"]},
+    "unrelated": {"vmid": 115, "node": "node-a", "ip": "192.0.2.25", "tags": ["ai", "docker"]}
+  }
+}

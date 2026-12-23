@@ -10,7 +10,7 @@ PLAYBOOK = Path(__file__).with_name("_install_release_check_mode.yml")
 
 def test_install_release_check_mode_playbook_passes() -> None:
     result = subprocess.run(
-        ["ansible-playbook", str(PLAYBOOK), "-i", "localhost,", "-c", "local"],
+        ["ansible-playbook", str(PLAYBOOK), "-i", "localhost,", "-c", "local", "-e", f"@{PLAYBOOK.parents[1]}/collection_paths.yml"],
         capture_output=True,
         text=True,
         check=False,

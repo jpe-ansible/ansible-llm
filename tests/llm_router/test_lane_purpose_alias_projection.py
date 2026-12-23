@@ -5,11 +5,13 @@ from __future__ import annotations
 import yaml
 from jinja2 import Environment, StrictUndefined
 
-from test_alias_sources import REPO_ROOT, _Permissive
+from test_alias_sources import _Permissive
 from test_lane_fallback_chains import load_registry
 
+from _collection_files import role_dir
 
-ROUTER_DEFAULTS = REPO_ROOT / "roles/llm_router/defaults/main"
+
+ROUTER_DEFAULTS = role_dir("llm_router") / "defaults/main"
 KEY_DEFAULTS = (
     "56-virtual-keys.yml",
     "56-static-virtual-keys.yml",

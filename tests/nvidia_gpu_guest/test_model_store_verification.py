@@ -13,6 +13,8 @@ import yaml
 
 from test_model_store import LOCAL_VERIFIER, REPO_ROOT, _model_store
 
+from _collection_files import role_dir
+
 TARGET_FIXTURE = REPO_ROOT / "tests/llm_gpu_engine_roles/fixtures/pro6000-target"
 _VERIFIER_SPEC = importlib.util.spec_from_file_location("verify_local_model_store", LOCAL_VERIFIER)
 assert _VERIFIER_SPEC is not None and _VERIFIER_SPEC.loader is not None
@@ -134,8 +136,8 @@ def test_read_only_verifier_uses_captured_listing_for_repo_file_and_checksum_gua
 
 def test_cache_sync_roles_call_the_shared_read_only_sidecar_verifier():
     role_tasks = (
-        REPO_ROOT / "roles/nvidia_gpu_guest/tasks/cache-sync.yml",
-        REPO_ROOT / "roles/llm_gpu_serving/tasks/cache-sync.yml",
+        role_dir("nvidia_gpu_guest") / "tasks/cache-sync.yml",
+        role_dir("llm_gpu_serving") / "tasks/cache-sync.yml",
     )
     for path in role_tasks:
         tasks = yaml.safe_load(path.read_text(encoding="utf-8"))

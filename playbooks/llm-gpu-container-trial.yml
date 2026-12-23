@@ -37,12 +37,12 @@
 
     - name: Load the artifact cache proxy settings and require the proxy
       ansible.builtin.include_role:
-        name: llamacpp_release
+        name: jpe_ansible.llm_serving.llamacpp_release
         tasks_from: prepare.yml
 
     - name: Install Docker on the trial guest through the artifact cache proxy
       ansible.builtin.include_role:
-        name: docker_engine
+        name: dryvist.homelab.docker_engine
         apply:
           environment: "{{ llamacpp_release_proxy_environment }}"
 

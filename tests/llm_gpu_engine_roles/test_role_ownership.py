@@ -2,9 +2,11 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLES = ROOT / "roles"
+ROLES = role_dir("vllm_serving").parent
 GPU_REGISTRY_SLICES = (
     ROOT / "llm-models.d/60-gpu.yml",
     ROOT / "llm-models.d/61-gpu-sweeps.yml",
@@ -93,7 +95,7 @@ def test_engine_roles_own_only_their_profiles_and_selectors():
 
         main_tasks = _yaml(role_root / "tasks/main.yml")
         assert any(
-            task.get("ansible.builtin.include_role", {}).get("name") == "nvidia_gpu_guest"
+            task.get("ansible.builtin.include_role", {}).get("name") == "jpe_ansible.llm_serving.nvidia_gpu_guest"
             for task in main_tasks
         )
 
