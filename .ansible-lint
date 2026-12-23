@@ -1,0 +1,25 @@
+---
+# ansible-lint configuration - uses profile-based system
+# Available profiles: min, basic, moderate, safety, shared, production
+# See: https://docs.ansible.com/projects/lint/profiles/
+profile: production
+
+exclude_paths:
+  - .git
+  - .venv
+  - venv
+  - .ansible
+
+# File type overrides - tell linter the correct type for files in non-standard locations
+kinds:
+  - playbook: "**/load_tofu.yml"
+
+# The syntax check resolves imports of the installed roles' task files, as tests/collection_paths.yml does for a run.
+extra_vars:
+  llm_collections_dir: >-
+    {{ lookup('ansible.builtin.config', 'COLLECTIONS_PATHS')
+       | product(['/ansible_collections/jacobpevans/llm_router']) | map('join')
+       | select('ansible.builtin.directory') | first | dirname | dirname }}
+  router_role_dir: "{{ llm_collections_dir }}/jacobpevans/llm_router/roles/llm_router"
+  hermes_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
+  serving_roles_dir: "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles"

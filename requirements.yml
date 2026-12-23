@@ -1,0 +1,42 @@
+---
+# Ansible collections required by this repository.
+collections:
+  # Shared inventory resolution, secrets, model and caller catalogs, Docker.
+  - name: https://github.com/jpe-ansible/homelab-contracts.git#/ansible/
+    type: git
+    version: v5
+
+  # The router and its spend store.
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
+    type: git
+    version: v0
+
+  # The serving engines, the classifier and the GPU guests.
+  - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
+    type: git
+    version: v0
+
+  # The router reads the profiles of the Hermes agents.
+  - name: https://github.com/jpe-ansible/ansible-collection-hermes.git
+    type: git
+    version: v0
+
+  # Shared inventory resolution uses S3 and secret-store lookups.
+  - name: amazon.aws
+    version: "12.2.0"
+  - name: community.hashi_vault
+    version: "7.1.0"
+
+  # The connection to a container that does not answer over ssh.
+  - name: community.proxmox
+    version: "2.1.0"
+
+  # Modules and filters the roles use.
+  - name: ansible.posix
+    version: "2.2.2"
+  - name: community.docker
+    version: "5.4.2"
+  - name: community.general
+    version: "13.5.2"
+  - name: community.postgresql
+    version: "5.1.5"

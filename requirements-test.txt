@@ -1,0 +1,8 @@
+# Python packages of the test suite in tests/. pytest-xdist and pytest-split divide it among cores and CI jobs.
+ansible-core==2.22.1
+jinja2==3.1.6
+packaging==26.4
+pytest==9.2.0
+pytest-split==0.11.0
+pytest-xdist==3.9.0
+pyyaml==6.0.3
