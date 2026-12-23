@@ -95,7 +95,9 @@ jobs:
         run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
 
       - name: Run this part of the tests
-        run: python -m pytest -q -n auto --splits 6 --group ${{ matrix.part }} tests
+        run: >-
+          python -m pytest -q -n auto
+          --splits 6 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
   gate:
     name: Merge Gate
