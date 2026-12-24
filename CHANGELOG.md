@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.3...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* name the router keys that reach local models only ([#11](https://github.com/jpe-ansible/ansible-llm/issues/11)) ([0c505bc](https://github.com/jpe-ansible/ansible-llm/commit/0c505bc0e8bfad731965b46f58b03847cc333b57))
+
 ## [0.1.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.2...v0.1.3) (2026-12-24)
 
 
