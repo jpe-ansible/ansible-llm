@@ -25,6 +25,7 @@
     llm_router_rendered_capability_names: [fixture-small]
     llm_router_studio_small_fallback_route: fixture-fallback
     llm_router_acceptance_candidates_enabled: false
+    llm_router_local_only_key_aliases: []
   tasks:
     - name: Pass a no-model profile on the review alias and a model profile on its model
       ansible.builtin.include_tasks: "{{ _assert_file }}"
