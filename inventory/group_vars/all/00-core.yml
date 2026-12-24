@@ -83,6 +83,9 @@ hermes_agent_homeassistant_token_bao_enabled: true
 # A key only for local models, and the agents whose private work stays on them.
 llm_router_agent_key_enabled: {pepper: true}
 llm_router_agent_local_only: [donna, jarvis]
+# Router keys that reach local models only.
+llm_router_local_only_key_aliases:
+  [claude-code, codex, agy, hermes-default, hermes-private, judge, docs-router-snapshot]
 
 # Routes to compare the current model with a weaker registered one.
 llm_router_acceptance_candidates_enabled: true

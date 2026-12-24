@@ -1,0 +1,60 @@
+---
+- name: The keys that the inventory lists as local only reach no hosted model
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ladder_keys_fixture.yml
+    - ../../inventory/group_vars/all/02-gpu-accelerator.yml
+  vars:
+    _role_dir: "{{ router_role_dir }}"
+    _local: "{{ llm_router_d1_rungs_by_class['local'] }}"
+    _hosted: "{{ llm_router_d1_group_class_by_name.keys() | reject('in', _local) | list }}"
+    _listed: >-
+      {{ _active_virtual_keys | selectattr('alias', 'in', llm_router_local_only_key_aliases) | list }}
+    _unlisted: "{{ _active_virtual_keys | selectattr('alias', 'equalto', 'cursor') | first }}"
+  tasks:
+    - name: Read the list from the inventory
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../inventory/group_vars/all/00-core.yml"
+        name: _core
+
+    - name: Give the list and a test value for every listed key to the role
+      ansible.builtin.set_fact:
+        llm_router_local_only_key_aliases: "{{ _core.llm_router_local_only_key_aliases }}"
+        bao_apps_secrets: >-
+          {{ bao_apps_secrets | combine({
+               'agy_llm_router_key': 'fixture-agy',
+               'hermes_private_llm_router_key': 'fixture-hermes-private',
+               'judge_llm_router_key': 'fixture-judge',
+               'docs_router_snapshot_llm_router_key': 'fixture-docs-router-snapshot',
+               'cursor_llm_router_key': 'fixture-cursor',
+             }) }}
+      no_log: true
+
+    - name: Prepare role-backed rendered contract
+      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+
+    - name: Every listed key is rendered
+      ansible.builtin.assert:
+        quiet: true
+        that: _listed | map(attribute='alias') | sort == llm_router_local_only_key_aliases | sort
+        fail_msg: "rendered={{ _listed | map(attribute='alias') | sort }}"
+
+    - name: A listed key holds a local model, no hosted one, and the local tag
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - item.models | select('in', _local) | list | length > 0
+          - item.models | select('in', _hosted) | list == []
+          - "'&local' in item.tags"
+        fail_msg: "models={{ item.models }} tags={{ item.tags }}"
+      loop: >-
+        {{ _listed | map('dict2items') | map('rejectattr', 'key', 'equalto', 'value')
+           | map('items2dict') | list }}
+      loop_control:
+        label: "{{ item.alias }}"
+
+    - name: A key outside the list keeps its hosted models
+      ansible.builtin.assert:
+        quiet: true
+        that: _unlisted.models | select('in', _hosted) | list | length > 0
