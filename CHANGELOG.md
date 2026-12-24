@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.0...v0.1.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* name the agent of every published Hermes guest ([#6](https://github.com/jpe-ansible/ansible-llm/issues/6)) ([cb43b2c](https://github.com/jpe-ansible/ansible-llm/commit/cb43b2cd123e13b233c63accbaa28e9fae913785))
+* show the router config diff and the time of each task ([#5](https://github.com/jpe-ansible/ansible-llm/issues/5)) ([e869fb9](https://github.com/jpe-ansible/ansible-llm/commit/e869fb958acf6479a83fcc63a5aac86ad7c10c5e))
+
 ## 0.1.0 (2026-12-24)
 
 
