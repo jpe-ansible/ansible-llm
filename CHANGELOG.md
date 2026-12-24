@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.2...v0.1.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **tests:** expect the public review key to stay on local models ([#10](https://github.com/jpe-ansible/ansible-llm/issues/10)) ([ff4d1cf](https://github.com/jpe-ansible/ansible-llm/commit/ff4d1cfd09498c0fa33fb4ef01f08b686cac15f0))
+
 ## [0.1.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.1...v0.1.2) (2026-12-24)
 
 
