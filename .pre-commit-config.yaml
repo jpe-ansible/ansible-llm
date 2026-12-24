@@ -70,3 +70,15 @@ repos:
           engine_mount_point:\s*["']?(secret|secrets-external)["']?\s*$|secret/(data/|metadata/)?(apps|platform|infrastructure)/|secrets-external/
         files: \.(ya?ml|j2|py|sh|md)$
         exclude: '^\.pre-commit-config\.yaml$'
+      - id: router-contract
+        name: Router config fits homelab-contracts (first run `ansible-galaxy install --force -r requirements.yml`)
+        language: python
+        additional_dependencies: [ansible-core==2.22.1]
+        entry: >-
+          env LLM_ROUTER_MASTER_KEY=sk-ci-placeholder-not-a-secret
+          LLM_LARGE_BEARER_TOKEN=ci-placeholder-bearer-not-a-secret PROXMOX_SUBDOMAIN=pve.example.test
+          sh -c 'printf "tests/llm_router/test_%s.yml\n" guardrail_config_render offline_preflight_assertions |
+          xargs -n 1 -P 2 ansible-playbook -i localhost, -c local -e @tests/collection_paths.yml'
+        files: ^(llm-models\.d/|tests/llm_router/|requirements\.yml$|inventory/group_vars/all/02-gpu-accelerator\.yml$)
+        pass_filenames: false
+        stages: [pre-push]
