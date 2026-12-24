@@ -5,6 +5,8 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from ansible.inventory.manager import InventoryManager
+from ansible.parsing.dataloader import DataLoader
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVING_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving.yml"
@@ -20,7 +22,7 @@ def _legacy_play() -> dict:
     plays = [
         play
         for play in _serving_plays()
-        if play.get("hosts", "").split(":&", maxsplit=1)[0] == "llm_gpu_legacy_group"
+        if play.get("hosts", "").split(":", maxsplit=1)[0] == "llm_gpu_legacy_group"
     ]
     assert len(plays) == 1
     return plays[0]
@@ -58,13 +60,23 @@ def test_legacy_profile_switch_role_targets_only_the_legacy_nvidia_group():
     ]
 
     assert play["serial"] == 1
-    assert play["hosts"] == "llm_gpu_legacy_group"
     assert "llm_gpu_serving" in play["tags"]
-    assert roles == ["jpe_ansible.llm_serving.llm_gpu_serving", "jpe_ansible.llm_serving.nvidia_gpu_guest"]
+    assert roles == ["jpe_ansible.llm_serving.llm_gpu_serving"]
+
+
+def test_legacy_play_leaves_out_the_guest_that_llama_cpp_serves(tmp_path):
+    inventory = tmp_path / "inventory.yml"
+    inventory.write_text(yaml.safe_dump({"all": {"children": {
+        "llm_gpu_legacy_group": {"hosts": {"profile-guest": {}, "llama-cpp-guest": {}}},
+        "llm_vllm_group": {"hosts": {"llama-cpp-guest": {}}},
+    }}}), encoding="utf-8")
+    manager = InventoryManager(loader=DataLoader(), sources=[str(inventory)])
+
+    assert [host.name for host in manager.get_hosts(_legacy_play()["hosts"])] == ["profile-guest"]
 
 
 def test_legacy_and_replacement_engine_plays_precede_the_router_pool():
-    hosts = [play.get("hosts", "").split(":&", maxsplit=1)[0] for play in _serving_plays()]
+    hosts = [play.get("hosts", "").split(":", maxsplit=1)[0] for play in _serving_plays()]
     router = hosts.index("llm_router_group")
 
     assert hosts.index("llm_gpu_legacy_group") < router
