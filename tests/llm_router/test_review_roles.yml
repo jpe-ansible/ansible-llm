@@ -79,17 +79,16 @@
              | map(attribute='key') | zip(_config.router_settings.fallbacks
                | map('dict2items') | flatten | map(attribute='value'))) }}
 
-    - name: Public review uses its local head then paid terminal rungs
+    - name: Public review walks only the local rungs
       ansible.builtin.assert:
         quiet: true
         that:
           - llm_router_model_group_aliases[llm_router_review_aliases.oss]
             == llm_router_primary_model
-          - _public[:llm_router_review_local_fallback_groups | length] == llm_router_review_local_fallback_groups
-          - llm_router_external_free_rungs | intersect(_public) | length == 0
-          - _public == llm_router_review_local_fallback_groups + llm_router_external_paid_rungs
-          - llm_router_external_subscription_rungs | intersect(_public) | length == 0
-          - _public[-1] in llm_router_external_terminal_rungs
+          - _public == llm_router_review_local_fallback_groups
+          - >-
+            (llm_router_external_free_rungs + llm_router_external_paid_rungs + llm_router_external_subscription_rungs)
+            | intersect(_public) | length == 0
         fail_msg: "review-oss: {{ _public | join(' -> ') }}"
         success_msg: "review-oss: {{ _public | join(' -> ') }}"
       vars:
@@ -109,11 +108,10 @@
         _public: "{{ _fallbacks[llm_router_review_aliases.oss] }}"
         _private: "{{ _fallbacks[llm_router_review_aliases.private] }}"
 
-    - name: Review aliases retain their specific public and private tails
+    - name: The private review alias keeps its own tail
       ansible.builtin.assert:
         quiet: true
         that:
-          - _public[-1] in llm_router_external_terminal_rungs
           - llm_router_model_group_aliases[llm_router_review_aliases.private]
             == llm_router_primary_model
           - _private == llm_router_review_local_fallback_groups + llm_router_ci_luna_groups

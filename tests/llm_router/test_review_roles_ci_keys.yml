@@ -144,7 +144,13 @@
           - _gha_oss.router_settings_ref == 'oss'
           - _ci_settings.oss.model_group_alias == _ci_settings.private.model_group_alias
           - llm_router_review_private_chain | intersect(llm_router_external_paid_rungs) | length == 0
-          - llm_router_review_oss_chain | intersect(llm_router_external_paid_rungs) | length > 0
+          - llm_router_review_oss_chain == llm_router_review_local_chain
+          - _gha_oss.allowed_classes == ['local']
+          - _ci_settings.oss.context_window_fallbacks == []
+          - >-
+            _ci_settings.oss.fallbacks | map('dict2items') | flatten | map(attribute='value') | flatten
+            | difference(llm_router_d1_rungs_by_class['local'] + [llm_router_studio_small_fallback_route])
+            | length == 0
 
     - name: Render the credentialed model and fallback graph
       ansible.builtin.set_fact:
@@ -172,8 +178,8 @@
                | map('dict2items') | flatten | map(attribute='value'))) }}
 
     # The global medium chain starts with the local rungs and never names the CI
-    # subscription groups; each CI key's own list swaps in its tail. The private
-    # key's tail is the local chain alone.
+    # subscription groups; each CI key's own list swaps in its tail, which is
+    # the local chain alone.
     - name: Each CI key carries its own medium tail and the global one names no CI group
       ansible.builtin.assert:
         quiet: true
