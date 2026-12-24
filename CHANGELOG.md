@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.1...v0.1.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep the GPU profile play off guests that llama.cpp serves ([#8](https://github.com/jpe-ansible/ansible-llm/issues/8)) ([fab19cc](https://github.com/jpe-ansible/ansible-llm/commit/fab19cc273c8dfedd00f27cdd3f520ba837d1c52))
+
 ## [0.1.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.0...v0.1.1) (2026-12-24)
 
 
