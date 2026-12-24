@@ -61,7 +61,7 @@ value — with one caveat noted where checked:
 | `prometheus-scrape` | none (metrics only) | n/a | scrape auth, not a chat consumer |
 | `zammad` | cheap | local | AI provider integration |
 | `github-actions` | small, medium, review-private, review-local, CI Luna | local | CI, private repos |
-| `github-actions-oss` | review-oss, medium, local and paid API-key rungs | local (unbudgeted) | CI, public repos |
+| `github-actions-oss` | review-oss, medium and the local rungs | local (unbudgeted) | CI, public repos |
 | `opencode` | small, medium, embed, ocr | local | one key per **app**, shared across every host that runs it |
 | `raycast` \| `codex` \| `cursor` \| `claude-code` | full | subscription | one key per **app**, shared across every host that runs it |
 | `litellm-local` | small, medium, embed, ocr | local | one workstation's local proxy |
