@@ -44,7 +44,7 @@
   ansible.builtin.set_fact:
     _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
-- name: Capture the rendered fallback maps and cloud-authorized key
+- name: Capture the rendered fallback maps and the public CI key
   ansible.builtin.set_fact:
     _small_case_global_fallback_map: >-
       {{ dict(_config.router_settings.fallbacks | map('dict2items') | flatten
@@ -103,14 +103,14 @@
       {%- endfor -%}
       {{ _out.paths }}
 
-- name: The cloud-authorized key sees only the local small fallback closure
+- name: The public CI key sees only the local small fallback closure
   ansible.builtin.assert:
     quiet: true
     that:
       - llm_router_external_terminal_rungs | length > 0
       - _small_case_oss_key.router_settings_ref == 'oss'
       - llm_router_small_capability_name in _small_case_oss_key.models
-      - _small_case_hosted_names | intersect(_small_case_oss_key.models) | length > 0
+      - _small_case_hosted_names | intersect(_small_case_oss_key.models) | length == 0
       - llm_router_studio_small_fallback_route in llm_router_direct_route_aliases
       - llm_router_studio_small_fallback_route in _small_case_oss_key.models
       - _small_case_global_fallback_map[llm_router_small_capability_name]
