@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.2.0...v0.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* register a served model id as disabled ([#17](https://github.com/jpe-ansible/ansible-llm/issues/17)) ([62f3f06](https://github.com/jpe-ansible/ansible-llm/commit/62f3f06a45c02471803459254ab0fee8d8b8b092))
+
 ## [0.2.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.1.3...v0.2.0) (2026-12-24)
 
 
