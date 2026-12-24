@@ -7,7 +7,9 @@
       "initial-version": "0.1.0",
       "version-file": "VERSION",
       "bump-minor-pre-major": true,
-      "include-v-in-tag": true
+      "include-v-in-tag": true,
+      "draft": true,
+      "force-tag-creation": true
     }
   }
 }

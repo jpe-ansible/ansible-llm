@@ -99,9 +99,17 @@ jobs:
           python -m pytest -q -n auto
           --splits 16 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
+  lane-alias-parity:
+    name: Lane alias parity
+    needs: ci
+    if: needs.ci.outputs.ansible == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_lane-alias-parity.yml
+
   gate:
     name: Merge Gate
-    needs: [ci, contracts, tests]
+    needs: [ci, contracts, tests, lane-alias-parity]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -114,5 +122,5 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: contracts, tests
+          allowed-skips: contracts, tests, lane-alias-parity
           jobs: ${{ toJSON(needs) }}
