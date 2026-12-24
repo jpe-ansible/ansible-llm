@@ -361,9 +361,3 @@ _llm_registry_large_gate_disabled:
     provider: openai
     tier: local-large
     enabled: false
-
-  - client_model_id: mlx-community--DeepSeek-V4.1-Flash-1214-oQ2e-mtp
-    upstream_model_id: mlx-community--DeepSeek-V4.1-Flash-1214-oQ2e-mtp
-    provider: openai
-    tier: local-large
-    enabled: false
