@@ -49,6 +49,8 @@
           - hostvars['hermes-b'].hermes_agent_identity == 'donna'
           - hostvars['hermes-c'].hermes_agent_identity == 'hermes-private'
           - hostvars['hermes-d'].hermes_agent_identity == 'sample-agent'
+          # The publisher lists a roster agent's guest even without a Hermes tag.
+          - hostvars['roster-a'].hermes_agent_identity == 'roster-agent'
           - hostvars['router-a'].hermes_agent_identity is not defined
 
 - name: Verify the values a router reads

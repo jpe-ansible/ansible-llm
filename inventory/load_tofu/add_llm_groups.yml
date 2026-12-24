@@ -39,8 +39,6 @@
     container_models_origin_mount_read_only: "{{ read_only }}"
     # A host value outranks the group's, so a guest without its own label gets none here.
     llm_gpu_accelerator: "{{ guest.llm_gpu_accelerator | default(omit) }}"
-    # The router asks each Hermes agent under the identity its guest runs.
-    hermes_agent_identity: "{{ hermes_identity if 'hermes-agent' in guest_tags else omit }}"
   loop: "{{ groups.lxc_containers }}"
   changed_when: false
   vars:
@@ -49,14 +47,6 @@
     engine: "{{ guest.llm_gpu_engine_identity | default('', true) }}"
     read_only: "{{ guest.models_origin_mount_read_only | default(true) | bool }}"
     cpu: "{{ tofu_data.constants.llm_cpu_scaler | default({'pool_tags': [], 'tags': {}}) }}"
-    # A roster agent's own guest first, then the guest's marker in this order.
-    hermes_identity: >-
-      {{ (tofu_data.agents | default({}, true) | dict2items
-          | selectattr('value.container', 'defined')
-          | selectattr('value.container', 'equalto', item) | map(attribute='key') | list
-          + ['hermes-pepper', 'hermes-private', 'hermes-donna', 'hermes-jarvis'] | select('in', guest_tags)
-            | map('regex_replace', '^hermes-(?!private)', '') | list
-          + ['hermes']) | first }}
     llm_groups: >-
       {%- set found = [] -%}
       {%- if 'llm-gpu-small-router' in guest_tags -%}{%- set _ = found.append('nvidia_gpu_group') -%}{%- endif -%}
@@ -93,6 +83,23 @@
       {%- set _ = found.append('llm_model_store_writer_group') -%}
       {%- endif -%}
       {{ found }}
+
+- name: Name the agent each published Hermes guest runs
+  ansible.builtin.add_host:
+    name: "{{ item }}"
+    # The router asks each agent under this identity: a roster agent's own guest first, then
+    # the guest's marker in this order. A roster agent's guest may have no Hermes tag.
+    hermes_agent_identity: >-
+      {{ (tofu_data.agents | default({}, true) | dict2items
+          | selectattr('value.container', 'defined')
+          | selectattr('value.container', 'equalto', item) | map(attribute='key') | list
+          + ['hermes-pepper', 'hermes-private', 'hermes-donna', 'hermes-jarvis'] | select('in', guest_tags)
+            | map('regex_replace', '^hermes-(?!private)', '') | list
+          + ['hermes']) | first }}
+  loop: "{{ tofu_data.hermes_agents | default({}, true) | list }}"
+  changed_when: false
+  vars:
+    guest_tags: "{{ tofu_data.containers[item].tags | default([], true) }}"
 
 - name: Add the started vLLM guest of the medium lane to the campaign's target group
   ansible.builtin.add_host:
