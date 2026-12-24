@@ -66,7 +66,7 @@ jobs:
         run: ansible-playbook tests/verify_engine_groups.yml
 
   tests:
-    name: Tests (${{ matrix.part }} of 6)
+    name: Tests (${{ matrix.part }} of 16)
     needs: ci
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     env:
       ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
     steps:
@@ -97,7 +97,7 @@ jobs:
       - name: Run this part of the tests
         run: >-
           python -m pytest -q -n auto
-          --splits 6 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
+          --splits 16 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
   gate:
     name: Merge Gate
