@@ -68,7 +68,7 @@
 
     - name: Read the serving role's unit prefix for its startup-capacity check
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../roles/llm_gpu_serving/defaults/main/00-core.yml"
+        file: "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/llm_gpu_serving/defaults/main/00-core.yml"
         name: _llm_campaign_role_defaults
 
     - name: Require the target-provisioned writable model cache
@@ -200,7 +200,7 @@
 
     - name: Install lm-eval for selected vLLM benchmark-target recipes
       ansible.builtin.include_role:
-        name: nvidia_gpu_guest
+        name: jpe_ansible.llm_serving.nvidia_gpu_guest
         tasks_from: install-lm-eval.yml
       when:
         - engine == 'vllm'

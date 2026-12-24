@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import yaml
 
-ROLE_ROOT = Path(__file__).resolve().parents[2] / "roles/llamacpp_serving"
+from _collection_files import source_file
+
+ROLE_ROOT = source_file("roles/llamacpp_serving")
 CORE_DEFAULTS = ROLE_ROOT / "defaults/main/00-engine.yml"
 TASKS = ROLE_ROOT / "tasks/install.yml"
-RELEASE_DEFAULTS = Path(__file__).resolve().parents[2] / "roles/llamacpp_release/defaults/main/00-release.yml"
+RELEASE_DEFAULTS = source_file("roles/llamacpp_release/defaults/main/00-release.yml")
 
 
 def _release_defaults() -> dict:

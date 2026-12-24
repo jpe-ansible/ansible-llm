@@ -3,7 +3,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_existing_keys:
       json:
         keys: "{{ range(100) | map('string') | list }}"

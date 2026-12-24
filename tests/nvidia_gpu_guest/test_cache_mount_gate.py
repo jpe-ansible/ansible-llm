@@ -10,8 +10,10 @@ from pathlib import Path
 import pytest
 import yaml
 
+from _collection_files import role_dir, source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NVIDIA_TASKS = REPO_ROOT / "roles/nvidia_gpu_guest/tasks"
+NVIDIA_TASKS = role_dir("nvidia_gpu_guest") / "tasks"
 GATE = NVIDIA_TASKS / "assert-cache-mount.yml"
 ENGINE_ROLES = ("llamacpp_serving", "vllm_serving")
 CHANGE_TASK = "TASK [Change a path under the mount]"
@@ -29,9 +31,9 @@ def test_gate_is_the_first_task_of_each_entry_point(entry: Path) -> None:
 
 @pytest.mark.parametrize("role", ENGINE_ROLES)
 def test_engine_roles_run_the_shared_gate_before_their_own_checks(role: str) -> None:
-    main = _tasks(REPO_ROOT / f"roles/{role}/tasks/main.yml")
-    assert main[0]["ansible.builtin.include_role"]["name"] == "nvidia_gpu_guest"
-    validation = _tasks(REPO_ROOT / f"roles/{role}/tasks/validate-profiles.yml")
+    main = _tasks(source_file(f"roles/{role}/tasks/main.yml"))
+    assert main[0]["ansible.builtin.include_role"]["name"] == "jpe_ansible.llm_serving.nvidia_gpu_guest"
+    validation = _tasks(source_file(f"roles/{role}/tasks/validate-profiles.yml"))
     assert all("ansible.builtin.stat" not in task for task in validation)
 
 

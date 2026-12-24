@@ -6,14 +6,16 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
-VLLM_CONTAINER_DEFAULTS = REPO_ROOT / "roles/vllm_container_serving/defaults/main/10-profiles.yml"
+ROLE_ROOT = role_dir("nvidia_gpu_guest")
+VLLM_CONTAINER_DEFAULTS = role_dir("vllm_container_serving") / "defaults/main/10-profiles.yml"
 PROFILE_DEFAULTS = {
-    **yaml.safe_load((REPO_ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["llm_profiles"],
-    **yaml.safe_load((REPO_ROOT / "roles/vllm_serving/defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["vllm_serving_profiles_core"],
-    **yaml.safe_load((REPO_ROOT / "roles/vllm_serving/defaults/main/11-profile-families.yml").read_text(encoding="utf-8"))["vllm_serving_profiles_specialized"],
-    **yaml.safe_load((REPO_ROOT / "roles/llamacpp_serving/defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["llamacpp_serving_profiles"],
+    **yaml.safe_load((role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["llm_profiles"],
+    **yaml.safe_load((role_dir("vllm_serving") / "defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["vllm_serving_profiles_core"],
+    **yaml.safe_load((role_dir("vllm_serving") / "defaults/main/11-profile-families.yml").read_text(encoding="utf-8"))["vllm_serving_profiles_specialized"],
+    **yaml.safe_load((role_dir("llamacpp_serving") / "defaults/main/10-profiles.yml").read_text(encoding="utf-8"))["llamacpp_serving_profiles"],
     **yaml.safe_load(VLLM_CONTAINER_DEFAULTS.read_text(encoding="utf-8"))["vllm_container_serving_profiles_core"],
 }
 REGISTRY_FILES = (

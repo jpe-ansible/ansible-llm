@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import sys
 
@@ -44,6 +45,8 @@ SCHEMA_VERSION = 1
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 REGISTRY_DIR = REPO_ROOT / "llm-models.d"
+# The roles seeded into the router's database come from the installed router collection.
+COLLECTIONS_DIR = REPO_ROOT / os.environ.get("ANSIBLE_COLLECTIONS_PATH", ".ansible/collections")
 
 
 def load_registry(path: pathlib.Path) -> list[dict]:
@@ -125,7 +128,7 @@ def build_contract(entries: list[dict]) -> dict:
 
     # These are LiteLLM's DB-seeded role targets. Review role names are stable
     # aliases from the registry and are already included in `served_aliases`.
-    roles_path = REPO_ROOT / "roles/llm_router/defaults/main/55-roles.yml"
+    roles_path = COLLECTIONS_DIR / "ansible_collections/jacobpevans/llm_router/roles/llm_router/defaults/main/55-roles.yml"
     roles_doc = yaml.safe_load(roles_path.read_text(encoding="utf-8")) or {}
     roles = sorted(
         {

@@ -15,7 +15,7 @@
   tasks:
     - name: Load router lanes from the model registry
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
 

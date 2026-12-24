@@ -9,6 +9,8 @@ import yaml
 
 from _registry_retype_scan import _Permissive
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOSTED_GLM_NAME = re.compile(r"glm|z-ai/|zai-", re.IGNORECASE)
 NAME_LIST_KEY = re.compile(r"fallback|alias|allowlist|allowed[_-]?models?", re.IGNORECASE)
@@ -61,7 +63,7 @@ def test_hosted_glm_routes_and_router_name_lists_are_absent() -> None:
         if HOSTED_GLM_NAME.search(path.read_text(encoding="utf-8")):
             offenders.append(f"{relative}: contains a hosted GLM route name")
 
-    for source_root in (REPO_ROOT / "roles/llm_router", REPO_ROOT / "inventory"):
+    for source_root in (role_dir("llm_router"), REPO_ROOT / "inventory"):
         for path in sorted((*source_root.rglob("*.yml"), *source_root.rglob("*.yaml"))):
             relative = str(path.relative_to(REPO_ROOT))
             for document in yaml.load_all(path.read_text(encoding="utf-8"), Loader=_Permissive):

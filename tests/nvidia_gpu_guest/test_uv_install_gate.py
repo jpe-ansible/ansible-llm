@@ -8,19 +8,21 @@ import jinja2
 import pytest
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.parametrize(
     ("tasks_file", "prefix"),
     [
-        (REPO_ROOT / "roles/nvidia_gpu_guest/tasks/main.yml", "nvidia_gpu_guest"),
-        (REPO_ROOT / "roles/llm_gpu_serving/tasks/install-model-cache-cli.yml", "llm_gpu_serving"),
+        (role_dir("nvidia_gpu_guest") / "tasks/main.yml", "nvidia_gpu_guest"),
+        (role_dir("llm_gpu_serving") / "tasks/install-model-cache-cli.yml", "llm_gpu_serving"),
     ],
 )
 def test_uv_installer_is_skipped_only_when_the_pinned_version_is_reported(tasks_file: Path, prefix: str) -> None:
     tasks = yaml.safe_load(tasks_file.read_text(encoding="utf-8"))
-    defaults_file = REPO_ROOT / "roles" / prefix / "defaults" / "main" / "00-core.yml"
+    defaults_file = role_dir(prefix) / "defaults" / "main" / "00-core.yml"
     pinned = yaml.safe_load(defaults_file.read_text(encoding="utf-8"))[f"{prefix}_uv_version"]
     installer = next(task for task in tasks if task.get("name") == "Install the pinned uv version")
     template = jinja2.Environment().from_string("{{ " + installer["when"].replace("\n", " ") + " }}")

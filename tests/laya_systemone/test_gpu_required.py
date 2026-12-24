@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import yaml
 
-ROLE = Path(__file__).resolve().parents[2] / "roles/laya_systemone"
+from _collection_files import source_file
+
+ROLE = source_file("roles/laya_systemone")
 TASKS = yaml.safe_load((ROLE / "tasks/assert-gpu.yml").read_text())
 READ = yaml.safe_load((ROLE / "tasks/read-device.yml").read_text())[0]
 

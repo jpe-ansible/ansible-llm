@@ -6,7 +6,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
       ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
@@ -31,7 +31,7 @@
              + [_freellmapi_free_candidate] }}
     - name: Validate managed key, profile, and team grants against the rendered registry
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assert-privacy-grants.yml
     - name: The rendered router follows one D1 class order
       ansible.builtin.assert:

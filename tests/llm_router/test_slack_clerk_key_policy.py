@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+from _role_render import defaults_of, render
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "hermes_agent"))
-from _shell_harness_shared import defaults_of, render  # noqa: E402
 
 ROUTER = defaults_of("llm_router")
 HERMES = defaults_of("hermes_agent")
@@ -62,7 +62,7 @@ def _render_profile_models(key_enabled: bool, variants_enabled: bool) -> str:
         "llm_router_hermes_slack_clerk_variants_enabled": variants_enabled,
     }
     context["lookup"] = lambda plugin, name, default=False: context.get(name, default)
-    template = (REPO_ROOT / "roles/llm_router/templates/model-list-hermes-agents.yaml.j2").read_text(
+    template = (role_dir("llm_router") / "templates/model-list-hermes-agents.yaml.j2").read_text(
         encoding="utf-8"
     )
     env = jinja2.Environment(undefined=jinja2.StrictUndefined)
@@ -79,7 +79,7 @@ def _render_profile_models(key_enabled: bool, variants_enabled: bool) -> str:
 
 
 def _render_aliases(policy: dict) -> dict:
-    template = (REPO_ROOT / "roles/llm_router/templates/config.yaml.j2").read_text(encoding="utf-8")
+    template = (role_dir("llm_router") / "templates/config.yaml.j2").read_text(encoding="utf-8")
     start = template.index("  model_group_alias:")
     end = template.index("{% if _hermes_default_fallback_chain", start)
     env = jinja2.Environment(trim_blocks=True, autoescape=False)

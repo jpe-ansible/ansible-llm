@@ -7,9 +7,11 @@ from typing import Any
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/llm_model_trial"
+ROLE = role_dir("llm_model_trial")
 TASKS = ROLE / "tasks"
 MODE = "hostvars['localhost'].llm_model_trial_container_settings.container_mode | bool"
 BASELINE_HOSTS = "{{ llm_model_trial_inventory_group | default('llm_gpu_group') }}"

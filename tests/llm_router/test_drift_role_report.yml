@@ -45,7 +45,7 @@
   tasks:
     - name: Load the role report projection
       ansible.builtin.include_vars:
-        file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/76-drift.yml"
+        file: "{{ router_role_dir }}/defaults/main/76-drift.yml"
 
     - name: Assert the aliased role is not read as a role
       ansible.builtin.assert:

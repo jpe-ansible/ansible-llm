@@ -8,11 +8,13 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir, source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _load(path: str):
-    return yaml.safe_load((REPO_ROOT / path).read_text(encoding="utf-8"))
+    return yaml.safe_load((source_file(path)).read_text(encoding="utf-8"))
 
 
 def _artifacts() -> list[dict]:
@@ -129,7 +131,7 @@ def test_nvidia_llama_cpp_play_converges_co_resident_speech_only_when_selected()
     includes = [step["ansible.builtin.include_role"] for step in task["block"] if "ansible.builtin.include_role" in step]
 
     assert task["when"] == "llm_gpu_serving_co_resident_profiles | default([]) | length > 0"
-    assert includes == [{"name": "llm_gpu_serving", "tasks_from": "co-resident.yml"}]
+    assert includes == [{"name": "jpe_ansible.llm_serving.llm_gpu_serving", "tasks_from": "co-resident.yml"}]
     assert task["rescue"][0]["vars"]["_isolated_play_name"] == "llm_gpu_serving_co_resident"
 
 
@@ -219,7 +221,7 @@ def test_audio_cpp_uses_the_portable_vulkan_build_and_its_loader():
     tasks = _load("roles/llm_gpu_serving/tasks/inspect-install-engine-assets.yml")
     loader = next(task for task in tasks if task.get("ansible.builtin.apt", {}).get("name") == "libvulkan1")
     defaults = _load("roles/llm_gpu_serving/defaults/main/00-core.yml")
-    config = (REPO_ROOT / "roles/llm_gpu_serving/templates/audio-cpp-server.json.j2").read_text(encoding="utf-8")
+    config = (role_dir("llm_gpu_serving") / "templates/audio-cpp-server.json.j2").read_text(encoding="utf-8")
 
     assert loader["when"] == "'audio_cpp' in llm_gpu_serving_selected_engines"
     assert defaults["llm_gpu_serving_audio_cpp_server_asset_name"].strip().endswith(

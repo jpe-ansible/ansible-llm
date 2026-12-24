@@ -6,11 +6,12 @@ import asyncio
 import importlib.util
 import sys
 import types
-from pathlib import Path
 
 import pytest
 
-SOURCE = Path(__file__).resolve().parents[2] / "roles/llm_router/files/callbacks/ci_effort_pin.py"
+from _collection_files import source_file
+
+SOURCE = source_file("roles/llm_router/files/callbacks/ci_effort_pin.py")
 CALL_TYPES = ["acompletion", "aresponses", "aanthropic_messages"]
 
 

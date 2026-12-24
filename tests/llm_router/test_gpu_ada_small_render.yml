@@ -6,7 +6,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _ada_host: llm-ada-lovelace-6X-16GB-embed
     # The active medium profile remains on the primary Pro6000 member.
     _pro6000_profile: qwen4-35b-a3b-fp8-vllm-container
@@ -73,7 +73,7 @@
 
     - name: Load the registry projections
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Enable GPU profile projections

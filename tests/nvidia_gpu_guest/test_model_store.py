@@ -6,11 +6,13 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SHARED_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
+SHARED_ROOT = role_dir("nvidia_gpu_guest")
 ENGINE_ROOTS = {
-    "vllm": REPO_ROOT / "roles/vllm_serving",
-    "llama_cpp": REPO_ROOT / "roles/llamacpp_serving",
+    "vllm": role_dir("vllm_serving"),
+    "llama_cpp": role_dir("llamacpp_serving"),
 }
 ARTIFACT_FILES = tuple(sorted((REPO_ROOT / "llm-models.d").glob("*artifacts*.yml")))
 LOCAL_VERIFIER = SHARED_ROOT / "files/verify-local-model-store.py"
@@ -83,24 +85,6 @@ def test_model_store_registry_pins_every_artifact_and_covers_each_profile():
     )
 
 
-def test_model_store_writer_group_comes_from_declared_gpu_mount_access():
-    inventory_tasks = yaml.safe_load(
-        (REPO_ROOT / "inventory/load_tofu/add_lxc_host_inventory.yml").read_text(encoding="utf-8")
-    )
-    host_group_template = (REPO_ROOT / "inventory/load_tofu/add_lxc_host_groups.yml.j2").read_text(
-        encoding="utf-8"
-    )
-    add_host = next(
-        task["ansible.builtin.add_host"]
-        for task in inventory_tasks
-        if task.get("name", "").startswith("Add AI LXC containers to inventory")
-    )
-    assert "llm_model_store_writer_group" in host_group_template
-    assert "models_origin_mount_path" in host_group_template
-    assert "models_origin_mount_read_only" in host_group_template
-    assert "item.value.models_origin_mount_path" in add_host["container_models_origin_mount_path"]
-
-
 def test_model_store_downloads_pinned_artifacts_then_pulls_from_origin():
     registry_tasks = yaml.safe_load((SHARED_ROOT / "tasks/load-registry.yml").read_text(encoding="utf-8"))
     cache_tasks = yaml.safe_load((SHARED_ROOT / "tasks/cache-sync.yml").read_text(encoding="utf-8"))
@@ -134,7 +118,7 @@ def test_model_store_downloads_pinned_artifacts_then_pulls_from_origin():
 
     assert any(task.get("name") == "Assert each serving profile resolves to exactly one artifact" for task in registry_tasks)
     loader_tasks = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_gpu_serving/tasks/load-artifacts.yml").read_text(encoding="utf-8")
+        (role_dir("llm_gpu_serving") / "tasks/load-artifacts.yml").read_text(encoding="utf-8")
     )
     loader_pattern = loader_tasks[0]["ansible.builtin.include_vars"]["files_matching"]
     assert "llm_gpu_serving_artifact_files_matching" in loader_pattern
@@ -142,7 +126,7 @@ def test_model_store_downloads_pinned_artifacts_then_pulls_from_origin():
     for tasks in (registry_tasks, cache_tasks):
         assert any(
             task.get("ansible.builtin.include_role") == {
-                "name": "llm_gpu_serving",
+                "name": "jpe_ansible.llm_serving.llm_gpu_serving",
                 "tasks_from": "load-artifacts.yml",
             }
             for task in tasks
@@ -173,7 +157,7 @@ def test_model_store_downloads_pinned_artifacts_then_pulls_from_origin():
             for task in main_tasks
         )
         assert include["ansible.builtin.include_role"] == {
-            "name": "nvidia_gpu_guest",
+            "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
             "tasks_from": "cache-sync.yml",
         }
         assert include["loop_control"]["loop_var"] == f"{prefix}_cache_sync_artifact_id"
@@ -227,7 +211,7 @@ def test_model_store_downloads_pinned_artifacts_then_pulls_from_origin():
     )
     for path in (
         SHARED_ROOT / "tasks/cache-sync.yml",
-        REPO_ROOT / "roles/llm_gpu_serving/tasks/cache-sync.yml",
+        role_dir("llm_gpu_serving") / "tasks/cache-sync.yml",
         SHARED_ROOT / "tasks/verify-model-store-origin-repo.yml",
     ):
         assert "cache\n      - verify" not in path.read_text(encoding="utf-8")

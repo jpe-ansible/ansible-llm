@@ -100,7 +100,7 @@
 
     - name: Load router registry projections for drained model inputs
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
       when: not (llm_router_gpu_profiles_enabled | bool)
@@ -111,7 +111,7 @@
     - name: Load Hermes' operating-profile list
       ansible.builtin.import_tasks: tasks/load_hermes_profiles.yml
       vars:
-        _hermes_agent_role_dir: "{{ playbook_dir }}/../roles/hermes_agent"
+        _hermes_agent_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
     - name: Gate on pool-member reachability
       ansible.builtin.import_tasks: tasks/pool_member_gate.yml
   tags:
@@ -126,7 +126,7 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include llm_router role
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
       rescue:
         - name: Record the failure for the end-of-run gate
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
@@ -238,7 +238,7 @@
     - name: Load Hermes' operating-profile list
       ansible.builtin.import_tasks: tasks/load_hermes_profiles.yml
       vars:
-        _hermes_agent_role_dir: "{{ playbook_dir }}/../roles/hermes_agent"
+        _hermes_agent_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
     - name: Gate on pool-member reachability
       ansible.builtin.import_tasks: tasks/pool_member_gate.yml
   tags:
@@ -251,7 +251,7 @@
       block:
         - name: Include the llm_router consumer-seeding tasks
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: seed-consumers.yml
       rescue:
         - name: Record isolated failure and continue
@@ -262,7 +262,7 @@
     - name: Report router UI drift after the seed phase
       run_once: true
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: drift-check.yml
 
 # Zero-host plays do not fail. Scope this localhost assertion to routers
@@ -312,7 +312,7 @@
       block:
         - name: Include the llm_router syslog route
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: 10-llm-router-syslog.yml
       rescue:
         - name: Record isolated failure and continue

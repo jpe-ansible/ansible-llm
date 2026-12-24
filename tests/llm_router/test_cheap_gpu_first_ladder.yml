@@ -10,7 +10,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _defaults_dir: "{{ playbook_dir }}/../../roles/llm_router/defaults/main"
+    _defaults_dir: "{{ router_role_dir }}/defaults/main"
     bao_apps_secrets: {}
     # The role params render api_base values from these, same fixture shape as
     # test_local_admission_cap.yml; only the bounds are under test here.
@@ -45,7 +45,7 @@
 
     - name: Load the fabric model registry the way the converge does
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Resolve the small capability's registry route group

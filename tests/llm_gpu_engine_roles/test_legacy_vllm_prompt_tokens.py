@@ -1,10 +1,11 @@
 """Both legacy llm_gpu_serving vLLM units must return cached prompt tokens in usage."""
 
-from pathlib import Path
 
 import pytest
 
-TEMPLATES = Path(__file__).resolve().parents[2] / "roles/llm_gpu_serving/templates"
+from _collection_files import source_file
+
+TEMPLATES = source_file("roles/llm_gpu_serving/templates")
 
 
 @pytest.mark.parametrize(

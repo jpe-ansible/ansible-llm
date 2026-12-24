@@ -154,7 +154,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Read the seed-keys.yml source
       ansible.builtin.slurp:

@@ -14,7 +14,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_db_password: "s3cr3t-P@ss/word"
     sample: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/fixtures/prisma-push-error.txt') }}"
     secrets:

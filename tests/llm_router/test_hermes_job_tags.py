@@ -11,8 +11,10 @@ from pathlib import Path
 
 import pytest
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CALLBACK = REPO_ROOT / "roles/llm_router/files/callbacks/hermes_job_tags.py"
+CALLBACK = role_dir("llm_router") / "files/callbacks/hermes_job_tags.py"
 JOB_TAGS = {
     "daily-summary": "telemetry_job_daily_summary",
     "mixed.job/name": "telemetry_job_mixed_job_name",

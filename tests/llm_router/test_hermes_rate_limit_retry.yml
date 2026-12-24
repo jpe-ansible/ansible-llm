@@ -16,7 +16,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -100,7 +100,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -146,7 +146,7 @@
     # The materialized inputs the first play pinned still hold the seeded
     # credentials, so re-derive them from the inputs set above.
     - name: Materialize the router inputs for the credential-free render
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Render the config
       ansible.builtin.set_fact:
@@ -192,7 +192,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -226,7 +226,7 @@
 
     - name: The shipped policy passes
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assert-admission-budget.yml
 
     - name: A name outside the list that retries is refused
@@ -236,7 +236,7 @@
             llm_router_rate_limit_retries_by_group: "{{ _shipped_by_group | combine({_victim: 1}) }}"
         - name: Run the assert
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assert-admission-budget.yml
         - name: Fail because the assert admitted it
           ansible.builtin.fail:
@@ -261,7 +261,7 @@
             llm_router_hermes_rate_limit_retries: 0
         - name: Run the assert
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assert-admission-budget.yml
         - name: Fail because the assert admitted it
           ansible.builtin.fail:
@@ -284,7 +284,7 @@
             llm_router_hermes_rate_limit_retries: "{{ (ai_stream_read_timeout_seconds | int) }}"
         - name: Run the assert
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assert-admission-budget.yml
         - name: Fail because the assert admitted it
           ansible.builtin.fail:

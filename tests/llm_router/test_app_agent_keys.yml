@@ -5,7 +5,7 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _app_agent_read_allowlist_ids: [64]
     _app_agent_forbidden_project_id: >-
       {{ (lookup('file', playbook_dir ~ '/../../inventory/group_vars/llm_router_group.yml')
@@ -13,6 +13,10 @@
     llm_router_subdomain: pve.example.test
     ai_orchestration_otel_endpoint: "http://otel.example.test:4318"
   tasks:
+    - name: Load the app agents' package pins
+      ansible.builtin.include_vars:
+        file: "{{ _role_dir }}/defaults/main/82-app-agent-package-pins.yml"
+
     - name: Reuse the pinned Vikunja MCP package version
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"
 
@@ -110,11 +114,11 @@
         fail_msg: The Zammad clerk profile must hold its dedicated app-agent tier.
       vars:
         _hermes_profile_source: >-
-          {{ (lookup('file', playbook_dir ~ '/../../roles/hermes_agent/defaults/main/150-fleet-health-profiles.yml')
+          {{ (lookup('file', hermes_role_dir ~ '/defaults/main/150-fleet-health-profiles.yml')
               | from_yaml)['_hermes_agent_profiles_core']
-             + (lookup('file', playbook_dir ~ '/../../roles/hermes_agent/defaults/main/154-tracker-profiles.yml')
+             + (lookup('file', hermes_role_dir ~ '/defaults/main/154-tracker-profiles.yml')
                 | from_yaml)['_hermes_agent_tracker_profiles']
-             + (lookup('file', playbook_dir ~ '/../../roles/hermes_agent/defaults/main/151-slack-clerk-profiles.yml')
+             + (lookup('file', hermes_role_dir ~ '/defaults/main/151-slack-clerk-profiles.yml')
                 | from_yaml)['_hermes_agent_slack_clerk_profiles'] }}
 
     - name: Ensure clerk callers receive only the agent model grant
@@ -212,7 +216,7 @@
 
     - name: Refresh key and server projections after the read app token disappears
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Materialize the fail-closed key and generated server without its app token
@@ -249,7 +253,7 @@
 
     - name: Refresh router projections without app tokens
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Render app keys and environment without app tokens

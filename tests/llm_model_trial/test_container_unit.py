@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import shlex
-from pathlib import Path
 from typing import Any
 
 import jinja2
 import pytest
 
+from _collection_files import source_file
 
-ROLE = Path(__file__).resolve().parents[2] / "roles/llm_model_trial"
+
+ROLE = source_file("roles/llm_model_trial")
 DIGEST = "registry.example/vllm/vllm-openai@sha256:" + "c" * 64
 
 

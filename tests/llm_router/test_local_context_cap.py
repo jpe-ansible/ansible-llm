@@ -6,13 +6,14 @@ from test_gpu_model_info_profile import _projected_entries
 from test_gpu_registry import (
     LEGACY_DEFAULTS,
     LLAMACPP_DEFAULTS,
-    REPO_ROOT,
     SGLANG_DEFAULTS,
     VLLM_CONTAINER_DEFAULTS,
     VLLM_DEFAULTS,
     ARTIFACT_FILES,
     _serving_profiles,
 )
+
+from _collection_files import role_dir
 
 
 MAX_LOCAL_CONTEXT_TOKENS = 200000
@@ -22,7 +23,7 @@ def test_local_registry_and_serving_profiles_fit_the_total_context_cap(
     llm_model_catalog: list[dict],
 ):
     local_tiers = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_router/defaults/main/59-key-scopes.yml").read_text(
+        (role_dir("llm_router") / "defaults/main/59-key-scopes.yml").read_text(
             encoding="utf-8"
         )
     )["llm_router_local_registry_tiers"]

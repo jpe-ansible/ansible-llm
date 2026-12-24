@@ -1,7 +1,7 @@
 ---
 - name: Preflight the candidate model for a paired campaign
   ansible.builtin.include_role:
-    name: llm_model_trial
+    name: jpe_ansible.llm_serving.llm_model_trial
     tasks_from: preflight.yml
   when: llm_model_campaign_paired_trial | default(false) | bool
 

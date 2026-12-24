@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from test_untrusted_classify import Classifier, _data, _key, _refused, _run, ns
+from test_untrusted_classify import Classifier, _data, _key, _refused, _run, ns  # noqa: F401
 
 
 @pytest.fixture

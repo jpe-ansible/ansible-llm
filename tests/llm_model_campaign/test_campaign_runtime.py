@@ -9,6 +9,8 @@ from typing import Any
 from jinja2 import Environment, Template
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PLAYBOOKS = REPO_ROOT / "playbooks"
 TASKS = PLAYBOOKS / "tasks"
@@ -258,8 +260,8 @@ def test_lm_eval_is_installed_for_selected_vllm_campaign_targets():
     pre_tasks = target["pre_tasks"]
     install = _named(pre_tasks, "Install lm-eval for selected vLLM benchmark-target recipes")
     preflight = _named(pre_tasks, "Check every configured executable before cache changes or benchmarks")
-    role_tasks = _load_tasks(REPO_ROOT / "roles/nvidia_gpu_guest/tasks/install-lm-eval.yml")
-    defaults_path = REPO_ROOT / "roles/nvidia_gpu_guest/defaults/main/00-core.yml"
+    role_tasks = _load_tasks(role_dir("nvidia_gpu_guest") / "tasks/install-lm-eval.yml")
+    defaults_path = role_dir("nvidia_gpu_guest") / "defaults/main/00-core.yml"
     defaults_text = defaults_path.read_text(encoding="utf-8")
     defaults = yaml.safe_load(defaults_text)
     probe_tasks = _load_tasks(TASKS / "llm-model-campaign-preflight-tool.yml")
@@ -268,7 +270,7 @@ def test_lm_eval_is_installed_for_selected_vllm_campaign_targets():
     campaign = _named(site, "Run a named model benchmark campaign")
 
     assert install["ansible.builtin.include_role"] == {
-        "name": "nvidia_gpu_guest",
+        "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
         "tasks_from": "install-lm-eval.yml",
     }
     assert install["when"][0] == "engine == 'vllm'"

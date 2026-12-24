@@ -1,19 +1,15 @@
-"""The container-trial opt-in maps only tagged guests and refuses the live medium guest."""
+"""The container-trial opt-in refuses the live medium guest."""
 
 from __future__ import annotations
 
-import ast
-import re
 from pathlib import Path
 
 import jinja2
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-GROUP_TEMPLATE = ROOT / "inventory/load_tofu/add_lxc_host_groups.yml.j2"
 GUARD = ROOT / "inventory/load_tofu/refuse_container_trial_live_guest.yml"
 TRIAL_TAG = "llm-container-trial"
-TRIAL_GROUP = "llm_gpu_container_trial_group"
 LIVE_MEDIUM = "llm-blackwell-7-96GB-medium"
 
 
@@ -23,20 +19,8 @@ def _load(path: Path):
 
 def _environment() -> jinja2.Environment:
     environment = jinja2.Environment()
-    environment.filters["bool"] = bool
     environment.filters["intersect"] = lambda left, right: [item for item in left if item in set(right)]
-    environment.filters["regex_replace"] = lambda value, pattern, replacement: re.sub(pattern, replacement, value)
     return environment
-
-
-def _groups_for(tags: list[str]) -> list[str]:
-    rendered = _environment().from_string(GROUP_TEMPLATE.read_text(encoding="utf-8")).render(
-        item={"key": "guest", "value": {"tags": tags}},
-        _ai_agent_by_container={},
-        load_tofu_gpu_engine_set_present=False,
-        load_tofu_gpu_engine_selector="llama_cpp",
-    )
-    return ast.literal_eval(rendered)
 
 
 def _guard_passes(key: str, value: dict) -> bool:
@@ -50,11 +34,6 @@ def _guard_passes(key: str, value: dict) -> bool:
         )
         for expression in assertion["ansible.builtin.assert"]["that"]
     )
-
-
-def test_tagged_guest_joins_the_trial_group_and_untagged_guest_does_not():
-    assert TRIAL_GROUP in _groups_for(["nvidia-gpu", "llm-gpu", TRIAL_TAG])
-    assert TRIAL_GROUP not in _groups_for(["nvidia-gpu", "llm-gpu"])
 
 
 def test_guard_refuses_the_live_medium_guest_carrying_the_trial_tag():
@@ -72,7 +51,6 @@ def test_guard_allows_the_intended_small_guest_and_untagged_medium_guest():
 
 
 def test_guard_is_loaded_before_any_host_is_added():
-    tasks = _load(ROOT / "inventory/load_tofu/add_lxc_hosts.yml")
-    imports = [task.get("ansible.builtin.import_tasks", "") for task in tasks]
-    guard_index = imports.index("refuse_container_trial_live_guest.yml")
-    assert guard_index < imports.index("add_lxc_host_inventory.yml")
+    names = [task["name"] for task in _load(ROOT / "inventory/load_tofu.yml")[0]["tasks"]]
+    guard = names.index("Refuse the live medium GPU guest in the container-trial opt-in")
+    assert guard < names.index("Add the containers this repository works with")

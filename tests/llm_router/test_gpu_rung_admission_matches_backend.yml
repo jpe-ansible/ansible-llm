@@ -13,7 +13,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -49,7 +49,7 @@
 
     - name: Load the fabric model registry the way the converge does
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Load the actual GPU serving group variables
@@ -70,7 +70,7 @@
 
     - name: Run the serving role's catalog and preset guards
       ansible.builtin.include_role:
-        name: llama_cpp
+        name: jpe_ansible.llm_serving.llama_cpp
         tasks_from: guards.yml
       when: llama_cpp_models | length > 0
 

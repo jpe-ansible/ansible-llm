@@ -2,9 +2,11 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/nvidia_gpu_guest"
+ROLE = role_dir("nvidia_gpu_guest")
 
 
 def _load(path: Path):

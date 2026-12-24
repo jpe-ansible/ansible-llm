@@ -11,13 +11,14 @@ from test_untrusted_classify import (
     MAX_CHUNKS_ENV,
     OVERLAP_CHARS_ENV,
     Classifier,
-    REPO_ROOT,
     _data,
     _key,
     _refused,
     _run,
-    ns,
+    ns,  # noqa: F401
 )
+
+from _collection_files import role_dir
 
 
 class MeasuringClassifier(Classifier):
@@ -40,8 +41,8 @@ class MeasuringClassifier(Classifier):
 
 
 def test_role_default_chunk_caps_and_timeout_are_rendered_to_the_callback():
-    defaults = (REPO_ROOT / "roles/llm_router/defaults/main/56d-untrusted-classify.yml").read_text()
-    environment = (REPO_ROOT / "roles/llm_router/templates/litellm.env.j2").read_text()
+    defaults = (role_dir("llm_router") / "defaults/main/56d-untrusted-classify.yml").read_text()
+    environment = (role_dir("llm_router") / "templates/litellm.env.j2").read_text()
     assert "llm_router_untrusted_classify_max_chunks: 8" in defaults
     assert "LLM_ROUTER_UNTRUSTED_CLASSIFY_MAX_CHUNKS={{ llm_router_untrusted_classify_max_chunks }}" in environment
     assert "llm_router_untrusted_classify_overlap_chars: 512" in defaults

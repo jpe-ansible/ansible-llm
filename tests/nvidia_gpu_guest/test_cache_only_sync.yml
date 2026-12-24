@@ -16,7 +16,7 @@
   tasks:
     - name: Resolve the artifact repository from the registry
       ansible.builtin.include_role:
-        name: llm_gpu_serving
+        name: jpe_ansible.llm_serving.llm_gpu_serving
         tasks_from: load-artifacts.yml
 
     - name: Select the registered artifact
@@ -94,7 +94,7 @@
 
         - name: Cache only, default mode
           ansible.builtin.include_role:
-            name: nvidia_gpu_guest
+            name: jpe_ansible.llm_serving.nvidia_gpu_guest
             tasks_from: cache-sync.yml
           vars:
             nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"
@@ -140,7 +140,7 @@
                 mode: "0644"
             - name: Include cache-only sync with the store already complete
               ansible.builtin.include_role:
-                name: nvidia_gpu_guest
+                name: jpe_ansible.llm_serving.nvidia_gpu_guest
                 tasks_from: cache-sync.yml
               vars:
                 nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"
@@ -178,7 +178,7 @@
                 mode: "0644"
             - name: Include cache-only sync with a download pending
               ansible.builtin.include_role:
-                name: nvidia_gpu_guest
+                name: jpe_ansible.llm_serving.nvidia_gpu_guest
                 tasks_from: cache-sync.yml
               vars:
                 nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"
@@ -205,7 +205,7 @@
                 mode: "0644"
             - name: Include cache-only sync with nothing pending
               ansible.builtin.include_role:
-                name: nvidia_gpu_guest
+                name: jpe_ansible.llm_serving.nvidia_gpu_guest
                 tasks_from: cache-sync.yml
               vars:
                 nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"
@@ -235,7 +235,7 @@
           block:
             - name: Include cache sync without a cache
               ansible.builtin.include_role:
-                name: nvidia_gpu_guest
+                name: jpe_ansible.llm_serving.nvidia_gpu_guest
                 tasks_from: cache-sync.yml
               vars:
                 nvidia_gpu_guest_model_cache_mount_path: ""
@@ -258,7 +258,7 @@
 
         - name: Declared origin in download mode downloads into the origin only
           ansible.builtin.include_role:
-            name: nvidia_gpu_guest
+            name: jpe_ansible.llm_serving.nvidia_gpu_guest
             tasks_from: cache-sync.yml
           vars:
             nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"
@@ -287,7 +287,7 @@
           block:
             - name: Include origin download with a read-only origin
               ansible.builtin.include_role:
-                name: nvidia_gpu_guest
+                name: jpe_ansible.llm_serving.nvidia_gpu_guest
                 tasks_from: cache-sync.yml
               vars:
                 nvidia_gpu_guest_model_cache_mount_path: "{{ _cache }}"

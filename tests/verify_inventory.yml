@@ -1,0 +1,62 @@
+---
+# The loader gives each play its hosts and the values its roles read.
+#
+# Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
+#   ansible-playbook tests/verify_inventory.yml
+
+- name: Load the sample inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Verify the hosts of each group
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Require each guest in the groups of its engine and in no other
+      ansible.builtin.assert:
+        that: groups[item.key] | default([]) | sort == item.value
+        fail_msg: "{{ item.key }} holds {{ groups[item.key] | default([]) }}, expected {{ item.value }}"
+        quiet: true
+      loop: "{{ expected | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      vars:
+        expected:
+          llm_router_group: [router-a, router-b]
+          llm_redis_group: [redis-a]
+          llm_vllm_group: [gpu-small-a]
+          llm_classify: [classify-a]
+          nvidia_gpu_group: [classify-a, gpu-medium-a, gpu-small-a, gpu-trial-a]
+          # A guest with its own engine never gets the light tier's role.
+          llm_fast_group: [light-a]
+          llm_gpu_group: [gpu-medium-a, gpu-small-a]
+          llm_gpu_legacy_group: [gpu-medium-a, gpu-small-a, gpu-trial-a]
+          llm_gpu_container_trial_group: [gpu-trial-a]
+          llm_model_store_writer_group: [gpu-small-a]
+          llm_cpu_pool_group: []
+          llm_gpu_serving_vllm_group: []
+          llm_campaign_medium_vllm_target: []
+
+    - name: Require the values of a serving guest and each agent's identity
+      ansible.builtin.assert:
+        that:
+          - "'unrelated' not in groups['all']"
+          - hostvars['gpu-small-a'].container_models_mount_path == '/srv/models'
+          - not hostvars['gpu-small-a'].container_models_origin_mount_read_only
+          - hostvars['gpu-small-a'].llm_gpu_accelerator == 'gpu-sample'
+          - hostvars['light-a'].llm_gpu_accelerator == 'gpu-primary'
+          - hostvars['gpu-medium-a'].container_models_origin_mount_read_only
+          - hostvars['hermes-a'].hermes_agent_identity == 'hermes'
+          - hostvars['hermes-b'].hermes_agent_identity == 'donna'
+          - hostvars['hermes-c'].hermes_agent_identity == 'hermes-private'
+          - hostvars['hermes-d'].hermes_agent_identity == 'sample-agent'
+          - hostvars['router-a'].hermes_agent_identity is not defined
+
+- name: Verify the values a router reads
+  hosts: llm_router_group
+  gather_facts: false
+  tasks:
+    - name: Require the published inventory and the installed collections
+      ansible.builtin.assert:
+        that:
+          - tofu_data.constants.serving.host == llm_large_serving_host
+          - (llm_collections_dir ~ '/jpe_ansible/llm_serving') is directory

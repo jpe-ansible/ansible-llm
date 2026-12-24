@@ -16,7 +16,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -62,7 +62,7 @@
 
     - name: Load the model registry through the role
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Model a successful Studio load-and-serve gate for this render
@@ -78,7 +78,7 @@
     - name: Load the Hermes operating profiles the scheduled cron fleet runs under
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"
       vars:
-        _hermes_agent_role_dir: "{{ playbook_dir }}/../../roles/hermes_agent"
+        _hermes_agent_role_dir: "{{ hermes_role_dir }}"
 
     - name: Seed the cron-hosting profile stores' router keys
       ansible.builtin.set_fact:

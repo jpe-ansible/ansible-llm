@@ -11,7 +11,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -40,7 +40,7 @@
       ansible.builtin.import_tasks: tasks/parity_setup.yml
 
     - name: Materialize the router inputs before rendering
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Capture the rendered proxy config and environment
       ansible.builtin.set_fact:

@@ -1,11 +1,12 @@
 """Priority teams allow the MCP access groups and servers their keys declare. Runs bare or under pytest."""
 import ast
-from pathlib import Path
 
 import jinja2
 import yaml
 
-ROLE = Path(__file__).resolve().parents[2] / "roles" / "llm_router"
+from _collection_files import source_file
+
+ROLE = source_file("roles/llm_router")
 DEFAULTS = yaml.safe_load((ROLE / "defaults" / "main" / "56d-priority-tiers.yml").read_text())
 TASKS = yaml.safe_load((ROLE / "tasks" / "seed-priority-teams.yml").read_text())
 

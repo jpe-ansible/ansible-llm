@@ -10,7 +10,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     ansible_managed: "test fixture"
   tasks:
     - name: Load the role defaults as they ship

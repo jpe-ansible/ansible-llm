@@ -32,7 +32,7 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include llama_cpp role
           ansible.builtin.include_role:
-            name: llama_cpp
+            name: jpe_ansible.llm_serving.llama_cpp
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
@@ -65,7 +65,7 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include llama_cpp role
           ansible.builtin.include_role:
-            name: llama_cpp
+            name: jpe_ansible.llm_serving.llama_cpp
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
@@ -92,7 +92,7 @@
   pre_tasks:
     - name: Load the fabric model registry
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
     - name: Load the shared model catalog
@@ -111,7 +111,7 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include llama_cpp role
           ansible.builtin.include_role:
-            name: llama_cpp
+            name: jpe_ansible.llm_serving.llama_cpp
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
@@ -119,7 +119,7 @@
             _isolated_play_name: llama_cpp_nvidia
     - name: Retire the speech unit on a host that does not select it
       ansible.builtin.include_role:
-        name: llm_gpu_serving
+        name: jpe_ansible.llm_serving.llm_gpu_serving
         tasks_from: retire-disabled-profile.yml
       loop: [{key: speech}]
       when: "'speech' not in (llm_gpu_serving_co_resident_profiles | default([]))"
@@ -132,7 +132,7 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Include the serving role's co-resident entry point
           ansible.builtin.include_role:
-            name: llm_gpu_serving
+            name: jpe_ansible.llm_serving.llm_gpu_serving
             tasks_from: co-resident.yml
           vars:
             # llama.cpp keeps serving on this card while speech weights download.

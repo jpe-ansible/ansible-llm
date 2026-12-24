@@ -14,7 +14,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -77,7 +77,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -170,7 +170,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _router_group_vars: >-
       {{ lookup('ansible.builtin.file',
          playbook_dir ~ '/../../inventory/group_vars/llm_router_group.yml') | from_yaml }}

@@ -5,7 +5,7 @@
   vars_files:
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_unforced_trust_fixture: true
   tasks:
     - name: Seed the claude-ocg key fixture
@@ -25,7 +25,7 @@
 
     - name: Refresh the projection after changing caller tiers
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Require claude-ocg to keep its whole subscription scope

@@ -13,7 +13,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _app_agent_read_allowlist_ids: [64]
     # Shape published for enabled locked profiles.
     hermes_agent_profiles:

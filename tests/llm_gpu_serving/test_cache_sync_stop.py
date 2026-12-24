@@ -4,11 +4,13 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_pre_download_stop_covers_installed_units_outside_the_map() -> None:
-    tasks = yaml.safe_load((REPO_ROOT / "roles/llm_gpu_serving/tasks/cache-sync.yml").read_text(encoding="utf-8"))
+    tasks = yaml.safe_load((role_dir("llm_gpu_serving") / "tasks/cache-sync.yml").read_text(encoding="utf-8"))
     find = next(task for task in tasks if task["name"].startswith("Find every installed GPU serving unit"))
     stop = next(task for task in tasks if task["name"].startswith("Stop this role's serving units"))
     register = find["register"]

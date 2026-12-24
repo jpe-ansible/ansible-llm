@@ -37,7 +37,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-client-model]
     llm_router_registry_enabled:
       - client_model_id: fixture-client-model
@@ -63,7 +63,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-client-model]
     llm_router_registry_enabled:
       - client_model_id: fixture-client-model
@@ -105,7 +105,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-client-model]
     # Null represents an unset upstream id; the full-registry report also
     # projects this field, so keep its key present while exercising fallback.
@@ -139,7 +139,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-model-a, fixture-model-b]
     llm_router_registry_enabled:
       - client_model_id: fixture-model-a
@@ -194,7 +194,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-model-a]
     llm_router_registry_enabled:
       - client_model_id: fixture-model-a
@@ -251,7 +251,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # The SAME mismatch the play above proved fatal. The only difference is
     # that the gate never answered — which must turn the verdict into "cannot
     # check", not into silence that reads like success.
@@ -296,7 +296,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_servable_models: [fixture-model-a]
     llm_router_registry_enabled:
       - client_model_id: fixture-model-a

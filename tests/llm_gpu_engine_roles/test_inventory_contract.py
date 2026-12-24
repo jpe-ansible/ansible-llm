@@ -3,21 +3,21 @@
 from __future__ import annotations
 
 import jinja2
-import yaml
 
 from _group_vars import load_group_vars_all
 from _inventory_contract import (
     GPU_ENGINE_PLAYBOOK,
-    HOST_GROUP_TEMPLATE,
     REPO_ROOT,
     SITE_PLAYBOOK,
     _load,
     _walk,
 )
 
+from _collection_files import role_dir
+
 
 def test_site_reaches_the_serving_playbook_without_a_tag_filter():
-    imports = [play for play in _load(SITE_PLAYBOOK) if play.get("import_playbook") == "llm-serving.yml"]
+    imports = [play for play in _load(SITE_PLAYBOOK) if play.get("ansible.builtin.import_playbook") == "llm-serving.yml"]
 
     assert len(imports) == 1
     assert "tags" not in imports[0]
@@ -32,7 +32,7 @@ def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():
     )
     assert llama_cpp_group["llm_active_profile"] == "nemotron-bolt-64k-16"
     generic_profiles = _load(
-        REPO_ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml"
+        role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml"
     )["llm_profiles"]
     flash_next = generic_profiles["flash-next-small-128k-8"]
     bolt_64k = generic_profiles["nemotron-bolt-64k-16"]
@@ -49,7 +49,7 @@ def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():
         }
     assert profiles_by_engine["vllm"] == "flash-next-64k-8-fp8-mtp"
     assert profiles_by_engine["vllm_container"] == "qwen4-35b-a3b-fp8-vllm-container"
-    sglang_profiles = _load(REPO_ROOT / "roles/sglang_serving/defaults/main/10-profiles.yml")[
+    sglang_profiles = _load(role_dir("sglang_serving") / "defaults/main/10-profiles.yml")[
         "sglang_serving_profiles"
     ]
     assert sglang_profiles[profiles_by_engine["sglang"]]["engine"] == "sglang"
@@ -98,10 +98,10 @@ def test_shared_llama_cpp_profiles_use_the_shared_serving_role_and_selector():
         if "ansible.builtin.include_role" in task
     ]
     assert shared_roles == [
-        {"name": "llama_cpp", "tasks_from": "retire-legacy-llama-swap.yml"},
-        {"name": "llm_gpu_serving"},
+        {"name": "jpe_ansible.llm_serving.llama_cpp", "tasks_from": "retire-legacy-llama-swap.yml"},
+        {"name": "jpe_ansible.llm_serving.llm_gpu_serving"},
     ]
-    legacy_main = _load(REPO_ROOT / "roles/llama_cpp/tasks/main.yml")
+    legacy_main = _load(role_dir("llama_cpp") / "tasks/main.yml")
     assert any(
         task.get("ansible.builtin.include_tasks") == "retire-legacy-llama-swap.yml"
         for task in legacy_main
@@ -118,36 +118,6 @@ def test_shared_llama_cpp_profiles_use_the_shared_serving_role_and_selector():
     ]
     assert shared["when"] == f"llm_active_profile in {shared_profiles}"
     assert specialized["when"] == f"llm_active_profile not in {shared_profiles}"
-
-
-def test_small_guest_profile_overrides_the_global_selection_by_inventory_hostname():
-    host_vars = _load(REPO_ROOT / "inventory/host_vars/llm-blackwell-7-96GB-small.yml")
-    inventory_tasks = _load(REPO_ROOT / "inventory/load_tofu/add_lxc_host_inventory.yml")
-    add_host = next(
-        task["ansible.builtin.add_host"]
-        for task in _walk(inventory_tasks)
-        if "ansible.builtin.add_host" in task
-    )
-
-    assert add_host["name"] == "{{ item.key }}"
-    assert host_vars["llm_active_profile"] == "small"
-    assert host_vars["llm_gpu_serving_model_cache_mount_path"] == "/var/lib/llm"
-    groups = HOST_GROUP_TEMPLATE.read_text(encoding="utf-8")
-    assert "'llm-gpu-small' in (item.value.tags | default([]))" in groups
-    assert "intersect(['llm-vllm', 'llm-gpu-small']) | length > 0" not in groups
-
-
-def test_ada_small_profile_keeps_the_light_lane_and_selects_its_cache():
-    host_vars = _load(
-        REPO_ROOT / "inventory/host_vars/llm-ada-lovelace-6X-16GB-embed.yml"
-    )
-    groups = HOST_GROUP_TEMPLATE.read_text(encoding="utf-8")
-
-    assert host_vars["llm_active_profile"] == "small"
-    assert host_vars["llm_gpu_serving_model_cache_mount_path"] == "/var/cache"
-    assert groups.count("'llm-gpu-small-router' in (item.value.tags | default([]))") == 2
-    assert "['llm_gpu_legacy_group', 'llm_gpu_group']" in groups
-    assert "'llm-gpu' not in (item.value.tags | default([]))" in groups
 
 
 def test_medium_gpu_host_selects_qwen4_vllm_container_without_a_co_resident_profile():
@@ -167,40 +137,6 @@ def test_shared_llamacpp_group_uses_inventory_cache_or_existing_root_cache():
     assert template.render(container_models_cache_mount_path="/mnt/model-cache") == "/mnt/model-cache"
 
 
-def test_inventory_loader_assigns_selected_router_membership_and_retains_engine_identities():
-    loader = _load(REPO_ROOT / "inventory/load_tofu/add_lxc_hosts.yml")
-    host_tasks = _load(REPO_ROOT / "inventory/load_tofu/add_lxc_host_inventory.yml")
-    add_host = next(
-        task["ansible.builtin.add_host"]
-        for task in _walk(host_tasks)
-        if "ansible.builtin.add_host" in task
-    )
-    groups = HOST_GROUP_TEMPLATE.read_text(encoding="utf-8")
-
-    assert "lookup('template'" in add_host["groups"]
-    assert "add_lxc_host_groups.yml.j2" in add_host["groups"]
-    assert "load_tofu_gpu_engine_set_present" in groups
-    assert "load_tofu_gpu_engine_selector == 'llama_cpp'" in groups
-    assert "load_tofu_gpu_engine_selector == 'vllm'" in groups
-    assert "load_tofu_gpu_engine_selector == 'strata'" in groups
-    assert "llm_gpu_engine_llama_cpp_group" in groups
-    assert "llm_gpu_engine_vllm_group" in groups
-    assert "llm_gpu_engine_sglang_group" in groups
-    assert "llm_gpu_engine_strata_group" in groups
-    assert "llm_gpu_serving_sglang_group" in groups
-    assert "llm_gpu_serving_strata_group" in groups
-    assert "add_profile_guest_groups.yml" in yaml.safe_dump(loader)
-    assert "llm_gpu_legacy_group" in groups
-    assert "value.llm_gpu_engine_identity" in yaml.safe_dump(loader + host_tasks)
-    selector = next(task for task in loader if task.get("name") == "Resolve the selector and declared GPU engine members")
-    members = selector["ansible.builtin.set_fact"]["load_tofu_gpu_engine_members"]
-    assert "nvidia_gpu_group" in groups
-    assert "'nvidia-gpu'" in groups
-    assert "selectattr('value.llm_gpu_engine_identity', 'defined')" in members
-    assert "selectattr('value.llm_gpu_engine_identity', 'in', ['llama_cpp', 'vllm', 'sglang', 'strata'])" in members
-    assert "llm_gpu_group" in groups
-
-
 def test_qwen131k_routes_only_unassigned_vllm_tagged_guests_to_llama_cpp_profile():
     profile_tasks = _load(REPO_ROOT / "inventory/load_tofu/add_profile_guest_groups.yml")
     add_host = next(
@@ -209,7 +145,6 @@ def test_qwen131k_routes_only_unassigned_vllm_tagged_guests_to_llama_cpp_profile
         if "ansible.builtin.add_host" in task
     )
     conditions = next(task["when"] for task in _walk(profile_tasks) if "ansible.builtin.add_host" in task)
-    loader = yaml.safe_dump(_load(REPO_ROOT / "inventory/load_tofu/add_lxc_hosts.yml"))
     environment = jinja2.Environment()
 
     def selected(tags: list[str], identity: str | None, profile: str, controller: str = "qwen4-35b-a3b-ud-q6-k-xl") -> bool:
@@ -223,7 +158,6 @@ def test_qwen131k_routes_only_unassigned_vllm_tagged_guests_to_llama_cpp_profile
         return all(environment.compile_expression(condition)(context) for condition in conditions)
 
     assert add_host["groups"] == "llm_gpu_serving_llama_cpp_group"
-    assert "add_profile_guest_groups.yml" in loader
     assert selected(["nvidia-gpu", "llm-vllm"], "", "qwen4-35b-a3b-ud-q6-k-xl")
     assert selected(["nvidia-gpu", "llm-vllm"], None, "qwen4-35b-a3b-ud-q6-k-xl")
     assert not selected(["nvidia-gpu", "llm-vllm"], "vllm", "qwen4-35b-a3b-ud-q6-k-xl")

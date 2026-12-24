@@ -6,7 +6,7 @@
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load role defaults and the registry-derived FreeLLMAPI ids
       ansible.builtin.include_vars:
@@ -14,7 +14,7 @@
 
     - name: Resolve the registry through the role
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
       vars:
         _llm_router_defer_assertion_materialization: true
@@ -76,7 +76,7 @@
       block:
         - name: Run the privacy assertion with the leaked key grant
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assert-privacy-grants.yml
         - name: Fail if the leaked key grant was accepted
           ansible.builtin.fail:
@@ -102,7 +102,7 @@
       block:
         - name: Run the role privacy assertion with a leaked fallback target
           ansible.builtin.include_role:
-            name: llm_router
+            name: jacobpevans.llm_router.llm_router
             tasks_from: assert-privacy-grants.yml
         - name: Fail if the leaked fallback target was accepted
           ansible.builtin.fail:

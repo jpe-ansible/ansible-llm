@@ -8,7 +8,7 @@
   tasks:
     - name: Render profile-owned serving contract for the PVE runner
       ansible.builtin.include_role:
-        name: llm_gpu_serving
+        name: jpe_ansible.llm_serving.llm_gpu_serving
         tasks_from: render-host-contract.yml
       tags:
         - llm_gpu_serving_host_contract

@@ -9,11 +9,13 @@ from ansible.plugins.filter.core import FilterModule
 
 from test_audio_cpp_profile import REPO_ROOT, _artifacts, _loaded_profiles, _load, _registry_entries
 
+from _collection_files import role_dir
+
 
 def _audio_config(registry_model: dict, port: int = 8081) -> dict:
     env = jinja2.Environment()
     env.filters.update(FilterModule().filters())
-    template = (REPO_ROOT / "roles/llm_gpu_serving/templates/audio-cpp-server.json.j2").read_text(encoding="utf-8")
+    template = (role_dir("llm_gpu_serving") / "templates/audio-cpp-server.json.j2").read_text(encoding="utf-8")
     return json.loads(
         env.from_string(template).render(
             llm_gpu_serving_listen_host="gpu-guest",

@@ -15,8 +15,10 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles/laya_systemone"
+ROLE = role_dir("laya_systemone")
 TASKS = ROLE / "tasks"
 SCRIPT = ROLE / "files/heldout_eval.py"
 PLAYBOOK = REPO_ROOT / "playbooks/llm-serving-gpu-engines.yml"

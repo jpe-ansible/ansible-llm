@@ -15,7 +15,7 @@
   gather_facts: false
   vars:
     ansible_become: false
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_large_serving_ip: "192.0.2.20"
     llm_router_llm_large_fqdn: router-pin-fixture.example.test
     _pin_fqdn_pattern: >-

@@ -9,7 +9,7 @@
     - {file: "{{ playbook_dir }}/../fixtures/agent_app_logins.yml", name: _app_login_fixture}
     - {file: "{{ playbook_dir }}/../../inventory/group_vars/all/openbao_secrets/10-domains-identities.yml",
        name: _identity_vars}
-    - {file: "{{ playbook_dir }}/../../roles/llm_router/defaults/main/81-app-agents.yml",
+    - {file: "{{ router_role_dir }}/defaults/main/81-app-agents.yml",
        name: _llm_router_app_agent_defaults}
 
 - name: Read the app-agent tier readers from inventory

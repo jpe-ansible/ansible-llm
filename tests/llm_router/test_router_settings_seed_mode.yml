@@ -13,7 +13,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:
@@ -34,7 +34,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load the role defaults so the gate expression under test is real, not re-typed
       ansible.builtin.include_vars:
@@ -132,7 +132,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_env_marker_values: {}
   tasks:
     - name: Load the router defaults
@@ -180,7 +180,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Read tasks/main.yml
       ansible.builtin.slurp:
@@ -217,7 +217,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Read seed-roles.yml
       ansible.builtin.slurp:
@@ -237,7 +237,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     # In initial mode, registry-derived model allowlists and MCP permissions
     # reconcile on every run, and so do key budgets. Routes and metadata
@@ -287,7 +287,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Read defaults/main/55-roles.yml
       ansible.builtin.slurp:

@@ -10,7 +10,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     hermes_agent_profiles:
       - name: splunk-admin
       - name: homelab-admin
@@ -23,7 +23,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     # Deliberately absent, reproducing the unloaded-fact case
     # `| default([])` would otherwise swallow.
   tasks:
@@ -54,7 +54,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_local_tier_group_names: [fixture-local-a, fixture-local-b]
     llm_router_model_group_aliases: {fixture-local-alias: fixture-local-b}
     hermes_agent_profiles:
@@ -69,7 +69,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_local_tier_group_names: [fixture-local-a, fixture-local-b]
     hermes_agent_profiles:
       - {name: youtrack-clerk, locked: true, model: fixture-remote}
@@ -94,7 +94,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _hermes_agent_role_dir: "{{ playbook_dir }}/../../roles/hermes_agent"
+    _hermes_agent_role_dir: "{{ hermes_role_dir }}"
   tasks:
     - name: Load the profile list through the shared loader
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"

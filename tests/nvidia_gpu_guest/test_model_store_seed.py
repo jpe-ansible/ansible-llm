@@ -8,6 +8,7 @@ import yaml
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+REGISTRY = ["--extra-vars", f"llm_gpu_serving_registry_dir={REPO_ROOT}/llm-models.d"]
 
 
 @pytest.mark.parametrize(("missing_profile", "expected_rc"), [(None, 0), ("small", 2)])
@@ -40,7 +41,7 @@ def test_seed_coverage_accepts_the_catalog_and_rejects_a_missing_profile(tmp_pat
         "tasks": tasks,
     }], sort_keys=False))
     result = subprocess.run(
-        ["ansible-playbook", "-i", "localhost,", "-c", "local", str(playbook)],
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook)],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -90,7 +91,7 @@ def test_seed_filter_selects_only_the_requested_registered_artifact(tmp_path):
     }], sort_keys=False))
     result = subprocess.run(
         [
-            "ansible-playbook", "-i", "localhost,", "-c", "local", str(playbook),
+            "ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook),
             "--extra-vars", '{"llm_model_store_seed_artifact_ids":["nemotron-bolt-24gb-gguf"]}',
         ],
         cwd=REPO_ROOT,
@@ -130,7 +131,7 @@ def test_seed_can_select_benchmark_only_qwen4_quant_and_projector_artifacts(tmp_
     }], sort_keys=False))
     result = subprocess.run(
         [
-            "ansible-playbook", "-i", "localhost,", "-c", "local", str(playbook),
+            "ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook),
             "--extra-vars",
             '{"llm_model_store_seed_artifact_ids":["qwen4-35b-a3b-ud-q4-k-xl",'
             '"qwen4-35b-a3b-mmproj-f16"]}',
@@ -157,4 +158,4 @@ def test_model_store_callers_use_the_maintained_guest_role(playbook: str) -> Non
     ]
 
     assert store_includes, playbook
-    assert {include["name"] for include in store_includes} == {"nvidia_gpu_guest"}
+    assert {include["name"] for include in store_includes} == {"jpe_ansible.llm_serving.nvidia_gpu_guest"}

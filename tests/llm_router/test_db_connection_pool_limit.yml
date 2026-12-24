@@ -19,7 +19,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     tofu_data:
       constants:
         service_ports:
@@ -62,7 +62,7 @@
         llm_router_db_host: postgres-under-test.example.test
 
     - name: Materialize the router inputs after applying the database fixture
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/assertion-inputs.yml
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Render the real proxy config with a database and a 3-router group
       ansible.builtin.set_fact:

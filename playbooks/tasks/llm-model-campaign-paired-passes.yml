@@ -3,7 +3,7 @@
   block:
     - name: Acquire the trial lock before the baseline pass
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: lock.yml
         apply:
           become: true
@@ -24,7 +24,7 @@
 
     - name: Hold the candidate service for the second paired pass
       ansible.builtin.include_role:
-        name: llm_model_trial
+        name: jpe_ansible.llm_serving.llm_model_trial
         tasks_from: hold.yml
         apply:
           become: true
@@ -56,7 +56,7 @@
       block:
         - name: Release the trial lock after restoring the baseline
           ansible.builtin.include_role:
-            name: llm_model_trial
+            name: jpe_ansible.llm_serving.llm_model_trial
             tasks_from: release.yml
             apply:
               become: true

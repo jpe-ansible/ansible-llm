@@ -8,7 +8,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _windows: &windows
       - {budget_duration: 24h, max_budget: 1.0}
     _llm_router_drift_expected_keys:
@@ -51,7 +51,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _llm_router_drift_expected_keys:
       - alias: shape-key
         git_file: roles/llm_router/defaults/main/56-virtual-keys.yml

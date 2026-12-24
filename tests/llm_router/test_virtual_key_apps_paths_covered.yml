@@ -20,7 +20,7 @@
     - ../../inventory/group_vars/all/00-core.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _group_vars_all: "{{ playbook_dir }}/../../inventory/group_vars/all"
     _apps_domain_entries: >-
       {{ (openbao_secrets_domains | selectattr('name', 'equalto', 'apps') | first).paths }}
@@ -98,7 +98,7 @@
 
     - name: Load the fabric model registry the way the converge does
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
 
     - name: Home Assistant app reads are on in the inventory

@@ -20,21 +20,24 @@
   tasks:
     - name: Load the production router defaults
       ansible.builtin.include_vars:
-        dir: "{{ playbook_dir }}/../../roles/llm_router/defaults/main"
+        dir: "{{ llm_collections_dir }}/jacobpevans/llm_router/roles/llm_router/defaults/main"
 
     # A locked profile can hold an app-agent tier, so the tier matrix needs the profile list.
     - name: Load Hermes' operating-profile list
       ansible.builtin.import_tasks: ../tasks/load_hermes_profiles.yml
       vars:
-        _hermes_agent_role_dir: "{{ playbook_dir }}/../../roles/hermes_agent"
+        _hermes_agent_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
 
     - name: Load the repository package pin
-      ansible.builtin.import_tasks: ../../roles/llm_router/tasks/load-app-agent-package-pin.yml
+      ansible.builtin.include_tasks: "{{ _router_role_dir }}/tasks/load-app-agent-package-pin.yml"
+      vars:
+        _router_role_dir: "{{ llm_collections_dir }}/jacobpevans/llm_router/roles/llm_router"
 
     - name: Render the expected finite server catalog
       ansible.builtin.set_fact:
         _mcp_catalog: >-
-          {{ (lookup('template', playbook_dir ~ '/../../roles/llm_router/templates/mcp-servers.yaml.j2')
+          {{ (lookup('template', llm_collections_dir
+               ~ '/jacobpevans/llm_router/roles/llm_router/templates/mcp-servers.yaml.j2')
               | from_yaml).mcp_servers }}
       no_log: true
 

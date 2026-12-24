@@ -9,16 +9,18 @@ import yaml
 from test_engine_profiles import _artifacts, _profiles, _registry_profiles
 from test_sglang_profiles import _sglang_profiles
 
+from _collection_files import role_dir, source_file
+
 ROOT = Path(__file__).resolve().parents[2]
 FIT_TASKS = yaml.safe_load(
-    (ROOT / "roles/nvidia_gpu_guest/tasks/assert-profile-fit.yml").read_text(encoding="utf-8")
+    (role_dir("nvidia_gpu_guest") / "tasks/assert-profile-fit.yml").read_text(encoding="utf-8")
 )
 GIB = 2**30
 
 
 def _profiles_by_name() -> dict:
     legacy = yaml.safe_load(
-        (ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml").read_text(encoding="utf-8")
+        (role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml").read_text(encoding="utf-8")
     )["llm_profiles"]
     return {**legacy, **_profiles(), **_sglang_profiles()}
 
@@ -105,7 +107,7 @@ def test_moe1_shared_units_render_the_registered_cpu_offload_flags():
         "moe1-bolt-n40-s2": 40,
     }
     environment = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(ROOT / "roles/llm_gpu_serving/templates"),
+        loader=jinja2.FileSystemLoader(role_dir("llm_gpu_serving") / "templates"),
         trim_blocks=True,
         undefined=jinja2.StrictUndefined,
     )
@@ -162,7 +164,7 @@ def test_fit_assertion_runs_before_cache_sync_and_profile_switch():
         "sglang_serving",
     )
     for role in roles:
-        tasks = yaml.safe_load((ROOT / f"roles/{role}/tasks/activate.yml").read_text(encoding="utf-8"))
+        tasks = yaml.safe_load((source_file(f"roles/{role}/tasks/activate.yml")).read_text(encoding="utf-8"))
         names = [task.get("name", "") for task in tasks]
         assert names.index("Assert the active artifact fits the GPU and guest RAM budgets") < names.index(
             "Cache the active profile's registered model artifact"

@@ -9,8 +9,10 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_DIR = REPO_ROOT / "roles/llm_router/templates"
+TEMPLATE_DIR = role_dir("llm_router") / "templates"
 AGENT_NAMES = ("hermes-agent", "hermes-private", "hermes-donna", "hermes-jarvis")
 
 
@@ -25,7 +27,7 @@ def _render_agents() -> list[dict]:
     )
     env.filters["to_json"] = json.dumps
     priority_defaults = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_router/defaults/main/56d-priority-tiers.yml").read_text()
+        (role_dir("llm_router") / "defaults/main/56d-priority-tiers.yml").read_text()
     )
     agents = {
         name: {

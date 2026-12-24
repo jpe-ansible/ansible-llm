@@ -1,17 +1,19 @@
 from pathlib import Path
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_serving_templates_enable_native_request_timing():
-    llama_cpp = (ROOT / "roles/llama_cpp/templates/llama-server.service.j2").read_text(
+    llama_cpp = (role_dir("llama_cpp") / "templates/llama-server.service.j2").read_text(
         encoding="utf-8"
     )
     llamacpp_serving = (
-        ROOT / "roles/llamacpp_serving/templates/llama-cpp-serve-args.j2"
+        role_dir("llamacpp_serving") / "templates/llama-cpp-serve-args.j2"
     ).read_text(encoding="utf-8")
-    vllm = (ROOT / "roles/vllm_serving/templates/vllm-serving.service.j2").read_text(
+    vllm = (role_dir("vllm_serving") / "templates/vllm-serving.service.j2").read_text(
         encoding="utf-8"
     )
 

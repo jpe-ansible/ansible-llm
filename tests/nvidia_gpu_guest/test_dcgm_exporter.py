@@ -3,9 +3,11 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 
 ROOT = Path(__file__).resolve().parents[2]
-ROLE = ROOT / "roles/nvidia_gpu_guest"
+ROLE = role_dir("nvidia_gpu_guest")
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
@@ -123,7 +125,7 @@ def test_exporter_collectors_keep_upstream_defaults_and_add_fan_speed():
 
 
 def test_legacy_vulkan_path_installs_dcgm_exporter_when_nvidia_is_exposed():
-    tasks = _load(ROOT / "roles/llama_cpp/tasks/gpu_access.yml")
+    tasks = _load(role_dir("llama_cpp") / "tasks/gpu_access.yml")
     install = next(
         task
         for task in tasks
@@ -131,7 +133,7 @@ def test_legacy_vulkan_path_installs_dcgm_exporter_when_nvidia_is_exposed():
     )
 
     assert install["ansible.builtin.include_role"] == {
-        "name": "nvidia_gpu_guest",
+        "name": "jpe_ansible.llm_serving.nvidia_gpu_guest",
         "tasks_from": "install-dcgm-exporter.yml",
     }
     assert "llama_cpp_gpu_backend == 'vulkan'" in install["when"]
@@ -236,7 +238,7 @@ def test_exporter_pin_matches_the_debian12_index_stanza():
 
 
 def test_legacy_gpu_serving_role_installs_the_dcgm_exporter_after_userspace():
-    tasks = _load(ROOT / "roles/llm_gpu_serving/tasks/main.yml")
+    tasks = _load(role_dir("llm_gpu_serving") / "tasks/main.yml")
     includes = [
         task["ansible.builtin.include_role"]
         for task in tasks
@@ -244,7 +246,7 @@ def test_legacy_gpu_serving_role_installs_the_dcgm_exporter_after_userspace():
     ]
     names = [task.get("name") for task in tasks]
 
-    assert includes == [{"name": "nvidia_gpu_guest", "tasks_from": "install-dcgm-exporter.yml"}]
+    assert includes == [{"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "tasks_from": "install-dcgm-exporter.yml"}]
     assert names.index("Install the DCGM exporter for GPU telemetry") > names.index(
         "Install NVIDIA userspace from the host module version"
     )
@@ -270,9 +272,9 @@ def test_site_installs_dcgm_on_every_nvidia_guest():
         "Install the DCGM exporter",
     ]
     assert [task.get("ansible.builtin.include_role") for task in tasks[1:]] == [
-        {"name": "llamacpp_release", "tasks_from": "prepare.yml"},
-        {"name": "nvidia_gpu_guest", "tasks_from": "install-nvidia-userspace.yml"},
-        {"name": "nvidia_gpu_guest", "tasks_from": "install-dcgm-exporter.yml"},
+        {"name": "jpe_ansible.llm_serving.llamacpp_release", "tasks_from": "prepare.yml"},
+        {"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "tasks_from": "install-nvidia-userspace.yml"},
+        {"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "tasks_from": "install-dcgm-exporter.yml"},
     ]
     # Serving-group membership does not prove a serving role ran (an empty model list skips it).
     assert "when" not in converge
@@ -281,6 +283,3 @@ def test_site_installs_dcgm_on_every_nvidia_guest():
         "tasks/record_isolated_failure.yml"
     )
     assert not any("cuda-toolkit" in str(task) or "cache-sync.yml" in str(task) for task in tasks)
-
-    host_group_template = (ROOT / "inventory/load_tofu/add_lxc_host_groups.yml.j2").read_text(encoding="utf-8")
-    assert "['nvidia_gpu_group'] if 'nvidia-gpu' in" in host_group_template

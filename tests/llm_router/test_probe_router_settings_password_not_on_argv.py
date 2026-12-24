@@ -16,8 +16,10 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TASK_FILE = REPO_ROOT / "roles/llm_router/tasks/probe-router-settings.yml"
+TASK_FILE = role_dir("llm_router") / "tasks/probe-router-settings.yml"
 
 
 def _probe_task() -> dict:

@@ -6,7 +6,7 @@ repository's per-file token budget (`.token-limits.yaml`).
 `/ui` signs in only via Authelia (LiteLLM generic OIDC; env contract
 `defaults/main/65-oidc.yml`, redirect `<PROXY_BASE_URL>/sso/callback`).
 `PROXY_ADMIN_ID` is the operator email (APPS authelia `authelia_admin_email`).
-With the client secret resolved (bao `secret/apps/authelia`, env fallback
+With the client secret resolved (the `authelia` leaf of the `apps` domain, env fallback
 `LITELLM_OIDC_CLIENT_SECRET`), the env block renders and `general_settings`
 sets `disable_env_credential_login` and
 `disable_password_login_when_sso_enabled`; without it, none of these render.

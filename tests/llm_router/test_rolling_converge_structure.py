@@ -43,7 +43,7 @@ def test_router_render_is_parallel_and_only_pending_restarts_roll() -> None:
     assert "when" not in restart_block
     restart_task = steps["Restart litellm"]
     assert restart_task["ansible.builtin.include_role"] == {
-        "name": "llm_router",
+        "name": "jacobpevans.llm_router.llm_router",
         "tasks_from": "restart.yml",
     }
     assert restart_task["when"] == "llm_router_restart_pending | default(false) | bool"

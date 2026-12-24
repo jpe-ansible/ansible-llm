@@ -2,10 +2,12 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 ROOT = Path(__file__).parents[2]
 PLAYBOOK = ROOT / "playbooks/benchmark-run.yml"
 TASKS = ROOT / "playbooks/tasks/benchmark-run"
-SERVING_DEFAULTS = ROOT / "roles/vllm_serving/defaults/main/00-engine.yml"
+SERVING_DEFAULTS = role_dir("vllm_serving") / "defaults/main/00-engine.yml"
 
 
 def load_tasks(name: str) -> list[dict[str, object]]:
@@ -25,7 +27,7 @@ def test_runner_pins_tools_and_defaults_publishing_off() -> None:
         "vllm/vllm-openai-cpu:v{{ vllm_serving_version }}-x86_64"
     )
     serving = yaml.safe_load(SERVING_DEFAULTS.read_text())
-    assert "../roles/vllm_serving/defaults/main/00-engine.yml" in plays[1]["vars_files"]
+    assert "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/vllm_serving/defaults/main/00-engine.yml" in plays[1]["vars_files"]
     assert "vllm_serving_version" in serving
     playbook_text = PLAYBOOK.read_text()
     assert "renovate: datasource=github-releases depName=LMCache/LMCache" in playbook_text

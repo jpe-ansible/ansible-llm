@@ -6,7 +6,7 @@
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
     - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Seed only the generated Claude router key fixtures
       ansible.builtin.set_fact:
@@ -146,7 +146,7 @@
       ansible.builtin.assert:
         quiet: true
         that:
-          # Derived, not literal: the registry single-source scan bans re-typed model ids in this zone.
+          # Derived: the retype scan bans literal model ids here.
           - llm_router_sandbox_only_model_ids == _sandbox_registry_order
           - >-
             _sandbox.models[-(llm_router_sandbox_only_model_ids | length):]
@@ -227,7 +227,7 @@
       vars:
         llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Capture the virtual-key projection after sandbox delivery
@@ -269,7 +269,7 @@
       vars:
         llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: assertion-inputs.yml
 
     - name: Capture the virtual-key projection with no OpenCode ZDR groups
@@ -308,5 +308,5 @@
           {{ _llm_router_declared_virtual_keys
              | selectattr('alias', 'equalto', 'claude-ocg') | first }}
 
-    - name: Run the unchanged privacy assertion with no OpenCode ZDR groups
+    - name: Run the privacy assertion with no OpenCode ZDR groups
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-privacy-grants.yml"

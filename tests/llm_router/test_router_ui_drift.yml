@@ -5,7 +5,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
     _llm_router_drift_expected_keys:
       - alias: drift-fixture-key
@@ -59,7 +59,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
     _llm_router_drift_expected_keys: []
     _llm_router_drift_live_keys: []
@@ -95,7 +95,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
     _llm_router_drift_expected_keys: []
     _llm_router_drift_live_keys: []
@@ -126,7 +126,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
     _llm_router_drift_expected_keys:
       - alias: clean-fixture-key
@@ -167,7 +167,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     _playbook: "{{ playbook_dir }}/../../playbooks/llm-serving.yml"
   tasks:
     - name: Read the drift task and playbook wiring

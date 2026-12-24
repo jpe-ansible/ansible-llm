@@ -10,25 +10,27 @@ import yaml
 
 from _group_vars import load_group_vars_all
 
+from _collection_files import role_dir, source_file
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PAUSE_VAR = "llm_gpu_serving_paused"
 ROLES = (
     {
-        "name": "llm_gpu_serving",
+        "name": "jpe_ansible.llm_serving.llm_gpu_serving",
         "activation": "roles/llm_gpu_serving/tasks/main.yml",
         "health": "roles/llm_gpu_serving/tasks/health-check.yml",
         "active_profile": "llm_active_profile",
         "state_register": "llm_gpu_serving_profile_state",
     },
     {
-        "name": "llamacpp_serving",
+        "name": "jpe_ansible.llm_serving.llamacpp_serving",
         "activation": "roles/llamacpp_serving/tasks/activate.yml",
         "health": "roles/llamacpp_serving/tasks/health-check.yml",
         "active_profile": "llamacpp_serving_active_profile",
         "state_register": "llamacpp_serving_profile_state",
     },
     {
-        "name": "vllm_serving",
+        "name": "jpe_ansible.llm_serving.vllm_serving",
         "activation": "roles/vllm_serving/tasks/activate.yml",
         "health": "roles/vllm_serving/tasks/health-check.yml",
         "active_profile": "vllm_serving_active_profile",
@@ -38,7 +40,7 @@ ROLES = (
 
 
 def _load(path: str):
-    return yaml.safe_load((REPO_ROOT / path).read_text(encoding="utf-8"))
+    return yaml.safe_load((source_file(path)).read_text(encoding="utf-8"))
 
 
 def _task(tasks: list[dict], name: str) -> dict:
@@ -100,12 +102,12 @@ def test_pause_and_resume_reconcile_service_state_and_keep_the_health_gate():
 
 
 def test_stress_window_sequence_is_documented():
-    readme = (REPO_ROOT / "roles/llm_gpu_serving/README.md").read_text(encoding="utf-8")
+    readme = (role_dir("llm_gpu_serving") / "README.md").read_text(encoding="utf-8")
     sequence = re.sub(r"\s+", " ", readme)
     assert (
         "template 76` with `llm_gpu_serving_paused=true`, then `template 18` with "
         "`smoke` or `full`, then `template 76` with `llm_gpu_serving_paused=false`"
     ) in sequence
     for name in ("llamacpp_serving", "vllm_serving"):
-        engine_readme = (REPO_ROOT / f"roles/{name}/README.md").read_text(encoding="utf-8")
+        engine_readme = (source_file(f"roles/{name}/README.md")).read_text(encoding="utf-8")
         assert "llm_gpu_serving_paused" in engine_readme

@@ -6,11 +6,13 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import source_file
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load(path: str):
-    return yaml.safe_load((ROOT / path).read_text())
+    return yaml.safe_load((source_file(path)).read_text())
 
 
 def _assert_task(path: str, name: str) -> dict:

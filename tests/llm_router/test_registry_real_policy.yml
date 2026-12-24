@@ -18,7 +18,7 @@
   tasks:
     - name: Load the registry with the real policy
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
 
@@ -61,7 +61,8 @@
         _gpu_rejections: >-
           {%- set ns = namespace(out=[]) -%}
           {%- for m in _gpu_entries -%}
-          {%- set why = m | llm_model_policy_reason(llm_model_trial_policy_data, llm_router_local_registry_tiers) -%}
+          {%- set why = m | jpe_ansible.llm_serving.llm_model_policy_reason(
+                llm_model_trial_policy_data, llm_router_local_registry_tiers) -%}
           {%- if why -%}{%- set ns.out = ns.out + [m.client_model_id ~ ': ' ~ why] -%}{%- endif -%}
           {%- endfor -%}
           {{ ns.out }}
@@ -90,7 +91,8 @@
         _hosted_rejections: >-
           {%- set ns = namespace(out=[]) -%}
           {%- for m in _hosted -%}
-          {%- set why = m | llm_model_policy_reason(llm_model_trial_policy_data, llm_router_local_registry_tiers) -%}
+          {%- set why = m | jpe_ansible.llm_serving.llm_model_policy_reason(
+                llm_model_trial_policy_data, llm_router_local_registry_tiers) -%}
           {%- if why -%}{%- set ns.out = ns.out + [m.client_model_id ~ ': ' ~ why] -%}{%- endif -%}
           {%- endfor -%}
           {{ ns.out }}

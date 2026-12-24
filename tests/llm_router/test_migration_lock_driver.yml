@@ -11,7 +11,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _requirements_file: "{{ playbook_dir }}/../../roles/llm_router/files/requirements.in"
+    _requirements_file: "{{ router_role_dir }}/files/requirements.in"
     _requirements: >-
       {{ lookup('ansible.builtin.file', _requirements_file)
          | regex_findall('(?m)^[^\s#][^\r\n]+') }}

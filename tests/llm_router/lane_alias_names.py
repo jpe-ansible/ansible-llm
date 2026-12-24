@@ -5,14 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from _collection_files import source_files
 from test_alias_sources import load_yaml_documents
 from test_lane_fallback_chains import load_registry
 
 
-SOURCE = "ansible-proxmox-ai"
+SOURCE = "ansible-llm"
 ROLE_DEPLOYMENTS = "roles/llm_router/defaults/main/55-roles.yml"
-AGENTGATEWAY_DEFAULTS = "roles/agentgateway_docker/defaults/main/00-gateway.yml"
-AGENTGATEWAY_EMBED_MODEL = "agentgateway_docker_docs_mcp_embed_model"
 HERMES_INVENTORY = "inventory/group_vars/all/00-core.yml"
 HERMES_MODEL_SELECTORS = (
     "hermes_brain_model",
@@ -67,8 +66,7 @@ def lane_alias_names(repo_root: Path) -> list[str]:
         ),
     )
 
-    roles_path = repo_root / ROLE_DEPLOYMENTS
-    if roles_path.exists():
+    for roles_path, _ in source_files(repo_root, ROLE_DEPLOYMENTS):
         documents = load_yaml_documents(roles_path)
         role_document = documents[0] if documents and isinstance(documents[0], dict) else {}
         deployments = role_document.get("_llm_router_role_deployments_source", [])
@@ -90,15 +88,6 @@ def lane_alias_names(repo_root: Path) -> list[str]:
                 model = document.get(selector)
                 if isinstance(model, str) and "{{" not in model and model.strip():
                     names.add(model.strip())
-
-    agentgateway_defaults = repo_root / AGENTGATEWAY_DEFAULTS
-    if agentgateway_defaults.exists():
-        for document in load_yaml_documents(agentgateway_defaults):
-            if not isinstance(document, dict):
-                continue
-            model = document.get(AGENTGATEWAY_EMBED_MODEL)
-            if isinstance(model, str) and "{{" not in model and model.strip():
-                names.add(model.strip())
 
     return sorted(names)
 

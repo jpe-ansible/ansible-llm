@@ -5,15 +5,15 @@ from __future__ import annotations
 import base64
 import json
 import re
-import sys
 from pathlib import Path
 
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+from _role_render import defaults_of, render
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "hermes_agent"))
-from _shell_harness_shared import defaults_of, render  # noqa: E402
 
 ROUTER = defaults_of("llm_router")
 BOT_ROLES = [
@@ -77,7 +77,7 @@ def test_no_bot_can_set_the_description_of_an_existing_task() -> None:
 def test_native_app_uses_http_and_the_builtin_path() -> None:
     app = ROUTER["llm_router_app_agent_apps"]["vikunja-native"]
     assert "command" not in app
-    text = (REPO_ROOT / "roles/llm_router/defaults/main/81-app-agents.yml").read_text(encoding="utf-8")
+    text = (role_dir("llm_router") / "defaults/main/81-app-agents.yml").read_text(encoding="utf-8")
     assert "/api/v2/mcp" in text
     assert app["url_field"] == "VIKUNJA_MCP_URL"
     legacy = ROUTER["llm_router_app_agent_apps"]["vikunja"]
@@ -127,7 +127,7 @@ def _template_environment() -> jinja2.Environment:
 
 
 def test_templates_render_one_gated_native_server() -> None:
-    template_dir = REPO_ROOT / "roles/llm_router/templates"
+    template_dir = role_dir("llm_router") / "templates"
     env = _template_environment()
     server_template = (template_dir / "mcp-servers.yaml.j2").read_text(encoding="utf-8")
     env_template = (template_dir / "litellm.env.j2").read_text(encoding="utf-8")

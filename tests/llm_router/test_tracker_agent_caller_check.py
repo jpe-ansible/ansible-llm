@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+from _role_render import defaults_of, render
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tests" / "hermes_agent"))
-from _shell_harness_shared import defaults_of, render  # noqa: E402
 
 ROUTER = defaults_of("llm_router")
-TASKS = REPO_ROOT / "roles/llm_router/tasks/verify-tracker-agent-callers.yml"
-SEED_TASKS = REPO_ROOT / "roles/llm_router/tasks/seed-consumers.yml"
+TASKS = role_dir("llm_router") / "tasks/verify-tracker-agent-callers.yml"
+SEED_TASKS = role_dir("llm_router") / "tasks/seed-consumers.yml"
 
 
 def _tasks(path: Path) -> list[dict]:

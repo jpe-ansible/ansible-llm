@@ -14,8 +14,10 @@ from pathlib import Path
 
 import pytest
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SOURCE = REPO_ROOT / "roles/llm_router/files/callbacks/untrusted_classify.py"
+SOURCE = role_dir("llm_router") / "files/callbacks/untrusted_classify.py"
 MASTER = "sk-master-under-test"
 MODEL = "classify-under-test"
 URL = "http://classify.example.test/v1/chat/completions"

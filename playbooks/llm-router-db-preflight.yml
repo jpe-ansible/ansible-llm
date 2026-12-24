@@ -32,5 +32,5 @@
   tasks:
     - name: Run the database preflight (read-only, reports drift without failing on it)
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: db-preflight.yml

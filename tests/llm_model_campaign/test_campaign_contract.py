@@ -61,7 +61,7 @@ def test_campaign_loads_artifacts_through_the_shared_loader() -> None:
     assert any(
         task.get("name") == "Load the single-source model artifact registry"
         and task["ansible.builtin.include_role"] == {
-            "name": "llm_gpu_serving",
+            "name": "jpe_ansible.llm_serving.llm_gpu_serving",
             "tasks_from": "load-artifacts.yml",
         }
         for task in tasks

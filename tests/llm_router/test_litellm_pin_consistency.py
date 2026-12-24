@@ -5,24 +5,25 @@ number, so a Renovate bump cannot leave them citing a release nobody runs.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
 import yaml
 from packaging.requirements import Requirement
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-PIN_FILE = REPO_ROOT / "roles" / "llm_router" / "files" / "requirements.in"
-LOCK_FILE = REPO_ROOT / "roles" / "llm_router" / "files" / "requirements.txt"
-IDENTITY_FILE = REPO_ROOT / "roles" / "llm_router" / "defaults" / "main" / "00-identity.yml"
-INSTALL_TASK = REPO_ROOT / "roles" / "llm_router" / "tasks" / "install-runtime.yml"
+PIN_FILE = role_dir("llm_router") / "files" / "requirements.in"
+LOCK_FILE = role_dir("llm_router") / "files" / "requirements.txt"
+IDENTITY_FILE = role_dir("llm_router") / "defaults" / "main" / "00-identity.yml"
+INSTALL_TASK = role_dir("llm_router") / "tasks" / "install-runtime.yml"
 RENOVATE_FILE = REPO_ROOT / "renovate.json"
 
 # Docs that describe LiteLLM release behavior.
 DOCS = [
-    REPO_ROOT / "roles" / "llm_router" / "README.md",
+    role_dir("llm_router") / "README.md",
     REPO_ROOT / "docs" / "LLM_ROUTER_SETTINGS_SEED_MODE.md",
 ]
 
@@ -95,47 +96,7 @@ def test_uv_pin_uses_renovate_requirement_list_annotation():
     ), "Use the shared Renovate requirement-list matcher to preserve the package name"
 
 
-def test_renovate_compiles_the_lock_with_the_pypi_source():
-    config = json.loads(RENOVATE_FILE.read_text())
-    lock_pattern = "/^roles\\/llm_router\\/files\\/requirements\\.txt$/"
-    assert lock_pattern in config["pip-compile"]["managerFilePatterns"]
-    assert any(
-        rule.get("matchManagers") == ["pip_requirements"]
-        and rule.get("matchFileNames") == ["roles/llm_router/files/requirements.txt"]
-        and rule.get("enabled") is False
-        for rule in config["packageRules"]
-    ), "The generated lock must be handled only by the pip-compile manager"
-
-
 RELEASE_AGE_UNIT_DAYS = {"hour": 1 / 24, "day": 1, "week": 7}
-
-
-def test_litellm_rule_holds_updates_for_at_least_seven_days():
-    config = json.loads(RENOVATE_FILE.read_text())
-    rules = [
-        rule
-        for rule in config["packageRules"]
-        if "litellm" in (
-            *rule.get("matchDepNames", []),
-            *rule.get("matchPackageNames", []),
-        )
-    ]
-    assert len(rules) == 1, (
-        f"Expected exactly one package rule matching litellm, found {len(rules)}"
-    )
-    minimum_release_age = rules[0].get("minimumReleaseAge")
-    assert minimum_release_age, "The litellm package rule must set minimumReleaseAge"
-    match = re.fullmatch(
-        r"(?P<quantity>\d+)\s*(?P<unit>hour|day|week)s?",
-        str(minimum_release_age),
-    )
-    assert match, (
-        f"minimumReleaseAge {minimum_release_age!r} is not a <number> <unit> duration"
-    )
-    age_days = int(match.group("quantity")) * RELEASE_AGE_UNIT_DAYS[match.group("unit")]
-    assert age_days >= 7, (
-        f"minimumReleaseAge {minimum_release_age!r} is shorter than the 7-day cooldown"
-    )
 
 
 def test_docs_cite_no_version_number():

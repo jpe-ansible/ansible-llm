@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from test_untrusted_classify import Classifier, _data, _key, ns
+from test_untrusted_classify import Classifier, _data, _key, ns  # noqa: F401
 
 
 class DecisionTrial(Classifier):

@@ -1,13 +1,14 @@
 """The optional pass-through routes render only when configured, and no bearer lands in the config."""
 
 import json
-from pathlib import Path
 
 import jinja2
 import yaml
 
+from _collection_files import source_file
 
-TEMPLATE = Path(__file__).resolve().parents[2] / "roles/llm_router/templates/general-settings.yaml.j2"
+
+TEMPLATE = source_file("roles/llm_router/templates/general-settings.yaml.j2")
 
 # The agent-quota route renders only with its bearer set; these contexts set it.
 QUOTA_CONTEXT = {

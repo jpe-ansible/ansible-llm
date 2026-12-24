@@ -17,10 +17,12 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 ROOT = Path(__file__).parents[2]
 PLAYBOOK = ROOT / "playbooks/benchmark-run.yml"
 PREFLIGHT = ROOT / "playbooks/tasks/benchmark-run/preflight.yml"
-ENGINE_DEFAULTS = ROOT / "roles/vllm_serving/defaults/main/00-engine.yml"
+ENGINE_DEFAULTS = role_dir("vllm_serving") / "defaults/main/00-engine.yml"
 
 
 def _fixture_play(tmp_path: Path, survey: dict[str, object]) -> Path:

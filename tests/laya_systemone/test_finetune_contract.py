@@ -10,8 +10,10 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE = REPO_ROOT / "roles/laya_systemone"
+ROLE = role_dir("laya_systemone")
 TASKS_DIR = ROLE / "tasks"
 FINETUNE_TASKS = TASKS_DIR / "finetune.yml"
 FINETUNE_COLLECT_TASKS = TASKS_DIR / "finetune-collect.yml"
@@ -112,7 +114,7 @@ def test_finetune_tasks_are_gated_and_tagged_with_role_tags() -> None:
         assert set(include["tags"]) == {"laya_systemone", "laya_systemone_finetune", "llm", "ai"}
         assert set(include["ansible.builtin.include_tasks"]["apply"]["tags"]) == set(include["tags"])
     # Every action loads the shared NVIDIA guest defaults first; only serving is gated.
-    assert main[0]["ansible.builtin.include_role"] == {"name": "nvidia_gpu_guest", "public": True}
+    assert main[0]["ansible.builtin.include_role"] == {"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "public": True}
     assert "when" not in main[0]
     assert main[1]["when"] == "not laya_systemone_finetune_enabled | bool"
 

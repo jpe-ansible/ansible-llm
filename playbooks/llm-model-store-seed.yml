@@ -52,7 +52,7 @@
 
     - name: Load model-store artifact metadata
       ansible.builtin.include_role:
-        name: llm_gpu_serving
+        name: jpe_ansible.llm_serving.llm_gpu_serving
         tasks_from: load-artifacts.yml
 
     - name: Save the registered artifacts for explicit seed selections
@@ -124,7 +124,7 @@
   tasks:
     - name: Download each pinned model-store artifact through the GPU guest role
       ansible.builtin.include_role:
-        name: nvidia_gpu_guest
+        name: jpe_ansible.llm_serving.nvidia_gpu_guest
         tasks_from: cache-sync.yml
       loop: "{{ llm_model_store_seed_artifacts | map(attribute='artifact_id') | list }}"
       loop_control:
@@ -137,7 +137,7 @@
 
     - name: Verify each distinct pinned model-store repository
       ansible.builtin.include_role:
-        name: nvidia_gpu_guest
+        name: jpe_ansible.llm_serving.nvidia_gpu_guest
         tasks_from: verify-model-store-origin-repo.yml
       loop: "{{ llm_model_store_seed_artifacts | map(attribute='hf_repo') | unique | list }}"
       loop_control:

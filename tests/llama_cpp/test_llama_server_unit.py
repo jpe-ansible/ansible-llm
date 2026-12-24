@@ -22,8 +22,10 @@ from pathlib import Path
 import jinja2
 import pytest
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_PATH = REPO_ROOT / "roles/llama_cpp/templates/llama-server.service.j2"
+TEMPLATE_PATH = role_dir("llama_cpp") / "templates/llama-server.service.j2"
 
 DEFAULT_CONTEXT = {
     "ansible_managed": "Managed by Ansible",

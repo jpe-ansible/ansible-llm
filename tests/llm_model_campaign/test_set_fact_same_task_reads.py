@@ -5,6 +5,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import source_files
+
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_FILE_GLOBS = [
@@ -28,11 +30,8 @@ ALLOWED_SAME_TASK_READS = {
 }
 
 
-def _task_files() -> list[Path]:
-    files: list[Path] = []
-    for pattern in TASK_FILE_GLOBS:
-        files.extend(ROOT.glob(pattern))
-    return sorted(files)
+def _task_files() -> list[tuple[Path, str]]:
+    return [found for pattern in TASK_FILE_GLOBS for found in source_files(ROOT, pattern)]
 
 
 def _walk(tasks: list) -> list[dict]:
@@ -57,11 +56,10 @@ def _reads_fact(value: str, fact: str) -> bool:
 
 def test_trial_and_campaign_tasks_do_not_read_facts_set_by_the_same_task() -> None:
     reads: dict[tuple[str, str, str], list[str]] = {}
-    for path in _task_files():
+    for path, relative in _task_files():
         document = yaml.safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(document, list):
             continue
-        relative = path.relative_to(ROOT).as_posix()
         for task in _walk(document):
             facts = task.get("ansible.builtin.set_fact") or task.get("set_fact")
             if not isinstance(facts, dict):

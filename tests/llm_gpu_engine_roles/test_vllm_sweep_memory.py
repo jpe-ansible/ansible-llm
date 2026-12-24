@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/60-gpu.yml",
@@ -14,7 +16,7 @@ REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/62-gpu-matrix.yml",
 )
 ARTIFACT_FILES = tuple(sorted((REPO_ROOT / "llm-models.d").glob("*artifacts*.yml")))
-PROFILE_DIR = REPO_ROOT / "roles/vllm_serving/defaults/main"
+PROFILE_DIR = role_dir("vllm_serving") / "defaults/main"
 GIB = 2**30
 GPU_MEMORY_GIB = 96
 HOST_MEMORY_RESERVE_GIB = 64
@@ -154,7 +156,7 @@ def test_candidate_profiles_fit_the_96_gib_memory_screen_and_stay_inactive():
 
 def test_qwen4_primary_profile_uses_the_declared_shared_kv_pool():
     profile = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_gpu_serving/defaults/main/10-profiles.yml").read_text(
+        (role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml").read_text(
             encoding="utf-8"
         )
     )["llm_profiles"]["qwen4-35b-a3b-ud-q6-k-xl"]

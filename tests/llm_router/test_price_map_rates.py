@@ -9,11 +9,13 @@ from pathlib import Path
 import jinja2
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TEMPLATE_DIR = REPO_ROOT / "roles/llm_router/templates"
-DEFAULTS_FILE = REPO_ROOT / "roles/llm_router/defaults/main/66-price-map-rates.yml"
-KEY_SCOPE_DEFAULTS_FILE = REPO_ROOT / "roles/llm_router/defaults/main/59-key-scopes.yml"
-TASK_FILE = REPO_ROOT / "roles/llm_router/tasks/price-map-rates.yml"
+TEMPLATE_DIR = role_dir("llm_router") / "templates"
+DEFAULTS_FILE = role_dir("llm_router") / "defaults/main/66-price-map-rates.yml"
+KEY_SCOPE_DEFAULTS_FILE = role_dir("llm_router") / "defaults/main/59-key-scopes.yml"
+TASK_FILE = role_dir("llm_router") / "tasks/price-map-rates.yml"
 FIXTURE_FILE = REPO_ROOT / "tests/llm_router/fixtures/model_prices_needed_rows.json"
 REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/40-hermes-cloud.yml",
@@ -32,7 +34,7 @@ def _fixture() -> dict:
 def _registry_entries(*, include_disabled: bool = False) -> list[dict]:
     values = _defaults()
     chatgpt_defaults = yaml.safe_load(
-        (REPO_ROOT / "roles/llm_router/defaults/main/34-chatgpt.yml").read_text(encoding="utf-8")
+        (role_dir("llm_router") / "defaults/main/34-chatgpt.yml").read_text(encoding="utf-8")
     )
     entries = []
     for path in REGISTRY_FILES:
@@ -289,7 +291,7 @@ def test_fetched_price_map_validation_rejects_fewer_than_minimum_keys():
 def test_default_url_uses_the_version_from_the_litellm_package_pin():
     packages = [
         line
-        for line in (REPO_ROOT / "roles/llm_router/files/requirements.in")
+        for line in (role_dir("llm_router") / "files/requirements.in")
         .read_text(encoding="utf-8")
         .splitlines()
         if line and not line.startswith("#")

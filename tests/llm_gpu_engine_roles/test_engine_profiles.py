@@ -8,13 +8,14 @@ from pathlib import Path
 import jinja2
 import yaml
 
-from _collection_files import collection_file
+from _collection_files import collection_file, role_dir
+
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NVIDIA_ROOT = REPO_ROOT / "roles/nvidia_gpu_guest"
-VLLM_ROOT = REPO_ROOT / "roles/vllm_serving"
-LLAMACPP_ROOT = REPO_ROOT / "roles/llamacpp_serving"
-LEGACY_ROOT = REPO_ROOT / "roles/llm_gpu_serving"
+NVIDIA_ROOT = role_dir("nvidia_gpu_guest")
+VLLM_ROOT = role_dir("vllm_serving")
+LLAMACPP_ROOT = role_dir("llamacpp_serving")
+LEGACY_ROOT = role_dir("llm_gpu_serving")
 REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/60-gpu.yml",
     REPO_ROOT / "llm-models.d/61-gpu-sweeps.yml",
@@ -305,7 +306,7 @@ def test_vllm_profiles_leave_quantization_to_the_checkpoint():
 
 
 def test_only_enabled_profiles_are_rendered_and_checked_by_the_role():
-    for role_root in (VLLM_ROOT, REPO_ROOT / "roles/sglang_serving", LLAMACPP_ROOT):
+    for role_root in (VLLM_ROOT, role_dir("sglang_serving"), LLAMACPP_ROOT):
         render_tasks = yaml.safe_load((role_root / "tasks/render-units.yml").read_text(encoding="utf-8"))
         main_tasks = yaml.safe_load((role_root / "tasks/main.yml").read_text(encoding="utf-8"))
         activate_tasks = yaml.safe_load((role_root / "tasks/activate.yml").read_text(encoding="utf-8"))

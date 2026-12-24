@@ -1,12 +1,12 @@
 ---
 - name: Read the shared GPU guest defaults for Strata preflight
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../roles/nvidia_gpu_guest/defaults/main/00-core.yml"
+    file: "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/nvidia_gpu_guest/defaults/main/00-core.yml"
     name: _llm_campaign_nvidia_defaults
 
 - name: Read the Strata role defaults for campaign preflight
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../roles/strata_serving/defaults/main/00-engine.yml"
+    file: "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/strata_serving/defaults/main/00-engine.yml"
     name: _llm_campaign_strata_defaults
 
 - name: Inspect the active Strata systemd command

@@ -19,6 +19,8 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 YAML_SUFFIXES = (".yml", ".yaml")
 
@@ -28,8 +30,8 @@ def _yaml_files(root: Path, pattern: str) -> list[Path]:
     return sorted(p for p in root.glob(pattern) if p.suffix in YAML_SUFFIXES)
 
 
-TASK_FILES = _yaml_files(REPO_ROOT / "roles" / "llama_cpp" / "tasks", "**/*")
-HANDLER_FILES = _yaml_files(REPO_ROOT / "roles", "*/handlers/**/*")
+TASK_FILES = _yaml_files(role_dir("llama_cpp") / "tasks", "**/*")
+HANDLER_FILES = _yaml_files(role_dir("llama_cpp").parent, "*/handlers/**/*")
 
 # block/rescue/always wrap task lists at any depth, and notifies sit inside
 # them too (install-release.yml notifies from inside a nested block).
@@ -68,7 +70,7 @@ def _notifies() -> set[str]:
 def _handler_identifiers() -> set[str]:
     """Top-level handler names plus listen groups in llama_cpp's handlers."""
     identifiers: set[str] = set()
-    for path in _yaml_files(REPO_ROOT / "roles" / "llama_cpp" / "handlers", "**/*"):
+    for path in _yaml_files(role_dir("llama_cpp") / "handlers", "**/*"):
         for handler in yaml.safe_load(path.read_text()) or []:
             if not isinstance(handler, dict):
                 continue

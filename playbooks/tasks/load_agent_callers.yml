@@ -10,7 +10,7 @@
 #     - ansible.builtin.import_tasks: tasks/load_agent_callers.yml
 - name: Load router app-agent defaults for shared identity projections
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../roles/llm_router/defaults/main/81-app-agents.yml"
+    file: "{{ llm_collections_dir }}/jacobpevans/llm_router/roles/llm_router/defaults/main/81-app-agents.yml"
     name: _llm_router_app_agent_defaults
 
 - name: Publish the Slack clerk tier source when router defaults are not in scope

@@ -6,7 +6,7 @@
   hosts: localhost
   gather_facts: false
   vars_files:
-    - ../roles/vllm_serving/defaults/main/00-engine.yml
+    - "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/vllm_serving/defaults/main/00-engine.yml"
   vars:
     _benchmark_run_evalscope_version: "1.13.0"
     _benchmark_run_promptfoo_version: "0.124.1"

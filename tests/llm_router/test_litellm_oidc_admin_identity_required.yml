@@ -25,7 +25,7 @@
   # tasks use the same override for the same reason).
   become: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:
@@ -33,7 +33,7 @@
 
     - name: Load the catalog-backed model registry
       ansible.builtin.include_role:
-        name: llm_router
+        name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
 

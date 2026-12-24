@@ -6,12 +6,13 @@ from pathlib import Path
 
 import yaml
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SERVING_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving.yml"
 GPU_ENGINE_PLAYBOOK = REPO_ROOT / "playbooks/llm-serving-gpu-engines.yml"
 SITE_PLAYBOOK = REPO_ROOT / "playbooks/site.yml"
-ROUTER_DEFAULTS = REPO_ROOT / "roles/llm_router/defaults/main/20-registry.yml"
-HOST_GROUP_TEMPLATE = REPO_ROOT / "inventory/load_tofu/add_lxc_host_groups.yml.j2"
+ROUTER_DEFAULTS = role_dir("llm_router") / "defaults/main/20-registry.yml"
 
 
 def _load(path: Path):

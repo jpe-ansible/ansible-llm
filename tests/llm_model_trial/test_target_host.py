@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from pathlib import Path
 
 import jinja2
 import pytest
 import yaml
 
-PREFLIGHT = Path(__file__).resolve().parents[2] / "roles/llm_model_trial/tasks/preflight.yml"
+from _collection_files import source_file
+
+PREFLIGHT = source_file("roles/llm_model_trial/tasks/preflight.yml")
 GROUPS = {"all": ["gpu-baseline", "gpu-candidate"], "llm_gpu_group": ["gpu-baseline"]}
 
 

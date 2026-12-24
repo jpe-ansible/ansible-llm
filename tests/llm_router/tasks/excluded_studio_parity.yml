@@ -29,10 +29,10 @@
                  | unique | map('community.general.dict_kv', 'id') | list }}
 
 - name: Adjudicate listings after Studio exclusion
-  ansible.builtin.import_tasks: ../../../roles/llm_router/tasks/assert-servable-parity.yml
+  ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-servable-parity.yml"
 
 - name: Evaluate the safety guard over surviving local candidates
-  ansible.builtin.import_tasks: ../../../roles/llm_router/tasks/assert-safe-models.yml
+  ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
 - name: Render the router after excluded Studio parity checks
   ansible.builtin.set_fact:

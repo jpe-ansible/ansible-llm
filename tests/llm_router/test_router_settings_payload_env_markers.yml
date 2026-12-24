@@ -3,7 +3,7 @@
   hosts: localhost
   gather_facts: false
   vars:
-    _role_dir: "{{ playbook_dir }}/../../roles/llm_router"
+    _role_dir: "{{ router_role_dir }}"
     llm_router_redis_host: redis.example.invalid
     _router_config: |
       router_settings:

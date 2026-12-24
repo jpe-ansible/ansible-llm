@@ -10,6 +10,6 @@
 #     - ansible.builtin.import_tasks: tasks/load_fabric_registry.yml
 - name: Load the fabric model registry
   ansible.builtin.include_role:
-    name: llm_router
+    name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
     public: true

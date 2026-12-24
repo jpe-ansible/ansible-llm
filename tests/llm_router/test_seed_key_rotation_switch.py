@@ -18,8 +18,10 @@ from pathlib import Path
 import yaml
 from jinja2 import Environment
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-ROLE_ROOT = REPO_ROOT / "roles" / "llm_router"
+ROLE_ROOT = role_dir("llm_router")
 
 SEED_KEYS_SOURCE = (ROLE_ROOT / "tasks" / "seed-keys.yml").read_text()
 VIRTUAL_KEYS_DEFAULTS = (ROLE_ROOT / "defaults" / "main" / "56-virtual-keys.yml").read_text()
