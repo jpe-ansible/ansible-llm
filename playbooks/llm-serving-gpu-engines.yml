@@ -2,7 +2,8 @@
 # Legacy profile serving stays available until replacement engine guests are
 # declared. The inventory loader excludes this group once those guests exist.
 - name: Configure legacy GPU profile serving
-  hosts: llm_gpu_legacy_group
+  # llama.cpp serves the guests of llm_vllm_group; a profile here would take its port.
+  hosts: llm_gpu_legacy_group:!llm_vllm_group
   become: true
   gather_facts: false
   serial: 1
@@ -33,11 +34,6 @@
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
           vars:
             _isolated_play_name: llm_gpu_serving
-    - name: Install GPU fan control for opted-in legacy guests
-      ansible.builtin.include_role:
-        name: jpe_ansible.llm_serving.nvidia_gpu_guest
-        tasks_from: install-fan-control.yml
-      when: nvidia_gpu_guest_fan_control_enabled | default(false) | bool
 
 - name: Configure the selected llama.cpp engine guest
   hosts: llm_gpu_serving_llama_cpp_group
@@ -375,6 +371,12 @@
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
           vars:
             _isolated_play_name: dcgm_exporter
+
+    - name: Install GPU fan control for opted-in guests
+      ansible.builtin.include_role:
+        name: jpe_ansible.llm_serving.nvidia_gpu_guest
+        tasks_from: install-fan-control.yml
+      when: nvidia_gpu_guest_fan_control_enabled | default(false) | bool
 
     - name: Install GPU power limit for opted-in guests
       ansible.builtin.include_role:

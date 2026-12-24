@@ -17,7 +17,7 @@ def test_every_gpu_serving_play_is_engine_specific_and_before_the_router():
         play
         for play in plays
         if play.get("hosts") in {
-            "llm_gpu_legacy_group",
+            "llm_gpu_legacy_group:!llm_vllm_group",
             "llm_gpu_serving_llama_cpp_group",
             "llm_gpu_serving_vllm_group",
             "llm_gpu_serving_vllm_container_group",
@@ -32,7 +32,7 @@ def test_every_gpu_serving_play_is_engine_specific_and_before_the_router():
 
     for play in gpu_plays:
         assert "llm_gpu_serving" in play["tags"]
-        if play["hosts"] == "llm_gpu_legacy_group":
+        if play["hosts"].startswith("llm_gpu_legacy_group"):
             continue
         assert play["any_errors_fatal"] is True
         mark_failed = play["tasks"][0]["rescue"][-1]

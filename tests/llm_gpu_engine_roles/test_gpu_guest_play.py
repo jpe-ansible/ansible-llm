@@ -44,7 +44,7 @@ def _serving_plays() -> list[dict]:
 
 
 def _host_group(play: dict) -> str:
-    return play["hosts"].split(":&", maxsplit=1)[0]
+    return play["hosts"].split(":", maxsplit=1)[0]
 
 
 def _engine_plays() -> dict[str, dict]:
@@ -210,16 +210,16 @@ def test_legacy_gpu_serving_role_uses_the_shared_userspace_installer() -> None:
     assert includes == [{"name": "jpe_ansible.llm_serving.nvidia_gpu_guest", "tasks_from": "install-nvidia-userspace.yml"}]
 
 
-def test_legacy_serving_play_installs_fan_control_only_when_enabled() -> None:
+def test_nvidia_guest_play_installs_fan_control_only_when_enabled() -> None:
     play = next(
         play
         for play in _serving_plays()
-        if _host_group(play) == "llm_gpu_legacy_group"
+        if _host_group(play) == "nvidia_gpu_group"
     )
     fan_control = next(
         task
         for task in play["tasks"]
-        if task.get("name") == "Install GPU fan control for opted-in legacy guests"
+        if task.get("name") == "Install GPU fan control for opted-in guests"
     )
 
     assert "llm_gpu_serving" in play["tags"]
