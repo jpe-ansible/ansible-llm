@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import re
+from functools import cache
 from pathlib import Path
 
 import yaml
@@ -16,7 +17,7 @@ PROJECTION_GLOBS = ("roles/llm_router/**/*.yml", "tests/llm_router/**/*.yml", "p
 CONSUMER_GLOBS = ("roles/*/defaults/**/*.yml", "roles/*/vars/**/*.yml", "inventory/group_vars/**/*.yml", "tests/**/*.yml")
 
 
-class _Permissive(yaml.SafeLoader):
+class _Permissive(yaml.CSafeLoader):
     """Ansible files carry tags SafeLoader rejects (!vault, !unsafe); keep the node's text."""
 
 
@@ -27,7 +28,7 @@ def registry_values(root: Path) -> dict[str, set[str]]:
     """Every registry value -> the kinds it occurs as ({client, upstream, alias})."""
     values: dict[str, set[str]] = {}
     for slice_file in sorted((root / "llm-models.d").glob("*.yml")):
-        for name, entries in yaml.safe_load(slice_file.read_text()).items():
+        for name, entries in yaml.load(slice_file.read_text(), Loader=yaml.CSafeLoader).items():
             if name.startswith("_llm_model_artifacts") or name.endswith("_artifacts"):
                 for artifact in entries:
                     values.setdefault(str(artifact["hf_repo"]), set()).add("upstream")
@@ -76,11 +77,19 @@ def _scalars(node, path=()):
 _QUOTED = re.compile(r"""['"]([^'"\n]+)['"]""")
 
 
+@cache
+def _name_forms(scalar: str) -> frozenset[str]:
+    """Every value this scalar spells: itself, each `/` suffix of it, and the same of each quoted token."""
+    forms = set()
+    for text in (scalar, *_QUOTED.findall(scalar)):
+        parts = text.split("/")
+        forms.update("/".join(parts[index:]) for index in range(len(parts)))
+    return frozenset(forms)
+
+
 def names(scalar: str, value: str) -> bool:
     """Does this scalar spell `value` as a literal (bare, provider-prefixed, or quoted in an expression)?"""
-    if scalar == value or scalar.endswith("/" + value):
-        return True
-    return any(q == value or q.endswith("/" + value) for q in _QUOTED.findall(scalar))
+    return value in _name_forms(scalar)
 
 
 def _literals(path: Path):
@@ -116,11 +125,8 @@ def _hits(root: Path, globs, values, contextual_values=frozenset()):
             if "llm-models.d" in path.parts or not path.is_file():
                 continue
             for where, literal in _literals(path):
-                for value in values:
-                    if names(literal, value) and (
-                        value not in contextual_values
-                        or _model_value_context(path, where, literal)
-                    ):
+                for value in values & _name_forms(literal):
+                    if value not in contextual_values or _model_value_context(path, where, literal):
                         yield f"{name} [{where}] spells '{value}'"
 
 

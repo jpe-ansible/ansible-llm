@@ -32,7 +32,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCAN_GLOBS = ("roles/**/*.yml", "playbooks/**/*.yml", "inventory/**/*.yml")
 ALIAS_KEYS = {"stable_aliases", "model_group_alias"}
 
-class _Permissive(yaml.SafeLoader):
+class _Permissive(yaml.CSafeLoader):
     """Ansible files carry tags SafeLoader rejects (!vault, !unsafe); keep the node's text."""
 
 

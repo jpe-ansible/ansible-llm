@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 from ansible import constants
@@ -10,6 +11,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 INSTALL_HINT = "Run `ansible-galaxy install -r requirements.yml`."
 
 
+@cache
 def collection_file(pattern: str) -> Path:
     """Return the first match of `<namespace>/<collection>/<path>` in Ansible's collection search path."""
     roots = [Path(root) / "ansible_collections" for root in constants.COLLECTIONS_PATHS]
@@ -19,6 +21,7 @@ def collection_file(pattern: str) -> Path:
     return found
 
 
+@cache
 def role_dir(name: str) -> Path:
     """Return a role's folder: this repository first, then the installed collections. Takes a short or a full name."""
     local = REPO_ROOT / "roles" / name
