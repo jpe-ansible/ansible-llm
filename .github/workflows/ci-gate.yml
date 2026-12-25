@@ -30,9 +30,35 @@ jobs:
       runner_label: ubuntu-latest
       molecule: false
 
+  # Installed once per run: the other jobs unpack this copy.
+  collections:
+    name: Collections
+    needs: ci
+    if: needs.ci.outputs.ansible == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install the collections
+        run: |
+          uvx --from 'ansible-core>=2.21' ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+          tar -czf collections.tar.gz .ansible/collections
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collections
+          path: collections.tar.gz
+          compression-level: 0
+          retention-days: 1
+
   contracts:
     name: Contract Tests
-    needs: ci
+    needs: [ci, collections]
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,8 +78,12 @@ jobs:
       - name: Install Ansible
         run: uv pip install --system 'ansible-core>=2.16'
 
-      - name: Install the collections
-        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: collections
+
+      - name: Unpack the collections
+        run: tar -xzf collections.tar.gz
 
       - name: Verify the inventory the plays read
         env:
@@ -66,15 +96,15 @@ jobs:
         run: ansible-playbook tests/verify_engine_groups.yml
 
   tests:
-    name: Tests (${{ matrix.part }} of 16)
-    needs: ci
+    name: Tests (${{ matrix.part }} of 8)
+    needs: [ci, collections]
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
     steps:
@@ -91,17 +121,21 @@ jobs:
       - name: Install the test packages
         run: uv pip install --system -r requirements-test.txt
 
-      - name: Install the collections
-        run: ansible-galaxy collection install -r requirements.yml -p .ansible/collections
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: collections
+
+      - name: Unpack the collections
+        run: tar -xzf collections.tar.gz
 
       - name: Run this part of the tests
         run: >-
-          python -m pytest -q -n auto
-          --splits 16 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
+          python -m pytest -q -n auto --durations=15
+          --splits 8 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
   lane-alias-parity:
     name: Lane alias parity
-    needs: ci
+    needs: [ci, collections]
     if: needs.ci.outputs.ansible == 'true'
     permissions:
       contents: read
@@ -109,7 +143,7 @@ jobs:
 
   gate:
     name: Merge Gate
-    needs: [ci, contracts, tests, lane-alias-parity]
+    needs: [ci, collections, contracts, tests, lane-alias-parity]
     if: ${{ always() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -122,5 +156,5 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: contracts, tests, lane-alias-parity
+          allowed-skips: collections, contracts, tests, lane-alias-parity
           jobs: ${{ toJSON(needs) }}
