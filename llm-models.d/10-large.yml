@@ -168,7 +168,7 @@ _llm_registry_large:
     upstream_model_id: mlx-community--GLM-OCR-bf16
     provider: openai
     tier: local-large
-    enabled: false
+    enabled: true
     servable: true
     supports_vision: true
     serving_role: ocr
