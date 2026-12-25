@@ -95,9 +95,8 @@ files under the repo's per-file token budget.
 
 ## The OCR tier (`mlx-community/GLM-OCR-bf16`)
 
-The entry is registered and switched off. With `enabled: true` the router
-offers the name `ocr`, and document upload reads its pages with this model
-instead of the primary model (`open_webui_docling_vlm_model`).
+The router offers the name `ocr`, and document upload reads its pages with this
+model instead of the primary model (`open_webui_docling_vlm_model`).
 
 - It reads text from a picture and is not a chat model. No `llm_router_*_model`
   selector reads `serving_role: ocr`.

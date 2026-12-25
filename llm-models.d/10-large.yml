@@ -168,12 +168,14 @@ _llm_registry_large:
     upstream_model_id: mlx-community--GLM-OCR-bf16
     provider: openai
     tier: local-large
-    enabled: false
+    enabled: true
     servable: true
     supports_vision: true
     serving_role: ocr
     route_group: ocr
     order: 1
+    # The first request loads the model.
+    first_byte_timeout: 60
     # Its client name comes from this route_group; `serving_role` remains an
     # internal registry selector.
     hints:
