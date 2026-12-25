@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.3.0...v0.4.0) (2026-12-25)
+
+
+### Features
+
+* **registry:** offer the OCR model under the name ocr ([#24](https://github.com/jpe-ansible/ansible-llm/issues/24)) ([390ff99](https://github.com/jpe-ansible/ansible-llm/commit/390ff99250c18985f2ff7fd13dbd362c411ca2c2))
+
 ## [0.3.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.2.1...v0.3.0) (2026-12-25)
 
 
