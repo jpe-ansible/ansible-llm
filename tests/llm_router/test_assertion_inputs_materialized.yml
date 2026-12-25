@@ -40,6 +40,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Validate Hermes cloud class and rank fields from the loaded registry
       ansible.builtin.import_tasks: >-

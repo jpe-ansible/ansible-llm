@@ -25,6 +25,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Accept the shipped disjoint role and alias names
       ansible.builtin.include_tasks: "{{ _role_dir }}/tasks/assert-role-alias-disjoint.yml"

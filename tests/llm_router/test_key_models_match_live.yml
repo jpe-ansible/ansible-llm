@@ -155,6 +155,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     # The live trust tiers come from the harness caller registry the roster
     # merges into ai_callers (inventory/group_vars/all/01-agent-roster.yml).
