@@ -1,5 +1,5 @@
 ---
-- name: The keys that the inventory lists as local only reach no hosted model
+- name: Only the keys named here reach a hosted model
   hosts: localhost
   gather_facts: false
   vars_files:
@@ -11,7 +11,13 @@
     _hosted: "{{ llm_router_d1_group_class_by_name.keys() | reject('in', _local) | list }}"
     _listed: >-
       {{ _active_virtual_keys | selectattr('alias', 'in', llm_router_local_only_key_aliases) | list }}
-    _unlisted: "{{ _active_virtual_keys | selectattr('alias', 'equalto', 'cursor') | first }}"
+    # A key that is not in this list must refuse every hosted model.
+    _may_use_hosted:
+      [claude-llm, claude-ocg, cursor, dify, litellm-local-chatgpt-relay, litellm-local-fusion,
+       next-ai-drawio, open-webui, raycast, sandbox-agent, zcode]
+    _secret_fields: >-
+      {{ lookup('ansible.builtin.pipe', "grep -rhoiE '[a-z0-9_]+_router_key' " ~ _role_dir ~ '/defaults/main | sort -u')
+         | split }}
   tasks:
     - name: Read the list from the inventory
       ansible.builtin.include_vars:
@@ -22,13 +28,10 @@
       ansible.builtin.set_fact:
         llm_router_local_only_key_aliases: "{{ _core.llm_router_local_only_key_aliases }}"
         bao_apps_secrets: >-
-          {{ bao_apps_secrets | combine({
-               'agy_llm_router_key': 'fixture-agy',
-               'hermes_private_llm_router_key': 'fixture-hermes-private',
-               'judge_llm_router_key': 'fixture-judge',
-               'docs_router_snapshot_llm_router_key': 'fixture-docs-router-snapshot',
-               'cursor_llm_router_key': 'fixture-cursor',
-             }) }}
+          {{ bao_apps_secrets | combine(dict(_secret_fields
+              | zip(_secret_fields | map('lower') | map('replace', '_llm_', '_')))) }}
+        llm_router_agent_key_enabled: "{{ _core.llm_router_agent_key_enabled }}"
+        llm_router_local_cli_key_enabled: "{{ _core.llm_router_local_cli_key_enabled }}"
       no_log: true
 
     - name: Prepare role-backed rendered contract
@@ -54,7 +57,15 @@
       loop_control:
         label: "{{ item.alias }}"
 
-    - name: A key outside the list keeps its hosted models
+    - name: No other key holds a hosted model
+      vars:
+        _reach: >-
+          {%- set out = [] -%}
+          {%- for key in _active_virtual_keys if key.models | select('in', _hosted) | list -%}
+          {%- set _ = out.append(key.alias) -%}
+          {%- endfor -%}
+          {{ out }}
       ansible.builtin.assert:
         quiet: true
-        that: _unlisted.models | select('in', _hosted) | list | length > 0
+        that: _reach | sort == _may_use_hosted | sort
+        fail_msg: "keys with hosted models={{ _reach | sort }}"
