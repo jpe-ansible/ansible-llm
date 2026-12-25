@@ -60,8 +60,6 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
 
     - name: Render shared candidates before a Studio completion has passed
       ansible.builtin.set_fact:
