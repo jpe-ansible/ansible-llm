@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from copy import deepcopy
+from functools import cache
 from typing import Any
 
 import yaml
@@ -32,19 +34,40 @@ def resolve_list_concat(merged: dict) -> dict:
     return merged
 
 
+@cache
+def _parse_defaults(role: str) -> dict[str, Any]:
+    base = role_dir(role) / "defaults"
+    if (base / "main.yml").exists():
+        return yaml.load((base / "main.yml").read_text(), Loader=yaml.CSafeLoader) or {}
+    merged: dict[str, Any] = {}
+    for part in sorted((base / "main").glob("*.yml")):
+        merged.update(yaml.load(part.read_text(), Loader=yaml.CSafeLoader) or {})
+    return resolve_list_concat(merged)
+
+
 def defaults_of(role: str) -> dict[str, Any]:
     """A role's declared defaults as data, from defaults/main.yml or main/*.yml.
 
     Read, never rendered: a value that needs a lookup or hostvars stays a Jinja
     string, and a test that depends on it overrides it explicitly.
     """
-    base = role_dir(role) / "defaults"
-    if (base / "main.yml").exists():
-        return yaml.safe_load((base / "main.yml").read_text()) or {}
-    merged: dict[str, Any] = {}
-    for part in sorted((base / "main").glob("*.yml")):
-        merged.update(yaml.safe_load(part.read_text()) or {})
-    return resolve_list_concat(merged)
+    return deepcopy(_parse_defaults(role))
+
+
+@cache
+def _environment(lenient: bool) -> Environment:
+    env = Environment(
+        autoescape=False,
+        keep_trailing_newline=True,
+        undefined=ChainableUndefined if lenient else StrictUndefined,
+    )
+    env.filters.update(FilterModule().filters())
+    return env
+
+
+@cache
+def _compiled(text: str, lenient: bool):
+    return _environment(lenient).from_string(text)
 
 
 def render(text: str, context: dict[str, Any], *, lenient: bool = False) -> str:
@@ -54,10 +77,4 @@ def render(text: str, context: dict[str, Any], *, lenient: bool = False) -> str:
     supply fails here instead of rendering as an empty string. Lenient is for
     whole-file consumers, where unrelated variables are not what is under test.
     """
-    env = Environment(
-        autoescape=False,
-        keep_trailing_newline=True,
-        undefined=ChainableUndefined if lenient else StrictUndefined,
-    )
-    env.filters.update(FilterModule().filters())
-    return env.from_string(text).render(**context)
+    return _compiled(text, lenient).render(**context)
