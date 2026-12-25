@@ -43,7 +43,7 @@ The behavioral replay replaces network and installed-version lookups with
 recording stand-ins and tests the supported environment flag.
 Both role installation pins must match the replay fixture version.
 
-`hf-2.7.0-update-check.txt` preserves the same function from
-<https://raw.githubusercontent.com/huggingface/huggingface_hub/v2.7.0/src/huggingface_hub/cli/_cli_utils.py>,
-captured on 2026-12-20. The PyPI release metadata at
-<https://pypi.org/pypi/huggingface-hub/2.7.0/json> confirms the fixture version.
+`hf-2.8.0-update-check.txt` preserves the same function from
+<https://raw.githubusercontent.com/huggingface/huggingface_hub/v2.8.0/src/huggingface_hub/cli/_cli_utils.py>,
+captured on 2026-12-25. The PyPI release metadata at
+<https://pypi.org/pypi/huggingface-hub/2.8.0/json> confirms the fixture version.
