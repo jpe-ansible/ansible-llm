@@ -86,6 +86,8 @@ llm_router_agent_local_only: [donna, jarvis]
 # Router keys that reach local models only.
 llm_router_local_only_key_aliases:
   [claude-code, codex, agy, hermes-default, hermes-private, judge, docs-router-snapshot]
+# Router keys that may search the web.
+llm_router_web_search_key_aliases: [hermes-web-reader]
 
 # Routes to compare the current model with a weaker registered one.
 llm_router_acceptance_candidates_enabled: true
