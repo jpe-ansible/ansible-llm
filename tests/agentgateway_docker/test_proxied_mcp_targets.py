@@ -143,15 +143,17 @@ def _group_var(
     return yaml.safe_load(rendered)
 
 
-@pytest.mark.parametrize(("roster_keys", "inbound"), [({"agent-a": INBOUND}, [INBOUND]), ({}, [])])
-def test_group_var_takes_the_named_agents_gateway_key_as_inbound_credential(
-    roster_keys: dict[str, str], inbound: list[str]
+@pytest.mark.parametrize(
+    ("roster_keys", "expected"), [({"agent-a": INBOUND}, [(INBOUND, False)]), ({}, [])]
+)
+def test_group_var_gives_a_named_agents_server_its_key_and_keeps_it_off_duet(
+    roster_keys: dict[str, str], expected: list[tuple[str, bool]]
 ) -> None:
     item = {**TARGET, "backend_token_field": "EXAMPLE_BACKEND", "inbound_agent": "agent-a"}
     del item["backend_token"], item["inbound_token"]
     env = {"AGENTGATEWAY_PROXIED_MCP_TARGETS": json.dumps([item])}
     targets = _group_var(env, {"EXAMPLE_BACKEND": "bao-backend"}, roster_keys)
-    assert [target["inbound_token"] for target in targets] == inbound
+    assert [(target["inbound_token"], target.get("duet", True)) for target in targets] == expected
 
 
 def test_group_var_is_empty_without_the_env_key() -> None:

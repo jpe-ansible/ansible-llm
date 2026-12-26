@@ -28,8 +28,9 @@ systemd_restart_policy_services:
 #     "inbound_token_field": "EXAMPLE_MCP_INBOUND_TOKEN"}]
 # Each field resolves bao-first from bao_local_llm_secrets, then the controller
 # environment. An item with "inbound_agent": "<agent>" takes that agent's own
-# gateway key as its inbound credential instead of inbound_token_field. An item
-# whose credentials resolve empty is omitted until seeded.
+# gateway key as its inbound credential instead of inbound_token_field, and stays
+# off /duet unless it says "duet": true. An item whose credentials resolve empty
+# is omitted until seeded.
 agentgateway_docker_proxied_mcp_targets: >-
   {%- set targets = [] -%}
   {%- set secrets = bao_local_llm_secrets | default({}) -%}
@@ -47,6 +48,9 @@ agentgateway_docker_proxied_mcp_targets: >-
                         'backend_token': backend, 'inbound_token': inbound} -%}
       {%- if item.backend_token_prefix is defined -%}
         {%- set _ = target.update({'backend_token_prefix': item.backend_token_prefix}) -%}
+      {%- endif -%}
+      {%- if not item.get('duet', item.inbound_agent is not defined) -%}
+        {%- set _ = target.update({'duet': false}) -%}
       {%- endif -%}
       {%- set _ = targets.append(target) -%}
     {%- endif -%}
