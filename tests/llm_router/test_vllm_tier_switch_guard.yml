@@ -47,12 +47,12 @@
     - name: Refresh the router projections with vLLM disabled
       ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
-    - name: Render the switched-off config
-      ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
-
     - name: Registry parity still holds at the capability group boundary
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
+
+    - name: Reuse the parity render for the capability group assertions
+      ansible.builtin.set_fact:
+        _config: "{{ _llm_router_parity_config }}"
 
     - name: Small stays served by CPU while the vLLM backend is absent
       ansible.builtin.assert:

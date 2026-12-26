@@ -96,7 +96,7 @@ jobs:
         run: ansible-playbook tests/verify_engine_groups.yml
 
   tests:
-    name: Tests (${{ matrix.part }} of 8)
+    name: Tests (${{ matrix.part }} of 4)
     needs: [ci, collections]
     if: needs.ci.outputs.ansible == 'true'
     runs-on: ubuntu-latest
@@ -104,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
+        part: [1, 2, 3, 4]
     env:
       ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
     steps:
@@ -131,7 +131,7 @@ jobs:
       - name: Run this part of the tests
         run: >-
           python -m pytest -q -n auto --durations=15
-          --splits 8 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
+          --splits 4 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
   lane-alias-parity:
     name: Lane alias parity

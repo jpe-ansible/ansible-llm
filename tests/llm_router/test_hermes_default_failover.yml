@@ -72,8 +72,7 @@
 
     - name: Render and parse the real proxy config
       ansible.builtin.set_fact:
-        _config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+        _config: "{{ _llm_router_parity_config }}"
 
     - name: The primary capability falls back only through local rendered groups
       ansible.builtin.assert:

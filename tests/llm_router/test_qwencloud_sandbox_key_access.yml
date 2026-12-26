@@ -35,7 +35,7 @@
 
     - name: Render and parse the router config
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ _llm_router_parity_config }}"
         _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Resolve the authoritative sandbox key alias from the role inputs
@@ -69,7 +69,7 @@
              | selectattr('enabled', 'equalto', true)
              | selectattr('api_base_field', 'defined')
              | selectattr('client_model_id', 'match', '^qwencloud-') | list }}
-        _rendered_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _rendered_config: "{{ _config }}"
         _materialized_keys: "{{ llm_router_virtual_keys }}"
 
     - name: Resolve the sandbox key, Qwen deployments, and other key grants
