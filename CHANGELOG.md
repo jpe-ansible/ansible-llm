@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.0...v0.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **llm-router:** restore inventory private review chain ([#35](https://github.com/jpe-ansible/ansible-llm/issues/35)) ([2157feb](https://github.com/jpe-ansible/ansible-llm/commit/2157feb5bbfb2034033857e697d4608f92b97655))
+
 ## [0.5.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.1...v0.5.0) (2026-12-26)
 
 
