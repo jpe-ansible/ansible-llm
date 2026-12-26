@@ -36,6 +36,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Load the real router group_vars (computes llm_router_oidc_admin_email for real)
       ansible.builtin.include_vars:

@@ -66,6 +66,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     # Seed every OpenRouter provider entry so both parity directions apply.
     - name: Seed every registry key_field so the egress tier actually renders

@@ -119,6 +119,11 @@
           {{ _render_config.model_list
              | selectattr('model_name', 'in', _freellmapi_model_ids) | list }}
 
+    - name: Build the declared virtual keys once
+      ansible.builtin.set_fact:
+        _keys_now: "{{ _llm_router_declared_virtual_keys }}"
+      no_log: true
+
     - name: Check the sandbox route is isolated from class and other key scopes
       ansible.builtin.assert:
         quiet: true
@@ -137,11 +142,11 @@
       vars:
         _sandbox_only_names: "{{ llm_router_sandbox_only_model_ids }}"
         _sandbox_key: >-
-          {{ _llm_router_declared_virtual_keys
+          {{ _keys_now
              | selectattr('alias', 'equalto', 'sandbox-agent') | first }}
         _other_keys_with_route: >-
           {%- set ns = namespace(keys=[]) -%}
-          {%- for key in _llm_router_declared_virtual_keys
+          {%- for key in _keys_now
                 if key.alias != 'sandbox-agent'
                    and (key.models | intersect(_sandbox_model_ids) | length > 0) -%}
           {%- set ns.keys = ns.keys + [key.alias] -%}

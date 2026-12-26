@@ -161,6 +161,11 @@
     # (c) Key scope: the sandbox agent key is the only grant; no &zdr key may
     # call the alias, and every such key must also lack the fallback rung the
     # alias's chain walks (enforce_fallback_model_access checks each hop).
+    - name: Build the declared virtual keys once
+      ansible.builtin.set_fact:
+        _keys_now: "{{ _llm_router_declared_virtual_keys }}"
+      no_log: true
+
     - name: Only the sandbox agent key grants the alias, and no ZDR key reaches it
       ansible.builtin.assert:
         quiet: true
@@ -184,23 +189,23 @@
           all {{ _zdr_key_aliases | length }} ZDR-tagged keys lack both.
       vars:
         _zdr_key_aliases: >-
-          {{ _llm_router_declared_virtual_keys
+          {{ _keys_now
              | selectattr('tags', 'defined')
              | selectattr('tags', 'contains', '&zdr')
              | map(attribute='alias') | list }}
         _zdr_keys_with_alias: >-
-          {{ _llm_router_declared_virtual_keys
+          {{ _keys_now
              | selectattr('tags', 'defined')
              | selectattr('tags', 'contains', '&zdr')
              | selectattr('models', 'contains', llm_router_subagent_public_name)
              | map(attribute='alias') | list }}
         _zdr_keys_with_rung: >-
-          {{ _llm_router_declared_virtual_keys
+          {{ _keys_now
              | selectattr('tags', 'defined')
              | selectattr('tags', 'contains', '&zdr')
              | selectattr('models', 'contains', llm_router_subagent_public_fallback_group)
              | map(attribute='alias') | list }}
         _keys_with_alias: >-
-          {{ _llm_router_declared_virtual_keys
+          {{ _keys_now
              | selectattr('models', 'contains', llm_router_subagent_public_name)
              | map(attribute='alias') | sort | list }}
