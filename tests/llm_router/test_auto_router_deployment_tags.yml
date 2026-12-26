@@ -49,6 +49,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Studio participation is enabled by default and the small lane remains opt-in
       ansible.builtin.assert:
         quiet: true

@@ -56,6 +56,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Load the fabric model registry and role projections used by the key defaults
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
@@ -235,6 +238,9 @@
     - name: Load the production router key definitions
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
+
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
 
     - name: Install class and modality fixtures into the shared catalog projection
       ansible.builtin.set_fact:

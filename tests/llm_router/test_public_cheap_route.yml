@@ -13,6 +13,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Load the shared router fixture
       ansible.builtin.include_vars:
         file: "{{ playbook_dir }}/ladder_keys_fixture.yml"

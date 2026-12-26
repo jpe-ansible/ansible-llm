@@ -61,6 +61,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Load the model registry through the role
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router

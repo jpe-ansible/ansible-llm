@@ -73,6 +73,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Project each published agent identity from its inventory host var
       ansible.builtin.assert:
         quiet: true
@@ -124,6 +127,9 @@
     - name: Re-bind role defaults so the bearers resolve from the store
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
+
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
 
     - name: Render and parse the real config template and env file
       ansible.builtin.set_fact:
@@ -278,6 +284,9 @@
     - name: Re-bind role defaults for the unprovisioned case
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
+
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
 
     - name: Render the unprovisioned case
       ansible.builtin.set_fact:

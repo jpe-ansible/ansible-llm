@@ -39,6 +39,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Set successful precheck results for the local capability fixtures
       ansible.builtin.set_fact:
         llm_router_vllm_precheck_passed: true

@@ -144,6 +144,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     # Set after include_vars: the defaults carry these switches as false, and a
     # play var would be overridden by them. A live converge sets them true.
     - name: Mark the 4080 profiles and the vLLM precheck as a live converge does

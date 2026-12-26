@@ -42,6 +42,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     # assert-endpoint-dns.yml (part of the render-time assertions below) does a
     # real resolver lookup on every advertised backend host. This fixture's
     # llm_router_subdomain is the RFC 2606 reserved pve.example.test, which by

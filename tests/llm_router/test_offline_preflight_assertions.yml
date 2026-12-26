@@ -59,6 +59,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Select Pro6000 and CPU small rungs and hold the 4080 tier out
       ansible.builtin.set_fact:
         llm_router_gpu_profiles_enabled: true

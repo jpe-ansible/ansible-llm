@@ -59,6 +59,9 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Apply inventory private review chain
+      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+
     - name: Enable the 4080 profiles before the registry is materialized, as the inventory does
       ansible.builtin.set_fact:
         llm_router_4080_profiles_enabled: true
