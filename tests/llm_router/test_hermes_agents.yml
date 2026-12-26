@@ -74,7 +74,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Project each published agent identity from its inventory host var
       ansible.builtin.assert:
@@ -129,7 +129,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Render and parse the real config template and env file
       ansible.builtin.set_fact:
@@ -286,7 +286,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Render the unprovisioned case
       ansible.builtin.set_fact:

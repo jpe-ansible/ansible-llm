@@ -39,7 +39,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Model a successfully probed Studio for the medium-key fixture
       ansible.builtin.set_fact:

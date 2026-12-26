@@ -123,7 +123,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     # set_fact, not a play var: include_vars binds the role defaults at a higher
     # precedence than a play var, so a play-level override is discarded.

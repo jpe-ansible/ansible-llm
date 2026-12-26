@@ -1,7 +1,7 @@
 ---
 - name: Load the inventory router values
   ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+    file: ../../../inventory/group_vars/llm_router_group.yml
     name: _inventory_router_values
 
 - name: Apply the inventory private review chain

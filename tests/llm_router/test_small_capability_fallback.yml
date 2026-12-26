@@ -64,7 +64,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Check the disabled vLLM state with the CPU small route enabled
       ansible.builtin.include_tasks: tasks/small_capability_case.yml

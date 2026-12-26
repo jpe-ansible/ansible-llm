@@ -60,7 +60,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Apply inventory private review chain
-      ansible.builtin.include_tasks: "{{ playbook_dir }}/tasks/load_inventory_review_chain.yml"
+      ansible.builtin.include_tasks: tasks/load_inventory_review_chain.yml
 
     - name: Select Pro6000 and CPU small rungs and hold the 4080 tier out
       ansible.builtin.set_fact:
