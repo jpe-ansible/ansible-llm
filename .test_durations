@@ -28,7 +28,6 @@
     "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_drained_direct_routes]": 130,
     "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_pro6000_enabled_render]": 74,
     "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_pro6000_inactive_render]": 38,
-    "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_pro6000_render]": 100,
     "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_rung_admission_matches_backend]": 63,
     "tests/llm_router/test_playbooks.py::test_playbook[test_gpu_speech_routes]": 60,
     "tests/llm_router/test_playbooks.py::test_playbook[test_guardrail_config_render]": 39,
