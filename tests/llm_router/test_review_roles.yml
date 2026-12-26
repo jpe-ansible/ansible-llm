@@ -42,6 +42,15 @@
       ansible.builtin.include_vars:
         dir: "{{ _role_dir }}/defaults/main"
 
+    - name: Load the inventory router values
+      ansible.builtin.include_vars:
+        file: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+        name: _inventory_router_values
+
+    - name: Apply the inventory private review chain
+      ansible.builtin.set_fact:
+        llm_router_review_private_chain: "{{ _inventory_router_values.llm_router_review_private_chain }}"
+
     - name: Load the fabric model registry the way the converge does
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
@@ -116,7 +125,7 @@
         that:
           - llm_router_model_group_aliases[llm_router_review_aliases.private]
             == llm_router_primary_model
-          - _private == llm_router_review_local_fallback_groups + llm_router_ci_luna_groups
+          - _private == llm_router_review_private_chain
           - llm_router_external_free_rungs | intersect(_private) | length == 0
           - llm_router_external_paid_rungs | intersect(_private) | length == 0
           - llm_router_ci_luna_groups | difference(_private) | length == 0
@@ -135,7 +144,7 @@
         that:
           - llm_router_model_group_aliases[llm_router_review_aliases.private]
             == llm_router_primary_model
-          - _private == llm_router_review_local_fallback_groups + llm_router_ci_luna_groups
+          - _private == llm_router_review_private_chain
           - llm_router_external_free_rungs | intersect(_private) | length == 0
           - (llm_router_external_paid_rungs + llm_router_external_subscription_rungs)
             | intersect(_private) | length == 0

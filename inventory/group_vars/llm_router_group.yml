@@ -145,6 +145,9 @@ llm_router_db_host: >-
 # does not, and expect unknown names to cost gate round-trips again.
 llm_router_large_passthrough_enabled: false
 
+# Keep private review on local rungs, then the CI Luna group.
+llm_router_review_private_chain: "{{ llm_router_review_local_fallback_groups + llm_router_ci_luna_groups }}"
+
 # SSO admin identity for the LiteLLM UI (PROXY_ADMIN_ID under generic OIDC):
 # the SAME expression the APPS authelia role uses for authelia_admin_email,
 # so the Authelia email claim and LiteLLM's admin cannot drift apart. Mandatory,
