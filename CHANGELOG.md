@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** take every collection from its source repository ([#39](https://github.com/jpe-ansible/ansible-llm/issues/39)) ([b639563](https://github.com/jpe-ansible/ansible-llm/commit/b639563f2ee8674fa45d3f22876985d7f4fc7e4b))
+
 ## [0.5.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.0...v0.5.1) (2026-12-26)
 
 
