@@ -1,4 +1,18 @@
 ---
+- name: Materialize router roots used by inventory expressions
+  ansible.builtin.include_role:
+    name: jacobpevans.llm_router.llm_router
+    tasks_from: assertion-roots.yml
+
+- name: Load the inventory router values
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+    name: _inventory_router_values
+
+- name: Apply the inventory private review chain
+  ansible.builtin.set_fact:
+    llm_router_review_private_chain: "{{ _inventory_router_values.llm_router_review_private_chain }}"
+
 - name: Refresh cached router projections from the current fixture inputs
   ansible.builtin.include_role:
     name: jacobpevans.llm_router.llm_router
