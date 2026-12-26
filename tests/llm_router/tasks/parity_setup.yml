@@ -17,6 +17,8 @@
   vars:
     llm_model_trial_policy: >-
       {{ lookup('template', playbook_dir ~ '/fixtures/model-policy.yml.j2') | from_yaml }}
+    # The last task here builds the projections, after the fixture inputs are set.
+    _llm_router_defer_assertion_materialization: true
   block:
     - name: Load registry entries and model admission evidence
       ansible.builtin.include_role:

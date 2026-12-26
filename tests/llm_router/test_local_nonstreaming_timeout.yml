@@ -70,6 +70,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Set vLLM availability from the enabled registry without making a request
       ansible.builtin.set_fact:

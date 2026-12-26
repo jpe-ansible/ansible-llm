@@ -6,7 +6,7 @@ import re
 from typing import Any
 
 import yaml
-from ansible.plugins.filter.core import FilterModule
+from ansible.plugins.filter import core, mathstuff
 from jinja2 import ChainableUndefined, Environment, StrictUndefined
 
 from _collection_files import role_dir
@@ -59,5 +59,5 @@ def render(text: str, context: dict[str, Any], *, lenient: bool = False) -> str:
         keep_trailing_newline=True,
         undefined=ChainableUndefined if lenient else StrictUndefined,
     )
-    env.filters.update(FilterModule().filters())
+    env.filters.update(mathstuff.FilterModule().filters() | core.FilterModule().filters())
     return env.from_string(text).render(**context)
