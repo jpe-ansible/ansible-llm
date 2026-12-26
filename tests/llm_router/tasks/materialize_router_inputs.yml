@@ -1,4 +1,9 @@
 ---
+- name: Materialize router roots used by inventory expressions
+  ansible.builtin.include_role:
+    name: jacobpevans.llm_router.llm_router
+    tasks_from: assertion-roots.yml
+
 - name: Load the inventory router values
   ansible.builtin.include_vars:
     file: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
