@@ -1,4 +1,5 @@
 # Python packages of the test suite in tests/. pytest-xdist and pytest-split divide it among cores and CI jobs.
+# .test_durations holds the seconds of the slow tests, so that the jobs are equally long; `pytest --store-durations` renews it.
 ansible-core==2.22.1
 jinja2==3.1.6
 packaging==26.4

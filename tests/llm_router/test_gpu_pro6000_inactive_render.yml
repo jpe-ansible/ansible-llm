@@ -49,6 +49,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Keep profile gating off and supply a synthetic successful 4080 precheck
       ansible.builtin.set_fact:
