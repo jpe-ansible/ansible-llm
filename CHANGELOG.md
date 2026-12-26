@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.1...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **agentgateway:** let a proxied server use one agent's own gateway key ([#33](https://github.com/jpe-ansible/ansible-llm/issues/33)) ([358f0a2](https://github.com/jpe-ansible/ansible-llm/commit/358f0a20762e2c1fba9f584fc42591c81aae700c))
+
 ## [0.4.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.0...v0.4.1) (2026-12-26)
 
 
