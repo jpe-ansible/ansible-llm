@@ -76,6 +76,8 @@
         _expected_provider_paths:
           - path: ai/mcp/qdrant
             optional: true
+          - path: ai/mcp/homeassistant
+            optional: true
           # OPENROUTER_API_KEY and OPENROUTER_HERMES_KEY are two fields of
           # this one secret — see the note in inventory/group_vars/all/
           - mount: test-external
