@@ -33,6 +33,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Select a cloud retaining deployment for the tag-sync fixture
       ansible.builtin.set_fact:

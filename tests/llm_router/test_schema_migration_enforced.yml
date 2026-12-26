@@ -25,6 +25,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Load the real router group_vars
       ansible.builtin.include_vars:
@@ -86,6 +88,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Load the real router group_vars
       ansible.builtin.include_vars:

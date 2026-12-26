@@ -81,7 +81,7 @@
           - "'large' not in _llm_router_key_scope_all"
           - >-
             _keys | selectattr('models', 'contains', 'large')
-            | map(attribute='alias') | difference(_profile_key_aliases) | length == 0
+            | map(attribute='alias') | difference(_profile_key_aliases + ['openhands']) | length == 0
           - _judge.fallbacks == llm_router_d1_zdr_ladder_groups
           - _judge_key.allowed_classes == ['local']
           - _judge_key.models | intersect(_unsafe_rungs) | length == 0

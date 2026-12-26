@@ -31,6 +31,11 @@
         _target_aliases: "{{ _target_aliases + ['claude-llm', 'claude-ocg', 'sandbox-agent', 'example-public'] }}"
         _enabled_target_aliases: "{{ _enabled_target_aliases + ['claude-llm', 'claude-ocg', 'example-public'] }}"
 
+    - name: Build the declared virtual keys once
+      ansible.builtin.set_fact:
+        _keys_now: "{{ _llm_router_declared_virtual_keys }}"
+      no_log: true
+
     - name: Every consumer uses its declared MCP permissions
       ansible.builtin.assert:
         quiet: true
@@ -56,7 +61,7 @@
                  'tags': ['!zdr', '!local', '!sub', '!paid-zdr']}] -%}
           {%- set ns = namespace(rows=[]) -%}
           {%- for _spec in _specs -%}
-          {%- set _key = _llm_router_declared_virtual_keys
+          {%- set _key = _keys_now
                 | selectattr('alias', 'equalto', _spec.alias) | first -%}
           {%- if _spec.tags | difference(_key.tags | default([])) | length > 0
                 or not (_key.router_settings.enable_tag_filtering | default(false) | bool) -%}
@@ -110,7 +115,7 @@
         _mcp_permission_mismatches: >-
           {%- set ns = namespace(rows=[]) -%}
           {%- for _alias in _target_aliases -%}
-          {%- set _key = _llm_router_declared_virtual_keys
+          {%- set _key = _keys_now
                 | selectattr('alias', 'equalto', _alias) | first -%}
           {%- set _expected = _expected_mcp_permissions.get(_alias, {}) -%}
           {%- if _key.object_permission | default({}) != _expected -%}

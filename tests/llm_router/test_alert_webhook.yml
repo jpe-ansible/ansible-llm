@@ -104,7 +104,7 @@
 
     # Deliberately NOT a literal a converge would use, so an assert that finds
     # it in the render proves the template read the variable rather than a
-    # hand-typed value — same technique as test_syslog_route.yml.
+    # hand-typed value.
     - name: Force the fixture webhook URL past the empty default
       ansible.builtin.set_fact:
         llm_router_alert_webhook_url: "https://notify-hub-under-test.example.test/ai"

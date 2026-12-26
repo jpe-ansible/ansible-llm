@@ -46,13 +46,19 @@
       {{ llm_router_probe_prechecks + [
          {'tier': 'local-large', 'model': 'fixture-second-studio', 'route_name': 'fixture-large'}] }}
 
-- name: Admit the small lane while the Studio has an unchecked model
+- name: Admit both lanes while the Studio has an unchecked model
   ansible.builtin.include_tasks: tasks/serving_precheck_case.yml
   vars:
     probe_case:
       studio: {status: 200, json: {choices: [{index: 0}]}}
       small: {status: 200, json: {choices: [{index: 0}]}}
-      expected: [vllm]
+      expected: [local-large, vllm]
+
+- name: Confirm only the unchecked Studio model is held out
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - llm_router_vllm_precheck_held_models == ['fixture-second-studio']
 
 - name: Plan a second small-tier lane that never answers
   ansible.builtin.set_fact:

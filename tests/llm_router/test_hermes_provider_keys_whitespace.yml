@@ -61,6 +61,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Seed whitespace-only provider fields
       ansible.builtin.set_fact:

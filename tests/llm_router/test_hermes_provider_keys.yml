@@ -76,6 +76,8 @@
         _expected_provider_paths:
           - path: ai/mcp/qdrant
             optional: true
+          - path: ai/mcp/homeassistant
+            optional: true
           # OPENROUTER_API_KEY and OPENROUTER_HERMES_KEY are two fields of
           # this one secret — see the note in inventory/group_vars/all/
           - mount: test-external
@@ -143,6 +145,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Seed only the OpenRouter provider credential
       ansible.builtin.set_fact:

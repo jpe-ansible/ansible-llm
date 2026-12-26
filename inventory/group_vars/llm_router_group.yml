@@ -1,6 +1,9 @@
 ---
 # LLM router fleet config (llm_router_group).
 #
+# Private reviews follow local fallback groups with the CI Luna group appended.
+llm_router_review_private_chain: "{{ llm_router_review_local_fallback_groups + llm_router_ci_luna_groups }}"
+
 # The current router configuration advertises the llm-light CPU deployment.
 # This flag controls whether optional llm-fast tier deployments are included.
 llm_router_llm_fast_enabled: false

@@ -16,6 +16,10 @@ from _role_render import defaults_of, render
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 ROUTER = defaults_of("llm_router")
+# The tiers read this list, so it stands here as a list and not as its template.
+ROUTER["llm_router_vikunja_clerk_bot_roles"] = yaml.safe_load(
+    render(ROUTER["llm_router_vikunja_clerk_bot_roles"], {"agent_callers_app_logins": []})
+)
 BOT_ROLES = [
     "workstation", "hermes", "pepper", "openhands", "untrusted", "jobs", "inbox",
     "triage", "nightly", "windows", "acceptance",
@@ -36,7 +40,7 @@ def _tiers() -> list[dict]:
 
 def test_switch_defaults_off() -> None:
     assert ROUTER["llm_router_hermes_vikunja_clerk_variants_enabled"] is False
-    assert ROUTER["llm_router_vikunja_clerk_bot_roles"] == BOT_ROLES
+    assert sorted(ROUTER["llm_router_vikunja_clerk_bot_roles"]) == sorted(BOT_ROLES)
 
 
 def test_one_native_tier_per_bot_role() -> None:

@@ -228,8 +228,7 @@
 # silently seeding nothing. run_once: true on the seeding task still
 # executes on one real pool member over its normal connection, so the
 # 127.0.0.1 URLs in seed-consumers.yml's tasks stay correct unchanged.
-# Contract: tests/llm_router/test_seed_key_route_model_reconcile.yml and
-# tests/llm_router/test_seed_play_reachability_gate.yml.
+# Contract: tests/llm_router/test_seed_play_reachability_gate.yml.
 - name: Seed llm_router virtual keys, budgets, and caller-facing roles
   hosts: llm_router_group
   become: true

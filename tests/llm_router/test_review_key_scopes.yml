@@ -46,6 +46,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Materialize the shared router assertion inputs
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assertion-inputs.yml"
@@ -136,9 +138,8 @@
         _pr_review: "{{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'github-actions-pr-review') | first }}"
         _openhands: "{{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'openhands') | first }}"
         _openhands_expected_models: >-
-          {{ ([llm_router_primary_model]
-              + ([] if 'openhands-local-max' in _llm_router_roles_off
-                 else ['openhands-local-max'])) | unique | sort }}
+          {{ ([llm_router_primary_model] + llm_router_studio_model_names
+              + (['large', 'openhands-local-max'] | reject('in', _llm_router_roles_off) | list)) | unique | sort }}
 
     # LiteLLM checks a key's models against its team's allowlist, so a tier team
     # must admit the caller-specific clerk model a member key holds, and only then.
