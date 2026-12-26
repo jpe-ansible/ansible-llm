@@ -90,6 +90,10 @@ _openbao_secrets_static_domains_fleet:
         access: ro
         optional: true
         enabled: "{{ llm_router_homeassistant_key_enabled | default(false) | bool }}"
+      - {service: llm-router, instance: youtrack, access: ro, optional: true}
+      - {service: llm-router, instance: twenty, access: ro, optional: true}
+      - {service: llm-router, instance: cribl, access: ro, optional: true}
+      - {service: llm-router, instance: splunk, access: ro, optional: true}
       - {path: apps/zammad, optional: true}
       - {path: apps/grafana-llm, optional: true}
       - {path: apps/agentgateway, optional: true}
