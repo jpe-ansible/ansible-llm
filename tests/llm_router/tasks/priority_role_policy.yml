@@ -3,7 +3,9 @@
   ansible.builtin.set_fact:
     _llm_router_declared_virtual_keys:
       - alias: judge
-        models: [judge]
+        models: [judge, large]
+      - alias: openhands
+        models: [large]
       - alias: recorder
         models: [recorder, recorder-medium]
       - alias: open-webui
@@ -12,6 +14,16 @@
 - name: Resolve effective role caller tiers
   ansible.builtin.set_fact:
     _llm_router_m_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
+
+- name: Give the large role the server the inventory names
+  ansible.builtin.set_fact:
+    llm_router_large_role_params: "{{ (lookup('file', _group_vars) | from_yaml).llm_router_large_role_params }}"
+  vars:
+    _group_vars: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+
+- name: Resolve the role deployments with it
+  ansible.builtin.set_fact:
+    _llm_router_m_role_deployments: "{{ _llm_router_role_deployments_source }}"
 
 - name: Project DB role creation through the shared tier policy
   ansible.builtin.set_fact:
@@ -31,6 +43,18 @@
       - _role_seed.recorder | map(attribute='provenance.tier') | list == [0, 1]
       - _role_seed['recorder-medium'] | map(attribute='provenance.tier') | list == [0, 1]
       - _role_seed.recorder[0].params.turn_off_message_logging
+
+- name: The large role goes to its own server and falls back to the primary capability
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - _role_seed.large | map(attribute='provenance.tier') | list == [1, 2]
+      - _role_seed.large | map(attribute='params.api_base') | unique == [llm_router_large_role_params.api_base]
+      - _role_seed.large[0].params | combine(llm_router_large_role_params) == _role_seed.large[0].params
+      - _role_seed.large[0].params.api_key == 'os.environ/LLM_LARGE_BEARER_TOKEN'
+      - "'local' in _role_seed.large[0].params.tags"
+      - llm_router_fallback_map.large == [llm_router_primary_model]
+    fail_msg: "{{ _role_seed.large }} falls back to {{ llm_router_fallback_map.large | default([]) }}"
 
 - name: Model the DB readback with its provenance and a UI-owned parameter
   ansible.builtin.set_fact:

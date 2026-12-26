@@ -145,6 +145,16 @@ llm_router_db_host: >-
 # does not, and expect unknown names to cost gate round-trips again.
 llm_router_large_passthrough_enabled: false
 
+# The large role has a server of its own. When it does not answer, the role falls back to the
+# primary capability, except for keys of tier 2, which get the error. A long prompt takes minutes
+# to its first token, so the role has its own time limits instead of the primary model's.
+llm_router_large_role_params:
+  model: openai/mlx-community--DeepSeek-V4.1-Flash-1214-oQ2e-mtp
+  api_base: "https://{{ llm_router_llm_large_fqdn }}:11440/v1"
+  api_key: os.environ/LLM_LARGE_BEARER_TOKEN
+  timeout: 1800
+  stream_timeout: 600
+
 # SSO admin identity for the LiteLLM UI (PROXY_ADMIN_ID under generic OIDC):
 # the SAME expression the APPS authelia role uses for authelia_admin_email,
 # so the Authelia email claim and LiteLLM's admin cannot drift apart. Mandatory,
