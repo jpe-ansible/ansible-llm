@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.0...v0.4.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* **ci:** balance pytest jobs by measured durations ([#32](https://github.com/jpe-ansible/ansible-llm/issues/32)) ([5c48742](https://github.com/jpe-ansible/ansible-llm/commit/5c48742b5bb8254a03f205f2ce6b54908c063c39))
+
 ## [0.4.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.3.0...v0.4.0) (2026-12-25)
 
 
