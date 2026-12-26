@@ -128,7 +128,7 @@ jobs:
 
       - name: Run this part of the tests
         run: >-
-          python -m pytest -q -n auto --durations=15
+          python -m pytest -q -n auto --durations=40
           --splits 8 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
 
   lane-alias-parity:
