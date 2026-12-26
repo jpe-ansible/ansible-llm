@@ -9,7 +9,7 @@ collections:
   # The router and its spend store.
   - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
     type: git
-    version: v0
+    version: v0.9.0
 
   # The serving engines, the classifier and the GPU guests.
   - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
