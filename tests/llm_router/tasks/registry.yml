@@ -1,45 +1,7 @@
 ---
-# The fixture has only localhost. Any added group member requires the role's
-# own inventory and hostvars lookups, even when the profile switches match.
-- name: Match the play's registry inputs to the worker fixture
-  vars:
-    _inputs:
-      groups: "{{ groups }}"
-      tofu_data: "{{ tofu_data | default({}) }}"
-      subdomain: "{{ llm_router_subdomain | default('') }}"
-      active_profile: "{{ llm_active_profile | default('') }}"
-      vllm: "{{ llm_router_llm_vllm_enabled }}"
-      gpu: "{{ llm_router_gpu_profiles_enabled }}"
-      legacy: "{{ llm_router_4080_profiles_enabled }}"
-      cpu: "{{ llm_router_cpu_pool_backend_urls_by_tier }}"
-      local_tiers: "{{ llm_router_local_registry_tiers }}"
-      models: "{{ [llm_router_chatgpt_model, llm_router_ci_luna_model] }}"
-      expiry: "{{ llm_router_opencode_deepseek_zdr_expiry }}"
-      key_catalog: "{{ llm_router_key_catalog_facts | default({}) }}"
-      policy_root: "{{ llm_model_trial_policy_root | default('') }}"
-    # Evaluate the play's policy against the proposed registry without installing it.
-    _router_policy_models: "{{ _router_test_registry.llm_router_model_registry }}"
-  ansible.builtin.set_fact:
-    _router_registry_inputs: "{{ _inputs }}"
-    _reuse_router_registry: >-
-      {{ _router_test_registry is defined and _inputs == _router_test_registry.inputs
-         and llm_model_trial_policy | default({}) == _router_test_registry.llm_model_trial_policy_data }}
-
-- name: Project the registry for standalone runs or different inputs
+- name: Project the offline registry through the router role
   ansible.builtin.include_role:
     name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
   vars:
     _llm_router_defer_assertion_materialization: true
-  when: not _reuse_router_registry
-
-# Host facts are local to the playbook and can be changed by its refusal cases.
-- name: Load the standard registry without carrying over another playbook's facts
-  ansible.builtin.set_fact:
-    llm_router_model_registry: "{{ _router_test_registry.llm_router_model_registry }}"
-    llm_router_catalog_concurrency_by_id: "{{ _router_test_registry.llm_router_catalog_concurrency_by_id }}"
-    llm_router_key_catalog_facts: "{{ _router_test_registry.llm_router_key_catalog_facts }}"
-    llm_model_trial_policy_data: "{{ _router_test_registry.llm_model_trial_policy_data }}"
-    llm_model_catalog_models: "{{ _router_test_registry.llm_model_catalog_models }}"
-    llm_roles: "{{ _router_test_registry.llm_roles }}"
-  when: _reuse_router_registry
