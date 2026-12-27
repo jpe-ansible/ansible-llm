@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.1...v0.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **renovate:** track every version pin ([#50](https://github.com/jpe-ansible/ansible-llm/issues/50)) ([eedd441](https://github.com/jpe-ansible/ansible-llm/commit/eedd441a9e68aa2dd33bbc6f8514b5f3b1d90a95))
+
 ## [0.6.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.0...v0.6.1) (2026-12-27)
 
 
