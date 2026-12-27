@@ -6,7 +6,7 @@ deny: []
 _dossier_root: {{ ((template_fullpath | dirname) ~ '/../../llm_model_trial/fixtures/ansible') | to_json }}
 models:
 {% set ns = namespace(ids=[]) %}
-{% for model in llm_router_model_registry %}
+{% for model in _router_policy_models | default(llm_router_model_registry) %}
 {% set ns.ids = ns.ids + [model.policy_artifact_id | default(model.upstream_model_id)] %}
 {% endfor %}
 {% for id in ns.ids | unique %}

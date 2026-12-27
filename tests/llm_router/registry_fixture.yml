@@ -5,19 +5,22 @@
   vars_files:
     - policy_fixture.yml
     - ../../inventory/group_vars/all/02-gpu-accelerator.yml
+  vars:
+    tofu_data: "{{ (lookup('ansible.builtin.file', 'ladder_keys_fixture.yml') | from_yaml).tofu_data }}"
   tasks:
-    - name: Load the standard registry without caller-specific projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+    - name: Load the same defaults as the offline plays
+      ansible.builtin.include_vars:
+        dir: "{{ router_role_dir }}/defaults/main"
+
+    - name: Project the registry and record its inputs
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Publish only the registry and its catalog inputs
       ansible.builtin.set_stats:
         data:
           registry: >-
             {{ {'_router_test_registry': {
+              'inputs': _router_registry_inputs,
               'llm_router_model_registry': llm_router_model_registry,
               'llm_router_catalog_concurrency_by_id': llm_router_catalog_concurrency_by_id,
               'llm_router_key_catalog_facts': llm_router_key_catalog_facts,
