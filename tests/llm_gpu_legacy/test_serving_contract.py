@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 import yaml
@@ -103,3 +104,12 @@ def test_shared_long_context_profile_skips_the_legacy_model_play():
         "llm_active_profile != 'qwen4-35b-a3b-ud-q6-k-xl'",
         "llama_cpp_models | length > 0",
     ]
+
+
+def test_primary_host_contract_uses_the_registered_artifact():
+    result = subprocess.run(
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", "-e", "@tests/collection_paths.yml",
+         "tests/llm_gpu_legacy/test_render_host_contract.yml"],
+        cwd=REPO_ROOT, capture_output=True, text=True, timeout=120, check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

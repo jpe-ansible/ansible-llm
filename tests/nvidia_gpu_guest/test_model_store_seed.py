@@ -1,11 +1,10 @@
 """Exercise model-store seed coverage against the declared artifact catalog."""
 
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 import pytest
 import yaml
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ["--extra-vars", f"llm_gpu_serving_registry_dir={REPO_ROOT}/llm-models.d"]
@@ -15,10 +14,6 @@ REGISTRY = ["--extra-vars", f"llm_gpu_serving_registry_dir={REPO_ROOT}/llm-model
 def test_seed_coverage_accepts_the_catalog_and_rejects_a_missing_profile(tmp_path, missing_profile, expected_rc):
     seed = yaml.safe_load((REPO_ROOT / "playbooks/llm-model-store-seed.yml").read_text())[1]
     tasks = seed["pre_tasks"][3:]
-    for task in tasks:
-        include = task.get("ansible.builtin.include_vars")
-        if include:
-            include["file"] = include["file"].replace("{{ playbook_dir }}/..", str(REPO_ROOT))
     if missing_profile:
         # Drop the profile from the catalog itself. The declared profile set is
         # not derived from the catalog, so the seed coverage assert must reject it.
@@ -67,75 +62,25 @@ def _include_roles(node):
 def test_seed_filter_selects_only_the_requested_registered_artifact(tmp_path):
     seed = yaml.safe_load((REPO_ROOT / "playbooks/llm-model-store-seed.yml").read_text())[1]
     tasks = seed["pre_tasks"][3:]
-    for task in tasks:
-        include = task.get("ansible.builtin.include_vars")
-        if include:
-            include["file"] = include["file"].replace("{{ playbook_dir }}/..", str(REPO_ROOT))
-    tasks.append({
-        "name": "Require only the selected Bolt artifact",
-        "ansible.builtin.assert": {
-            "that": [
-                (
-                    "llm_model_store_seed_artifacts | map(attribute='artifact_id') | list "
-                    "== ['nemotron-bolt-24gb-gguf']"
-                ),
-            ],
-        },
-    })
+    plays = []
+    for selected, benchmark in [
+        (["nemotron-bolt-24gb-gguf"], False),
+        (["qwen4-35b-a3b-ud-q4-k-xl", "qwen4-35b-a3b-mmproj-f16"], True),
+    ]:
+        checks = ["llm_model_store_seed_artifacts | map(attribute='artifact_id') | list == llm_model_store_seed_artifact_ids"]
+        if benchmark:
+            checks.append("llm_model_store_seed_artifacts | selectattr('use', 'equalto', 'benchmark-only') | list | length == 2")
+        plays.append({
+            "name": "Verify filtered seed selection without downloads",
+            "hosts": "localhost",
+            "gather_facts": False,
+            "vars": {"llm_model_store_seed_artifact_ids": selected},
+            "tasks": [*tasks, {"ansible.builtin.assert": {"that": checks}}],
+        })
     playbook = tmp_path / "seed-filter.yml"
-    playbook.write_text(yaml.safe_dump([{
-        "name": "Verify a filtered seed selection without downloads",
-        "hosts": "localhost",
-        "gather_facts": False,
-        "tasks": tasks,
-    }], sort_keys=False))
+    playbook.write_text(yaml.safe_dump(plays, sort_keys=False))
     result = subprocess.run(
-        [
-            "ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook),
-            "--extra-vars", '{"llm_model_store_seed_artifact_ids":["nemotron-bolt-24gb-gguf"]}',
-        ],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-
-    assert result.returncode == 0, result.stdout + result.stderr
-
-
-def test_seed_can_select_benchmark_only_qwen4_quant_and_projector_artifacts(tmp_path):
-    seed = yaml.safe_load((REPO_ROOT / "playbooks/llm-model-store-seed.yml").read_text())[1]
-    tasks = seed["pre_tasks"][3:]
-    for task in tasks:
-        include = task.get("ansible.builtin.include_vars")
-        if include:
-            include["file"] = include["file"].replace("{{ playbook_dir }}/..", str(REPO_ROOT))
-    tasks.append({
-        "name": "Require the selected Qwen4 quant and projector artifacts",
-        "ansible.builtin.assert": {
-            "that": [
-                (
-                    "llm_model_store_seed_artifacts | map(attribute='artifact_id') | list "
-                    "== ['qwen4-35b-a3b-ud-q4-k-xl', 'qwen4-35b-a3b-mmproj-f16']"
-                ),
-                "llm_model_store_seed_artifacts | selectattr('use', 'equalto', 'benchmark-only') | list | length == 2",
-            ],
-        },
-    })
-    playbook = tmp_path / "seed-qwen4.yml"
-    playbook.write_text(yaml.safe_dump([{
-        "name": "Verify selected benchmark artifact metadata without downloads",
-        "hosts": "localhost",
-        "gather_facts": False,
-        "tasks": tasks,
-    }], sort_keys=False))
-    result = subprocess.run(
-        [
-            "ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook),
-            "--extra-vars",
-            '{"llm_model_store_seed_artifact_ids":["qwen4-35b-a3b-ud-q4-k-xl",'
-            '"qwen4-35b-a3b-mmproj-f16"]}',
-        ],
+        ["ansible-playbook", "-i", "localhost,", "-c", "local", *REGISTRY, str(playbook)],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
