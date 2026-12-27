@@ -33,11 +33,6 @@
     - name: Run the router render-time assertions
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert.yml"
 
-    - name: Use the parity config and render the environment
-      ansible.builtin.set_fact:
-        _config: "{{ _llm_router_parity_config }}"
-        _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
-
     - name: Resolve the authoritative sandbox key alias from the role inputs
       ansible.builtin.set_fact:
         _sandbox_key_alias: >-
@@ -69,7 +64,7 @@
              | selectattr('enabled', 'equalto', true)
              | selectattr('api_base_field', 'defined')
              | selectattr('client_model_id', 'match', '^qwencloud-') | list }}
-        _rendered_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _rendered_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
         _materialized_keys: "{{ llm_router_virtual_keys }}"
 
     - name: Resolve the sandbox key, Qwen deployments, and other key grants

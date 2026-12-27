@@ -68,10 +68,10 @@
         llm_router_studio_precheck_passed: true
 
     - name: Refresh the admitted Studio candidate projections
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Model the trusted callers these projections assume
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
+      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trusted_caller_tiers.yml"
 
     - name: Load the Hermes operating profiles the scheduled cron fleet runs under
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"
@@ -90,16 +90,16 @@
       no_log: true
 
     - name: Re-materialize the key projection with the seeded cron stores
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Read the inventory's cron model selection
       ansible.builtin.include_vars:
         file: "{{ playbook_dir }}/../../inventory/group_vars/all/00-core.yml"
         name: _cron_inventory
 
-    - name: Render the fully credentialed config
+    - name: Render the fully credentialed model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: The cron-hosting Hermes stores resolve to the tier-2 local lane
       ansible.builtin.assert:

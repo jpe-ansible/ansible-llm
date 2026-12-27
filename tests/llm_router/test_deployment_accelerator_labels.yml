@@ -129,9 +129,9 @@
     - name: Refresh cached router projections [accelerator-labels-1]
       ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the complete router configuration
+    - name: Render the model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Confirm the rendered config uses the fixture lane URLs
       vars:
@@ -214,9 +214,9 @@
         groups: llm_gpu_legacy_group
         llm_gpu_accelerator: "{{ llm_gpu_accelerator_secondary }}"
 
-    - name: Render the router configuration with the legacy vLLM host
+    - name: Render the model list with the legacy vLLM host
       ansible.builtin.set_fact:
-        _legacy_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _legacy_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: The rendered vLLM entry labels the secondary machine that serves the lane
       vars:

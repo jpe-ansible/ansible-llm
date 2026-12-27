@@ -260,7 +260,7 @@
           {{ out }}
 
     - name: Refresh cached router projections after the declared model [hermes-profile-key-models-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Assert a locked profile's key grants exactly its declared model
       ansible.builtin.assert:

@@ -81,7 +81,7 @@
 
     - name: Render the small capability with both of its local deployments
       ansible.builtin.set_fact:
-        _small_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _small_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Both small deployments project into the same capability
       ansible.builtin.assert:

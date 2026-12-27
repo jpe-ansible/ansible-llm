@@ -60,7 +60,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry and role projections used by the key defaults
-      ansible.builtin.import_tasks: tasks/registry_inputs.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Evaluate the production Hermes profile key projection
       ansible.builtin.set_fact:

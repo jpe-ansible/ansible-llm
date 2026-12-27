@@ -21,7 +21,7 @@
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Require one optional reader domain per exact tier leaf
       ansible.builtin.import_tasks: assert_app_agent_reader_domains.yml

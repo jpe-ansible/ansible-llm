@@ -67,7 +67,7 @@
         hindsight_service_enabled: false
 
     - name: Refresh materialized projections for contained state
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Capture the production key catalog while Hindsight is contained
       ansible.builtin.set_fact:

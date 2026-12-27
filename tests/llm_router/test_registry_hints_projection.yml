@@ -58,12 +58,12 @@
     _hint_qualities: [routine, strong, frontier]
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
-    - name: Render the real proxy config
+    - name: Render the model list
       ansible.builtin.set_fact:
         _hints_config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+          {{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}
 
     - name: Assert the vocabulary is the one consumers filter on
       ansible.builtin.assert:
@@ -183,12 +183,12 @@
     llm_router_llm_vllm_enabled: true
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
-    - name: Render the config with every tier rendering
+    - name: Render the model list with every tier rendering
       ansible.builtin.set_fact:
         _keyed_config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+          {{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}
 
     - name: Assert the cloud and GPU tiers carry hints as well
       ansible.builtin.assert:

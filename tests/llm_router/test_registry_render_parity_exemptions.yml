@@ -58,7 +58,7 @@
     hermes_goal_judge_model: judge
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
     - name: The guard passes anyway, because the exemption holds
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
@@ -130,7 +130,7 @@
     hermes_goal_judge_model: judge
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
     - name: The guard passes anyway, because the hermes-agent exemption holds
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
@@ -197,7 +197,7 @@
     hermes_goal_judge_model: judge
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
     - name: The guard passes anyway, because the locked-profile exemption holds
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"

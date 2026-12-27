@@ -191,7 +191,7 @@
         llm_router_oss_ci_key_enabled: true
 
     - name: Refresh cached router projections after fixture input changes [review-roles-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: The public CI key is inert with its switch off and minted with it on
       ansible.builtin.assert:

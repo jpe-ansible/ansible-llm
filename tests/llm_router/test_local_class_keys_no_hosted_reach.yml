@@ -49,7 +49,7 @@
         bao_apps_secrets: "{{ bao_apps_secrets | combine({'pepper_llm_router_key': 'fixture-pepper'}) }}"
 
     - name: Load the model registry through the role
-      ansible.builtin.import_tasks: tasks/registry_inputs.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Give the local-scope check one local ladder member
       ansible.builtin.set_fact:

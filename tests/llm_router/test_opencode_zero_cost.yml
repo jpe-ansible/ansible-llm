@@ -57,10 +57,10 @@
         llm_router_opencode_models: >-
           {{ [_opencode_cost_fixture] + _opencode_default_entries }}
 
-    - name: Render the config with the cost fixture
+    - name: Render the model list with the cost fixture
       ansible.builtin.set_fact:
         _config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+          {{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}
 
     - name: Select the rendered OpenCode deployments
       ansible.builtin.set_fact:

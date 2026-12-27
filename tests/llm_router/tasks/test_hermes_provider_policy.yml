@@ -1,6 +1,11 @@
 ---
 - name: Verify one credential per provider and the strict OpenRouter policy
   block:
+    - name: Render the provider environment for the credential checks
+      ansible.builtin.set_fact:
+        _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
+      no_log: true
+
     - name: One provider key each and strict OpenRouter policy are rendered
       ansible.builtin.assert:
         quiet: true

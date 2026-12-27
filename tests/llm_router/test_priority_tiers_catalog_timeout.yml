@@ -95,9 +95,9 @@
     - name: Refresh projections for the complete fixture
       ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the complete router configuration
+    - name: Render the model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Tier two renders the active GPU profile timeout fixture at its local cap
       ansible.builtin.assert:

@@ -9,7 +9,11 @@
     _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/render_ladder.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+
+    - name: Render the model list for the key checks
+      ansible.builtin.set_fact:
+        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Enable legacy and workstation fixture keys
       ansible.builtin.set_fact:

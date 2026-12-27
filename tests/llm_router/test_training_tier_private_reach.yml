@@ -25,7 +25,7 @@
       ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Give router projection fixtures their trusted caller tier
-      ansible.builtin.import_tasks: tasks/trust_fixture_callers.yml
+      ansible.builtin.import_tasks: tasks/trusted_caller_tiers.yml
 
     - name: Add the fixture sandbox key and keep the large tier gated off
       ansible.builtin.set_fact:

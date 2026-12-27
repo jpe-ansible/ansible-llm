@@ -75,7 +75,7 @@
             }) }}
 
     - name: Refresh cached router projections after fixture input changes [role-sensitivity-reconcile-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Select local and native complexity-router targets
       ansible.builtin.set_fact:
@@ -103,7 +103,7 @@
                         'litellm_model_name': 'openai/contract-alt-model'}) }}
 
     - name: Refresh cached router projections after fixture input changes [role-sensitivity-reconcile-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Select a later capability member whose target differs from its group's first member
       ansible.builtin.set_fact:

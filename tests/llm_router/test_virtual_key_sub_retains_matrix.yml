@@ -33,7 +33,7 @@
       ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Give the policy fixtures their trusted caller tiers
-      ansible.builtin.import_tasks: tasks/trust_fixture_callers.yml
+      ansible.builtin.import_tasks: tasks/trusted_caller_tiers.yml
 
     - name: Enable every declared virtual key for the policy matrix
       ansible.builtin.set_fact:

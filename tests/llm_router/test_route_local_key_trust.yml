@@ -25,7 +25,11 @@
       no_log: true
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/render_ladder.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+
+    - name: Render the general settings for the key checks
+      ansible.builtin.set_fact:
+        _config: "{{ lookup('template', _role_dir ~ '/templates/general-settings.yaml.j2') | from_yaml }}"
 
     - name: Capture the sandbox keys and their trust markers
       ansible.builtin.set_fact:

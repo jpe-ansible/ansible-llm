@@ -11,7 +11,7 @@
     llm_router_unforced_trust_fixture: true
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Add callers with declared, trusted, and missing tiers
       ansible.builtin.set_fact:

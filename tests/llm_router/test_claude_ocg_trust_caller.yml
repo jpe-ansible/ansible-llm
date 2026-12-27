@@ -15,7 +15,7 @@
       no_log: true
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Trust the Claude Code harness only, as the released caller registry does
       ansible.builtin.set_fact:

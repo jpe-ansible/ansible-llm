@@ -63,7 +63,7 @@
 
     - name: Render the opted-in lane before its probe passes
       ansible.builtin.set_fact:
-        _unprobed_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _unprobed_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: The optional small lane remains absent until its probe passes
       ansible.builtin.assert:
@@ -100,11 +100,11 @@
              | map(attribute='profile') | first }}
 
     - name: Refresh cached router projections after fixture input changes [gpu-pro6000-enabled-render-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the medium capability with its active GPU member
       ansible.builtin.set_fact:
-        _medium_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _medium_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Check the enabled small lane against its catalog limits
       vars:

@@ -124,7 +124,7 @@
     hermes_goal_judge_model: judge
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
     - name: Remember the shipped figures
       ansible.builtin.set_fact:

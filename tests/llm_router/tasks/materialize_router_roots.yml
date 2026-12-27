@@ -10,6 +10,4 @@
     file: "{{ playbook_dir }}/fixtures/review_chain.yml"
 
 - name: Materialize router projections from the current fixture inputs
-  ansible.builtin.include_role:
-    name: jacobpevans.llm_router.llm_router
-    tasks_from: assertion-roots.yml
+  ansible.builtin.import_tasks: "{{ router_role_dir }}/tasks/assertion-roots.yml"

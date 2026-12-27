@@ -63,9 +63,9 @@
     - name: Refresh cached router projections
       ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the managed router config
+    - name: Render the model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
 
     - name: Select the local and GPU medium entries from the registry
       ansible.builtin.set_fact:

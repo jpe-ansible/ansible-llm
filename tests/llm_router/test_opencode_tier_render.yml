@@ -248,7 +248,7 @@
     - name: Capture the pre-expiry Go render
       ansible.builtin.set_fact:
         _config_before_expiry: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+          {{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}
         _zdr_groups_before_expiry: "{{ llm_router_d1_zdr_rungs_by_class['sub'] }}"
 
     - name: Render OpenCode Go after its expiry
@@ -261,7 +261,7 @@
     - name: Capture the post-expiry Go render
       ansible.builtin.set_fact:
         _config_after_expiry: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
+          {{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}
 
     - name: DeepSeek loses its ZDR tag and strict-key rung after the configured date
       ansible.builtin.assert:
