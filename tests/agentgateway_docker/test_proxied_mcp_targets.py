@@ -131,13 +131,29 @@ def test_proxied_target_needs_no_owner_entry() -> None:
     assert yaml.safe_load(ownerless) == []
 
 
-def _group_var(env: dict[str, str], secrets: dict[str, str]) -> list[dict[str, Any]]:
+def _group_var(
+    env: dict[str, str], secrets: dict[str, str], roster_keys: dict[str, str] | None = None
+) -> list[dict[str, Any]]:
     expression = yaml.safe_load(GROUP_VARS.read_text())["agentgateway_docker_proxied_mcp_targets"]
     rendered = ENV.from_string(expression).render(
         lookup=lambda kind, key: env.get(key, ""),
         bao_local_llm_secrets=secrets,
+        agentgateway_docker_roster_keys=roster_keys or {},
     )
     return yaml.safe_load(rendered)
+
+
+@pytest.mark.parametrize(
+    ("roster_keys", "expected"), [({"agent-a": INBOUND}, [(INBOUND, False)]), ({}, [])]
+)
+def test_group_var_gives_a_named_agents_server_its_key_and_keeps_it_off_duet(
+    roster_keys: dict[str, str], expected: list[tuple[str, bool]]
+) -> None:
+    item = {**TARGET, "backend_token_field": "EXAMPLE_BACKEND", "inbound_agent": "agent-a"}
+    del item["backend_token"], item["inbound_token"]
+    env = {"AGENTGATEWAY_PROXIED_MCP_TARGETS": json.dumps([item])}
+    targets = _group_var(env, {"EXAMPLE_BACKEND": "bao-backend"}, roster_keys)
+    assert [(target["inbound_token"], target.get("duet", True)) for target in targets] == expected
 
 
 def test_group_var_is_empty_without_the_env_key() -> None:

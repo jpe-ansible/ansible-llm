@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.2...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **llm_router:** let agent keys search the web ([#42](https://github.com/jpe-ansible/ansible-llm/issues/42)) ([33795ec](https://github.com/jpe-ansible/ansible-llm/commit/33795ecfda9b6b4ee075165bf9f266a4b5d736c1))
+
+## [0.5.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** take every collection from its source repository ([#39](https://github.com/jpe-ansible/ansible-llm/issues/39)) ([b639563](https://github.com/jpe-ansible/ansible-llm/commit/b639563f2ee8674fa45d3f22876985d7f4fc7e4b))
+
+## [0.5.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.0...v0.5.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **llm-router:** restore inventory private review chain ([#35](https://github.com/jpe-ansible/ansible-llm/issues/35)) ([2157feb](https://github.com/jpe-ansible/ansible-llm/commit/2157feb5bbfb2034033857e697d4608f92b97655))
+
+## [0.5.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.1...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **agentgateway:** let a proxied server use one agent's own gateway key ([#33](https://github.com/jpe-ansible/ansible-llm/issues/33)) ([358f0a2](https://github.com/jpe-ansible/ansible-llm/commit/358f0a20762e2c1fba9f584fc42591c81aae700c))
+
+## [0.4.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.4.0...v0.4.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* **ci:** balance pytest jobs by measured durations ([#32](https://github.com/jpe-ansible/ansible-llm/issues/32)) ([5c48742](https://github.com/jpe-ansible/ansible-llm/commit/5c48742b5bb8254a03f205f2ce6b54908c063c39))
+
 ## [0.4.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.3.0...v0.4.0) (2026-12-25)
 
 

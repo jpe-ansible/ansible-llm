@@ -104,7 +104,7 @@
             == (_llm_router_hermes_profile_keys | map(attribute='alias') | sort)
           - >-
             (_projected_keys | selectattr('alias', 'equalto', 'non-mcp') | first).object_permission
-            == {'mcp_servers': ['no-mcp-servers']}
+            == {'mcp_servers': ['no-mcp-servers'], 'search_tools': []}
           - (_projected_keys | selectattr('alias', 'match', '^hermes-') | list | length) == 2
           - >-
             _projected_keys | selectattr('alias', 'match', '^hermes-')
@@ -114,7 +114,9 @@
           - >-
             _projected_keys | selectattr('alias', 'match', '^hermes-')
             | map(attribute='object_permission') | map('dict2items') | flatten
-            | map(attribute='key') | unique | list == ['mcp_servers']
+            | map(attribute='key') | unique | sort == ['mcp_servers', 'search_tools']
+          - >-
+            _projected_keys | map(attribute='object_permission.search_tools') | flatten | length == 0
           - "'mcp_tool_permissions' not in (_projected_keys | to_json)"
         fail_msg: >-
           Expected default deny for non-Hermes keys and server-only grants for
