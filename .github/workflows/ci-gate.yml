@@ -24,6 +24,7 @@ jobs:
       pull-requests: read
     uses: JacobPEvans/.github/.github/workflows/_ansible-ci.yml@v1
     with:
+      renovate_annotations: true
       caller_tests: '{"test":"contracts","shards":"tests"}'
       runner_label: ubuntu-latest
       molecule: false
