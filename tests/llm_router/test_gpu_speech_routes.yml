@@ -74,7 +74,7 @@
 
     - name: Render the model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Derive expected names from their registry projections
       ansible.builtin.set_fact:

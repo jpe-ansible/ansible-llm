@@ -35,7 +35,7 @@
 
 - name: Render the router after excluded Studio parity checks
   ansible.builtin.set_fact:
-    _excluded_studio_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+    _excluded_studio_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
 - name: Missing excluded Studio models are reported and GPU candidates remain deployed
   ansible.builtin.assert:

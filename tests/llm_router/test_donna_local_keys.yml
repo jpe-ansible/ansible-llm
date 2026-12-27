@@ -27,11 +27,7 @@
         public_peer_llm_router_key: fixture-public
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
-
-    - name: Render the general settings for the key checks
-      ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/general-settings.yaml.j2') | from_yaml }}"
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Select Donna for the profile key projection
       ansible.builtin.set_fact:

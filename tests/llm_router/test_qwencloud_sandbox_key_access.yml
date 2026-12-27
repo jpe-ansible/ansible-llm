@@ -64,7 +64,7 @@
              | selectattr('enabled', 'equalto', true)
              | selectattr('api_base_field', 'defined')
              | selectattr('client_model_id', 'match', '^qwencloud-') | list }}
-        _rendered_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _rendered_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _materialized_keys: "{{ llm_router_virtual_keys }}"
 
     - name: Resolve the sandbox key, Qwen deployments, and other key grants

@@ -80,7 +80,7 @@
     # A fact renders the config once; a task variable renders it again at every mention.
     - name: Render the holder model list
       ansible.builtin.set_fact:
-        _holder_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _holder_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Assert the holder's chatgpt/ deployment
       ansible.builtin.assert:
@@ -115,7 +115,7 @@
 
     - name: Render the non-holder model list and env
       ansible.builtin.set_fact:
-        _relay_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _relay_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _relay_env: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Assert the non-holder's openai/ relay deployment
@@ -170,7 +170,7 @@
 
     - name: Render the uncredentialed model list and env
       ansible.builtin.set_fact:
-        _bare_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _bare_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _bare_env: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Assert no subscription deployment renders without login or relay readiness

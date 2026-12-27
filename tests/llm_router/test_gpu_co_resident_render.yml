@@ -91,7 +91,7 @@
 
     - name: Render the model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Route small to the small lane, then the co-resident model, then CPU
       ansible.builtin.assert:

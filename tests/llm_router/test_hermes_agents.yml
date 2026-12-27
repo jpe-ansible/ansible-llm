@@ -98,7 +98,7 @@
         success_msg: "No credential, no advertised agent."
       vars:
         _unkeyed_agents: >-
-          {{ (lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml).model_list
+          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
              | selectattr('litellm_params.api_base', 'defined')
              | selectattr('litellm_params.api_base', 'search', ':8642/v1$')
              | list }}
@@ -279,7 +279,7 @@
 
     - name: Render the unprovisioned case
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Omit identities whose own key is not provisioned

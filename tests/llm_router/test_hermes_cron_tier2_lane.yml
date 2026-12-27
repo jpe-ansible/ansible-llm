@@ -99,7 +99,7 @@
 
     - name: Render the fully credentialed model list
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: The cron-hosting Hermes stores resolve to the tier-2 local lane
       ansible.builtin.assert:

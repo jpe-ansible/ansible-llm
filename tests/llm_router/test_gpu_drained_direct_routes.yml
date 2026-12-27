@@ -72,7 +72,7 @@
 
     - name: Render the model list without external calls
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Direct routes stay isolated except for the exact small fallback
       ansible.builtin.assert:
@@ -149,7 +149,7 @@
 
     - name: Render the router with Studio profiles drained
       ansible.builtin.set_fact:
-        _studio_drained_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _studio_drained_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Studio drain removes resident groups from ladders and keeps direct routing
       ansible.builtin.assert:
@@ -216,7 +216,7 @@
 
     - name: Render the surviving local candidates
       ansible.builtin.set_fact:
-        _probe_failed_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _probe_failed_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: A failed precheck keeps the declared primary with the small route next
       ansible.builtin.assert:

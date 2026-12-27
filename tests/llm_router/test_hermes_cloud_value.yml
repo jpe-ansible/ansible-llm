@@ -177,7 +177,7 @@
 
     - name: Render the model list with pinned fixture rates
       ansible.builtin.set_fact:
-        _rates_config: "{{ lookup('template', _role_dir ~ '/templates/model-list.yaml.j2') | from_yaml }}"
+        _rates_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Assert pinned rates, prefix stripping, and no-rate behavior render correctly
       ansible.builtin.assert:
