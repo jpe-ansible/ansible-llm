@@ -5,7 +5,7 @@
       - {tier: local-large, model: fixture-studio, route_name: fixture-medium}
       - {tier: vllm, model: fixture-small, route_name: fixture-small}
 
-- name: Exercise admission with successful and failed completions
+- name: Exercise readiness with successful and failed completions
   ansible.builtin.include_tasks: tasks/serving_precheck_case.yml
   loop:
     - name: both lanes serve
@@ -20,19 +20,19 @@
       studio: {status: 200, json: {choices: [{index: 0}]}}
       small: {status: 503}
       expected: [local-large]
-    - name: Listing alone admits neither lane
+    - name: Listing alone marks neither lane ready
       studio: {skipped: true}
       small: {skipped: true}
       expected: []
-    - name: Successful HTTP without choices admits neither lane
+    - name: Successful HTTP without choices marks neither lane ready
       studio: {status: 200, json: {choices: []}}
       small: {status: 200, json: {data: [{id: fixture-small}]}}
       expected: []
-    - name: Missing response bodies admit neither lane
+    - name: Missing response bodies mark neither lane ready
       studio: {status: 200}
       small: {status: 200, json: null}
       expected: []
-    - name: Invalid choices admit neither lane
+    - name: Invalid choices mark neither lane ready
       studio: {status: 200, json: {choices: invalid}}
       small: {status: 200, json: {choices: null}}
       expected: []
@@ -46,7 +46,7 @@
       {{ llm_router_probe_prechecks + [
          {'tier': 'local-large', 'model': 'fixture-second-studio', 'route_name': 'fixture-large'}] }}
 
-- name: Admit both lanes while the Studio has an unchecked model
+- name: Record both successful completions with another large model unchecked
   ansible.builtin.include_tasks: tasks/serving_precheck_case.yml
   vars:
     probe_case:
@@ -54,11 +54,12 @@
       small: {status: 200, json: {choices: [{index: 0}]}}
       expected: [local-large, vllm]
 
-- name: Confirm only the unchecked Studio model is held out
+- name: An unchecked large model is neither ready nor held out
   ansible.builtin.assert:
     quiet: true
     that:
-      - llm_router_vllm_precheck_held_models == ['fixture-second-studio']
+      - "'fixture-second-studio' not in _llm_router_serving_precheck_passed_items | map(attribute='model')"
+      - llm_router_vllm_precheck_held_models == []
 
 - name: Plan a second small-tier lane that never answers
   ansible.builtin.set_fact:

@@ -110,9 +110,8 @@
             _disabled_opencode_models | map(attribute='client_model_id') | list
             | intersect(_rendered_model_names) | length == 0
           - _config.router_settings.enable_pre_call_checks | bool
-          - >-
-            llm_router_opencode_fallback_groups | difference(_medium_context_targets)
-            | length == 0
+          - _medium_context_targets | length > 0
+          - _medium_context_targets == llm_router_opencode_zdr_fallback_groups
           - >-
             llm_router_opencode_fallback_groups | difference(_rendered_model_names)
             | length == 0
