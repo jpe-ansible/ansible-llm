@@ -11,9 +11,11 @@ import yaml
 from ansible.plugins.filter.core import FilterModule
 from ansible.plugins.test.core import TestModule as AnsibleTestModule
 
+from _collection_files import role_dir
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULTS_DIR = REPO_ROOT / "roles/agentgateway_docker/defaults/main"
-TEMPLATE = REPO_ROOT / "roles/agentgateway_docker/templates/config.yaml.j2"
+DEFAULTS_DIR = role_dir("agentgateway_docker") / "defaults/main"
+TEMPLATE = role_dir("agentgateway_docker") / "templates/config.yaml.j2"
 
 ENV = jinja2.Environment(
     loader=jinja2.FileSystemLoader(TEMPLATE.parent),
@@ -37,7 +39,7 @@ CATALOG_INPUTS = {
     "agent_callers_app_logins": APP_LOGINS,
     "openbao_secrets_by_domain": {},
     "agentgateway_docker_roster_keys": {},
-    "agentgateway_docker_vikunja_url": "https://vikunja.example.com/api/v1",
+    "agentgateway_docker_vikunja_url": "https://host.example.com/api/v1",
     "agentgateway_docker_zammad_url": "",
     "agentgateway_docker_agentmail_key": "",
     "agentgateway_docker_homebox_read_token": "",

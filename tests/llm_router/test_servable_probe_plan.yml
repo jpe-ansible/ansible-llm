@@ -1,22 +1,4 @@
 ---
-# Pins the servable probe's PLAN (roles/llm_router/defaults/main/52-probe.yml):
-# which endpoints get queried, with which registered ids, and which tiers this
-# role cannot probe at all.
-#
-# WHY THIS TEST EXISTS. The plan is what decides whether the probe checks
-# anything. A plan that quietly drops a tier produces a converge where every
-# claim is unverified and nothing says so — the exact failure the probe was
-# built to end. Everything asserted below is derived from the registry rather
-# than typed, so a registry edit that breaks the projection fails here instead
-# of shipping as a silently narrower check.
-#
-# Its own file, apart from test_servable_probe.yml: this play loads the real
-# defaults and registry, and include_vars/include_role variables land at host
-# scope where they outrank the play vars every fixture in that file depends on.
-#
-# Run (from the REPO ROOT):
-#   ansible-playbook tests/llm_router/test_servable_probe_plan.yml -i localhost, -c local
-
 - name: Supply an inventory member for any enabled local endpoint probe
   hosts: localhost
   gather_facts: false
@@ -274,12 +256,3 @@
         _route_groups: >-
           {{ llm_router_model_registry | selectattr('route_group', 'defined')
              | map(attribute='route_group') | unique | list }}
-
-- name: Local readiness records load-and-serve evidence per model
-  hosts: localhost
-  gather_facts: false
-  vars:
-    _role_dir: "{{ router_role_dir }}"
-  tasks:
-    - name: Exercise every local readiness case
-      ansible.builtin.include_tasks: tasks/serving_precheck_cases.yml

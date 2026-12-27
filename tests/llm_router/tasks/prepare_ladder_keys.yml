@@ -26,10 +26,8 @@
   ansible.builtin.include_role:
     name: jacobpevans.llm_router.llm_router
     tasks_from: registry.yml
-
-- name: Give existing router projection fixtures their trusted caller tier
-  ansible.builtin.import_tasks: trust_fixture_callers.yml
-  when: not (llm_router_unforced_trust_fixture | default(false) | bool)
+  vars:
+    _llm_router_defer_assertion_materialization: true
 
 - name: Model a node that holds a ChatGPT login
   ansible.builtin.set_fact:
@@ -37,6 +35,10 @@
 
 - name: Materialize the shared router assertion inputs after enabling the login
   ansible.builtin.import_tasks: materialize_router_inputs.yml
+
+- name: Give existing router projection fixtures their trusted caller tier
+  ansible.builtin.import_tasks: trust_fixture_callers.yml
+  when: not (llm_router_unforced_trust_fixture | default(false) | bool)
 
 - name: Materialize the ZDR terminal-rung projection once
   ansible.builtin.set_fact:

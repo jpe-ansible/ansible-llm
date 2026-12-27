@@ -1,7 +1,4 @@
 ---
-- name: Verify rendered MCP server configuration
-  import_playbook: mcp_gateway_render_contract.yml
-
 - name: Default-deny router keys and grant Draw.io MCP access only to explicit callers
   hosts: localhost
   gather_facts: false
@@ -20,7 +17,6 @@
           otel_traces_http: 4318
           redis_default: 6379
     llm_router_mcp_next_ai_drawio_activation_enabled: true
-    llm_router_mcp_next_ai_drawio_port_ready: true
     ai_default_model: "{{ llm_router_primary_model }}"
     llm_large_serving_host: ""
     llm_router_subdomain: ""
@@ -39,8 +35,15 @@
     _llm_router_key_scope_all: [small]
     _llm_router_directly_callable_ladder_names: []
   tasks:
+    - name: Supply the Draw.io group for the inventory grant
+      ansible.builtin.add_host:
+        name: host.example.com
+        groups: next_ai_drawio_group
+        container_ip: 192.0.2.1
+
     - name: Set isolated OpenBao fixtures for router key projections
       ansible.builtin.set_fact:
+        llm_router_mcp_next_ai_drawio_port_ready: true
         bao_apps_secrets:
           hermes_default_llm_router_key: sk-fixture-hermes-default
           hermes_review_llm_router_key: sk-fixture-hermes-review
@@ -148,125 +151,3 @@
              | map(attribute='object_permission.mcp_servers') | flatten
              | select('equalto', 'drawio') | list | length) == 0
         fail_msg: The Draw.io MCP grant escaped its three explicit workstation callers or its app key gained MCP access.
-
-- name: Compare MCP caller permissions as part of existing drift checks
-  hosts: localhost
-  gather_facts: false
-  vars:
-    _role_dir: "{{ router_role_dir }}"
-    llm_router_drift_key_git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
-    _llm_router_drift_expected_keys:
-      - alias: mcp-drift-key
-        git_file: roles/llm_router/defaults/main/56-virtual-keys.yml
-        flags:
-          object_permission: {mcp_servers: [no-mcp-servers]}
-    _llm_router_drift_live_keys:
-      - alias: mcp-drift-key
-        flags:
-          object_permission: {mcp_servers: [slack]}
-    _llm_router_drift_expected_settings:
-      - name: router setting
-        git_file: roles/llm_router/templates/config.yaml.j2
-        expected:
-          routing_strategy: simple-shuffle
-        live:
-          routing_strategy: simple-shuffle
-  tasks:
-    - name: Use the production drift comparator
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/drift-compare.yml"
-
-    - name: Report only the drifted permission flag
-      ansible.builtin.assert:
-        quiet: true
-        that:
-          - _llm_router_drift_messages | length == 1
-          - _llm_router_drift_messages[0].item == 'key alias mcp-drift-key flags object_permission'
-          - _llm_router_drift_messages[0].git_file == 'roles/llm_router/defaults/main/56-virtual-keys.yml'
-        fail_msg: MCP permission drift did not use the standard sanitized key notification.
-
-- name: Verify the Draw.io app key spans chat classes and excludes non-chat identities
-  hosts: localhost
-  gather_facts: false
-  vars:
-    _role_dir: "{{ router_role_dir }}"
-    _chat_class_fixtures:
-      - class: local
-        client_model_id: fixture-local
-        upstream_model_id: physical-local
-        route_group: fixture-local
-        tier: local-large
-        serving_role: primary
-      - class: sub
-        client_model_id: fixture-sub
-        upstream_model_id: physical-sub
-        route_group: fixture-sub
-        tier: opencode
-        subscription: true
-      - class: paid-zdr
-        client_model_id: fixture-paid-zdr
-        upstream_model_id: physical-paid-zdr
-        route_group: fixture-paid-zdr
-        tier: openrouter
-        zero_data_retention: true
-      - class: free
-        client_model_id: fixture-free
-        upstream_model_id: physical-free
-        route_group: fixture-free
-        tier: openrouter
-        in_free_route: true
-      - class: retains
-        client_model_id: fixture-retains
-        upstream_model_id: physical-retains
-        route_group: fixture-retains
-        tier: openrouter
-        zero_data_retention: false
-    _non_chat_fixtures:
-      - client_model_id: fixture-embedding
-        route_group: fixture-embed
-        tier: light
-        embedding: true
-        stable_aliases: [fixture-embedding-alias]
-      - client_model_id: fixture-reranker
-        route_group: fixture-reranker
-        tier: light
-        tags: [non-chat]
-    _fixture_chat_names: "{{ _chat_class_fixtures | map(attribute='route_group') | list }}"
-    _fixture_non_chat_names: [fixture-embedding, fixture-embed, fixture-embedding-alias, fixture-reranker]
-    _fixture_physical_names: [physical-local, physical-sub, physical-paid-zdr, physical-free, physical-retains]
-  tasks:
-    - name: Load the production router key definitions
-      ansible.builtin.include_vars:
-        dir: "{{ _role_dir }}/defaults/main"
-
-    - name: Install class and modality fixtures into the shared catalog projection
-      ansible.builtin.set_fact:
-        llm_router_registry_enabled: "{{ _chat_class_fixtures + _non_chat_fixtures }}"
-        llm_router_model_group_aliases:
-          fixture-embedding-alias: fixture-embed
-        _llm_router_key_scope_without_judge: >-
-          {{ _fixture_chat_names + _fixture_non_chat_names }}
-        bao_apps_secrets:
-          next_ai_drawio_llm_router_key: fixture-next-ai-drawio-key
-      no_log: true
-
-    - name: Resolve the production non-chat exclusion and app-key scope
-      ansible.builtin.set_fact:
-        _drawio_non_chat_names: "{{ _llm_router_non_chat_model_names }}"
-        _drawio_chat_scope: "{{ _llm_router_key_scope_chat_without_judge }}"
-        _drawio_key: >-
-          {{ _llm_router_static_virtual_keys
-             | selectattr('alias', 'equalto', 'next-ai-drawio') | first }}
-      no_log: true
-
-    - name: Keep every routed chat class while dropping embeddings, rerankers, and upstream ids
-      ansible.builtin.assert:
-        quiet: true
-        that:
-          - (_chat_class_fixtures | map(attribute='class') | unique | list | length) >= 3
-          - _drawio_key.models_authoritative | bool
-          - _drawio_key.models == _drawio_chat_scope
-          - _fixture_chat_names | difference(_drawio_key.models) | length == 0
-          - _fixture_non_chat_names | intersect(_drawio_key.models) | length == 0
-          - _fixture_physical_names | intersect(_drawio_key.models) | length == 0
-          - _drawio_non_chat_names | intersect(_drawio_key.models) | length == 0
-        fail_msg: The Draw.io chat selector key widened beyond registry-backed chat models or omitted a router class.

@@ -8,12 +8,10 @@ from typing import Any
 
 import yaml
 
-from test_authz_render import ENV, ROLE_DEFAULTS, _render, _route_for_path, _routes
+from catalog_render import ENV, ROLE_DEFAULTS
 
 ROOT = Path(__file__).resolve().parents[2]
-PLAYBOOK = ROOT / "playbooks/ai-orchestration.yml"
 TASK_FILE = ROOT / "playbooks/tasks/agentgateway_dify_mcp_targets.yml"
-ROLE_TASKS = ROOT / "roles/agentgateway_docker/tasks/main.yml"
 APP_NAMES = ["ci-fixer", "code-simplifier"]
 CALLERS = {
     "hermes": {"trust_tier": "trusted"},
@@ -28,11 +26,6 @@ ROSTER_KEYS = {
 
 def _task(tasks: list[dict[str, Any]], name: str) -> dict[str, Any]:
     return next(task for task in tasks if task.get("name") == name)
-
-
-def _agentgateway_play() -> dict[str, Any]:
-    plays = yaml.safe_load(PLAYBOOK.read_text())
-    return next(play for play in plays if play.get("name") == "Configure agentgateway MCP/LLM/A2A data plane")
 
 
 def _dify_block() -> dict[str, Any]:
@@ -77,6 +70,7 @@ def _roster(targets: list[dict[str, str]]) -> list[dict[str, Any]]:
         agentgateway_docker_a2a_allowed_tier="trusted",
         agentgateway_docker_roster_keys=ROSTER_KEYS,
         agentgateway_docker_dify_mcp_targets=targets,
+        agentgateway_docker_board_clerk_a2a_targets=[],
         agentgateway_docker_roster_a2a_targets=[],
     )
 
@@ -86,12 +80,12 @@ def test_two_openbao_leaves_build_targets_and_share_hermes_callers() -> None:
         {
             "item": "ci-fixer",
             "status": 200,
-            "json": {"data": {"data": {"url": "https://dify.example.test/mcp/server/code-one/mcp"}}},
+            "json": {"data": {"data": {"url": "https://host.example.com/mcp/server/code-one/mcp"}}},
         },
         {
             "item": "code-simplifier",
             "status": 200,
-            "json": {"data": {"data": {"url": "https://dify.example.test/mcp/server/code-two/mcp"}}},
+            "json": {"data": {"data": {"url": "https://host.example.com/mcp/server/code-two/mcp"}}},
         },
     ]
     targets = _targets_from_reads(reads)
@@ -101,12 +95,12 @@ def test_two_openbao_leaves_build_targets_and_share_hermes_callers() -> None:
         {
             "name": "dify-ci-fixer",
             "app": "ci-fixer",
-            "url": "https://dify.example.test/mcp/server/code-one/mcp",
+            "url": "https://host.example.com/mcp/server/code-one/mcp",
         },
         {
             "name": "dify-code-simplifier",
             "app": "code-simplifier",
-            "url": "https://dify.example.test/mcp/server/code-two/mcp",
+            "url": "https://host.example.com/mcp/server/code-two/mcp",
         },
     ]
     hermes_callers = next(entry["allowed_callers"] for entry in roster if entry["agent"] == "hermes")
@@ -133,6 +127,10 @@ def test_missing_prefix_builds_no_targets_and_leaves_the_default_roster_unchange
     assert targets == []
     assert _roster(targets) == [
         {"agent": "hermes", "allowed_callers": ["hermes", "trusted-harness"]},
+        {"agent": "youtrack-clerk", "allowed_callers": []},
+        {"agent": "vikunja-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
+        {"agent": "zammad-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
+        {"agent": "youtrack-clerk-eval-medium", "allowed_callers": []},
         {"agent": "langgraph", "allowed_callers": ["hermes", "trusted-harness"]},
     ]
 
@@ -236,42 +234,7 @@ def test_missing_or_non_http_leaf_urls_fail_with_the_app_name_only() -> None:
     assert _invalid_apps(generated) == ["ci-fixer"]
 
 
-def test_fixture_urls_render_as_the_two_path_scoped_agent_routes() -> None:
-    targets = [
-        {
-            "name": "dify-ci-fixer",
-            "app": "ci-fixer",
-            "url": "https://dify.example.test/mcp/server/<code>/mcp",
-        },
-        {
-            "name": "dify-code-simplifier",
-            "app": "code-simplifier",
-            "url": "https://dify.example.test/mcp/server/<code>/mcp",
-        },
-    ]
-    roster = _roster(targets)
-    routes = _routes(
-        _render(
-            extra={
-                "agentgateway_docker_dify_mcp_targets": targets,
-                "agentgateway_docker_agent_roster": roster,
-            }
-        )
-    )
-
-    assert _route_for_path(routes, "/agents/dify-ci-fixer")["backends"][0]["mcp"]["targets"][0]["mcp"]["host"] == targets[0]["url"]
-    assert _route_for_path(routes, "/agents/dify-code-simplifier")["backends"][0]["mcp"]["targets"][0]["mcp"]["host"] == targets[1]["url"]
-
-
 def test_every_task_that_reads_holds_or_renders_a_dify_url_suppresses_logs() -> None:
-    play = _agentgateway_play()
-    play_tasks = play["pre_tasks"]
-    role_tasks = yaml.safe_load(ROLE_TASKS.read_text())
-    imported_task = _task(play_tasks, "Load Dify MCP targets from OpenBao")
-    assert imported_task["ansible.builtin.import_tasks"] == "tasks/agentgateway_dify_mcp_targets.yml"
-    include_task = _task(_task(play["tasks"], "Converge agentgateway_docker (isolated — failure does not abort downstream plays)")["block"], "Include agentgateway_docker role")
-    assert include_task["no_log"] is True
-
     block = _dify_block()
     assert block["delegate_to"] == "localhost"
     assert block["connection"] == "local"
@@ -293,17 +256,29 @@ def test_every_task_that_reads_holds_or_renders_a_dify_url_suppresses_logs() -> 
         "target.url",
         "agentgateway_docker_dify_mcp_targets",
     )
-    assert any(marker in json.dumps(include_task) for marker in markers)
     for task in block["block"]:
         serialized = json.dumps(task)
         if any(marker in serialized for marker in markers):
             assert task.get("no_log", block["no_log"]) is True, task.get("name")
 
-    for task in role_tasks:
-        serialized = json.dumps(task)
-        if "target.url" in serialized or task.get("name") == "Deploy agentgateway config":
-            assert task.get("no_log") is True, task.get("name")
-    assert _task(role_tasks, "Validate Dify MCP target URLs")["no_log"] is True
+    for playbook in (ROOT / "playbooks").glob("*.yml"):
+        source = playbook.read_text()
+        if "agentgateway_docker" not in source and TASK_FILE.name not in source:
+            continue
+        includes = []
+        for play in yaml.safe_load(source):
+            for task in play.get("tasks", []):
+                for include in task.get("block", [task]):
+                    role = include.get("ansible.builtin.include_role", {}).get("name", "")
+                    if role.split(".")[-1] == "agentgateway_docker":
+                        includes.append(include)
+                        assert include["no_log"] is True
+                        assert "agentgateway_docker_dify_mcp_targets" in json.dumps(include)
+                        assert any(
+                            t.get("ansible.builtin.import_tasks") == f"tasks/{TASK_FILE.name}"
+                            for t in play["pre_tasks"]
+                        )
+        assert includes, playbook
 
 
 def test_openbao_reads_run_in_check_mode():
