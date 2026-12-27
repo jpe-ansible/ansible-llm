@@ -9,7 +9,7 @@
     _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Enable legacy and workstation fixture keys
       ansible.builtin.set_fact:
@@ -22,9 +22,6 @@
           }) }}
       no_log: true
 
-    - name: Refresh the router projections with legacy key values
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
     - name: Reject roster agents with no router key value
       vars:
         ai_agents:
@@ -34,9 +31,7 @@
         openbao_secrets_by_domain: {}
       block:
         - name: Refresh the router projections for the missing-key case
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
         - name: Materialize the required roster key
           ansible.builtin.set_fact:
@@ -59,9 +54,7 @@
         openbao_secrets_by_domain: {}
       block:
         - name: Refresh the router projections for the empty roster
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
         - name: Materialize the empty roster
           ansible.builtin.set_fact:
@@ -151,11 +144,6 @@
                    'example-all': {'trust_tier': _llm_router_trusted_caller_tiers | first}
                  }) }}
 
-        - name: Refresh the router projections for the ownership fixture
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
-
         - name: Give the workstation fixture a hub server
           ansible.builtin.set_fact:
             _llm_router_workstation_virtual_keys: >-
@@ -164,9 +152,7 @@
                  | list }}
 
         - name: Refresh the router projections after adding the workstation server
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
         - name: Materialize the roster keys
           ansible.builtin.set_fact:

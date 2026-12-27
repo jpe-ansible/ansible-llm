@@ -119,7 +119,7 @@
             donna_api_server_key: donna-gateway-key
 
     - name: Refresh cached router projections after fixture input changes [hermes-agents-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-bind role defaults so the bearers resolve from the store
       ansible.builtin.include_vars:
@@ -273,7 +273,7 @@
         openbao_secrets_by_domain: {}
 
     - name: Refresh cached router projections after fixture input changes [hermes-agents-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-bind role defaults for the unprovisioned case
       ansible.builtin.include_vars:

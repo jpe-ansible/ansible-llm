@@ -71,6 +71,9 @@
         llm_router_acceptance_candidate_agents:
           fixture-clerk: fixture-clerk
 
+    - name: The guard passes anyway, because the candidate exemption holds
+      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
+
     - name: Confirm the fixture renders a candidate route the registry does not own
       ansible.builtin.assert:
         quiet: true
@@ -84,8 +87,5 @@
       vars:
         _candidate: "agent-fixture-clerk-candidate-{{ hermes_brain_model }}"
         _rendered: >-
-          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
+          {{ _llm_router_parity_config.model_list
              | default([]) | map(attribute='model_name') | unique | list }}
-
-    - name: The guard passes anyway, because the candidate exemption holds
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"

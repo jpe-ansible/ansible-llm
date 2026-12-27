@@ -41,7 +41,7 @@
       no_log: true
 
     - name: Refresh the key projection with the app-agent roster
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
       vars:
         ai_agents: "{{ _app_agent_trusted_roster }}"
 

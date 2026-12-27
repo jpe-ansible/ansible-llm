@@ -1,0 +1,15 @@
+---
+- name: Load the inventory router values
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+    name: _inventory_router_values
+
+# Resolve the inventory expression lazily, once its registry inputs exist.
+- name: Bind the inventory review chain to the current router inputs
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/fixtures/review_chain.yml"
+
+- name: Materialize router projections from the current fixture inputs
+  ansible.builtin.include_role:
+    name: jacobpevans.llm_router.llm_router
+    tasks_from: assertion-roots.yml

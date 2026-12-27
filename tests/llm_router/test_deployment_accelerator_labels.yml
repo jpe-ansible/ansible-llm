@@ -127,7 +127,7 @@
         _llm_router_defer_assertion_materialization: true
 
     - name: Refresh cached router projections [accelerator-labels-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the complete router configuration
       ansible.builtin.set_fact:

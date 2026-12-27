@@ -1,15 +1,6 @@
 ---
 - name: Verify ZDR filtering on capability fallback hops
-  hosts: localhost
-  gather_facts: false
-  vars_files:
-    - ../../inventory/group_vars/all/02-gpu-accelerator.yml
-    - ladder_keys_fixture.yml
-  vars:
-    _role_dir: "{{ router_role_dir }}"
-  tasks:
-    - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+  block:
     - name: Every ZDR-only key and fallback hop excludes unasserted deployments
       ansible.builtin.assert:
         quiet: true

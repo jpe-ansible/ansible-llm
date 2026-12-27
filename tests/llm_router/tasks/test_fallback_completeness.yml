@@ -19,49 +19,8 @@
 #       rendered chain (narrower rungs before it are fine: litellm walks on);
 #   (c) every rung names a model group the proxy serves (config model_list
 #       or a seeded role deployment).
-#
-# Run (from the REPO ROOT):
-#   ansible-playbook tests/llm_router/test_fallback_completeness.yml -i localhost, -c local
 - name: Verify every routable name has a complete, wide-enough fallback ladder
-  hosts: localhost
-  vars_files:
-    - ../../inventory/group_vars/all/02-gpu-accelerator.yml
-  gather_facts: false
-  vars:
-    _role_dir: "{{ router_role_dir }}"
-    tofu_data:
-      constants:
-        service_ports:
-          llm_router_api: 4000
-          llm_fast_api: 10434
-          ollama_api: 11434
-          otel_traces_http: 4318
-          redis_default: 6379
-        llm_cpu_scaler:
-          tags:
-            nine_b: fixture-cpu-small
-      containers:
-        cpu-fixture:
-          ip: 127.0.0.1
-          tags: [fixture-cpu-small]
-    bao_local_llm_secrets: {}
-    ai_default_model: "{{ llm_router_primary_model }}"
-    llm_large_serving_host: llm-large
-    llm_router_subdomain: pve.example.test
-    llm_router_master_key: sk-test-master
-    llm_router_llm_large_bearer: test-bearer-token
-    ai_orchestration_otel_endpoint: http://otel.example.test:4318
-    ai_router_request_timeout_seconds: 2400
-    ai_stream_read_timeout_seconds: 1800
-    ai_router_retry_after_seconds: 2
-    ai_ingress_response_header_timeout_seconds: 120
-    hermes_brain_model: medium
-    hindsight_retain_model: qwen3-4b
-    hermes_goal_judge_model: judge
-  tasks:
-    - name: Produce the fully credentialed render
-      ansible.builtin.import_tasks: tasks/credentialed_render.yml
-
+  block:
     - name: Every role declaring fallbacks has a rendered router_settings entry
       ansible.builtin.assert:
         quiet: true
@@ -124,7 +83,7 @@
              | map('dict2items') | flatten | map(attribute='key') | list | sort }}
 
     - name: Check every routable name's ladder
-      ansible.builtin.import_tasks: tasks/fallback_completeness_contract.yml
+      ansible.builtin.import_tasks: fallback_completeness_contract.yml
 
     - name: Entries marked ladder false never appear in a fallback ladder
       ansible.builtin.assert:

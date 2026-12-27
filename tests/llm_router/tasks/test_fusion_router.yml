@@ -2,22 +2,13 @@
 # The one contract for the router's complexity router: which row it is, where
 # its tiers and fallbacks lead, and which key may call it.
 - name: Verify the complexity router
-  hosts: localhost
-  gather_facts: false
-  vars_files:
-    - ../../inventory/group_vars/all/02-gpu-accelerator.yml
-    - ladder_keys_fixture.yml
   vars:
-    _role_dir: "{{ router_role_dir }}"
     _entry: "{{ llm_router_auto_router_models | first }}"
     _name: "{{ _entry.client_model_id }}"
     _fallback: >-
       {{ _config.router_settings.fallbacks | selectattr(_name, 'defined')
          | map(attribute=_name) | first | default([]) }}
-  tasks:
-    - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
-
+  block:
     - name: One complexity router renders, with local and subscription tiers
       ansible.builtin.assert:
         quiet: true

@@ -21,7 +21,7 @@
         llm_router_db_host: fixture-router-db
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Include the new target keys in this contract check
       ansible.builtin.set_fact:

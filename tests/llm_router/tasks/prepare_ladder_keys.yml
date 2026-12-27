@@ -33,12 +33,16 @@
   ansible.builtin.set_fact:
     llm_router_chatgpt_auth_file_present: true
 
-- name: Materialize the shared router assertion inputs after enabling the login
-  ansible.builtin.import_tasks: materialize_router_inputs.yml
+- name: Resolve router projections after enabling the login
+  ansible.builtin.import_tasks: materialize_router_roots.yml
 
 - name: Give existing router projection fixtures their trusted caller tier
   ansible.builtin.import_tasks: trust_fixture_callers.yml
   when: not (llm_router_unforced_trust_fixture | default(false) | bool)
+
+- name: Resolve keys for the unmodified caller tiers
+  ansible.builtin.import_tasks: materialize_router_keys.yml
+  when: llm_router_unforced_trust_fixture | default(false) | bool
 
 - name: Materialize the ZDR terminal-rung projection once
   ansible.builtin.set_fact:
@@ -50,12 +54,6 @@
   ansible.builtin.set_fact:
     _active_virtual_keys: "{{ llm_router_virtual_keys }}"
 
-- name: Render the credentialed router contract
-  vars:
-    llm_router_virtual_keys: "{{ _active_virtual_keys }}"
-    llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
-  ansible.builtin.set_fact:
-    _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
     _target_aliases: >-
       {{ ['claude-code', 'codex', 'agy', 'judge', 'recorder', 'hermes-private', 'donna', 'jarvis',
           'zcode', 'opencode', 'qwen-code', 'pepper'] + (_llm_router_hermes_profile_names

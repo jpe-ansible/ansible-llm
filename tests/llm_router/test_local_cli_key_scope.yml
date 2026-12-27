@@ -50,7 +50,7 @@
         llm_router_local_cli_key_enabled: true
 
     - name: Materialize local-cli projections with the fixture secret
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Confirm exactly one local-cli key is materialized
       ansible.builtin.assert:
@@ -103,7 +103,7 @@
              | rejectattr('key', 'equalto', 'local_cli_llm_router_key') | items2dict }}
 
     - name: Re-materialize projections without the local-cli OpenBao secret
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Omit local-cli key when its OpenBao secret is absent
       ansible.builtin.assert:

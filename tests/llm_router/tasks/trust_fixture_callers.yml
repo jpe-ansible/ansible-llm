@@ -17,9 +17,5 @@
       {%- endfor -%}
       {{ ns.callers }}
 
-# The registry include above materialized the key projection before this map
-# existed; refresh it so the trusted callers are what the projection reads.
-- name: Refresh cached router projections after the caller fixture
-  ansible.builtin.include_role:
-    name: jacobpevans.llm_router.llm_router
-    tasks_from: assertion-inputs.yml
+- name: Refresh the keys for the trusted callers
+  ansible.builtin.import_tasks: materialize_router_keys.yml

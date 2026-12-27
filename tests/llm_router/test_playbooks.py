@@ -11,6 +11,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 FIXTURE_ENV = {
+    "ANSIBLE_SHOW_TASK_PATH_ON_FAILURE": "true",
     "LLM_LARGE_BEARER_TOKEN": "placeholder",
     "LLM_ROUTER_MASTER_KEY": "placeholder",
     "PROXMOX_SUBDOMAIN": "pve.example.test",
@@ -28,4 +29,5 @@ def test_playbook(playbook):
         cwd=REPO_ROOT,
         env={**os.environ, **FIXTURE_ENV, "PWD": str(REPO_ROOT)},
     )
-    assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
+    failure = run.stdout.partition("\nPLAY RECAP")[0].rsplit("\nTASK [", 1)[-1]
+    assert run.returncode == 0, failure[:3000] + run.stderr[-2000:]

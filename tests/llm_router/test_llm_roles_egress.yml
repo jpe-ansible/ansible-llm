@@ -220,9 +220,6 @@
           {%- endfor -%}
           {{ ns.entries }}
 
-    - name: Refresh cached router projections after fixture input changes [llm-roles-egress-3]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
     - name: The drift is refused
       block:
         - name: Run the role-map assert
@@ -255,9 +252,6 @@
           {%- set ns.entries = ns.entries + [entry | combine(changes)] -%}
           {%- endfor -%}
           {{ ns.entries }}
-
-    - name: Refresh cached router projections after fixture input changes [llm-roles-egress-4]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     - name: An unmarked disabled map model is refused
       block:

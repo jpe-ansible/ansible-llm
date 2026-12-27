@@ -60,6 +60,9 @@
     - name: Load the role defaults and registry the way the converge does
       ansible.builtin.import_tasks: tasks/parity_setup.yml
 
+    - name: The guard passes anyway, because the exemption holds
+      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
+
     - name: Confirm the fixture really does leave OpenRouter entries unrendered
       # If this stops being true the exemption below is untested — the play
       # would pass because there was nothing to exempt, not because the
@@ -78,14 +81,11 @@
           render nothing, as the egress allowlist intends.
       vars:
         _rendered: >-
-          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
+          {{ _llm_router_parity_config.model_list
              | default([]) | map(attribute='model_name') | unique | list }}
         _unseeded_openrouter: >-
           {{ llm_router_registry_enabled | selectattr('tier', 'equalto', 'openrouter')
              | map(attribute='client_model_id') | list }}
-
-    - name: The guard passes anyway, because the exemption holds
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
 
 - name: The guard stays quiet for tag-derived Hermes agents absent from the registry
   hosts: localhost
@@ -132,6 +132,9 @@
     - name: Load the role defaults and registry the way the converge does
       ansible.builtin.import_tasks: tasks/parity_setup.yml
 
+    - name: The guard passes anyway, because the hermes-agent exemption holds
+      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
+
     - name: Confirm the fixture really does render agents the registry does not own
       # If this stops being true the exemption below is untested — the play
       # would pass because there was nothing to exempt, not because the
@@ -150,11 +153,8 @@
         success_msg: "Both agents render and neither owns a registry entry, as intended."
       vars:
         _rendered: >-
-          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
+          {{ _llm_router_parity_config.model_list
              | default([]) | map(attribute='model_name') | unique | list }}
-
-    - name: The guard passes anyway, because the hermes-agent exemption holds
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
 
 - name: The guard stays quiet for locked-profile agent models absent from the registry
   hosts: localhost
@@ -199,6 +199,9 @@
     - name: Load the role defaults and registry the way the converge does
       ansible.builtin.import_tasks: tasks/parity_setup.yml
 
+    - name: The guard passes anyway, because the locked-profile exemption holds
+      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
+
     - name: Confirm the fixture really does render an agent model the registry does not own
       ansible.builtin.assert:
         quiet: true
@@ -211,8 +214,5 @@
         success_msg: "The locked-profile agent model renders and owns no registry entry."
       vars:
         _rendered: >-
-          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
+          {{ _llm_router_parity_config.model_list
              | default([]) | map(attribute='model_name') | unique | list }}
-
-    - name: The guard passes anyway, because the locked-profile exemption holds
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"

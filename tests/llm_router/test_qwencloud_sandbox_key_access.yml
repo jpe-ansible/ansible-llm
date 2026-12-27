@@ -33,9 +33,9 @@
     - name: Run the router render-time assertions
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert.yml"
 
-    - name: Render and parse the router config
+    - name: Use the parity config and render the environment
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+        _config: "{{ _llm_router_parity_config }}"
         _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Resolve the authoritative sandbox key alias from the role inputs

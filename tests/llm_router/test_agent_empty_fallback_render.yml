@@ -63,7 +63,7 @@
         _llm_router_defer_assertion_materialization: true
 
     - name: Materialize the router inputs from the current fixture values
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-bind role defaults after the fixture inputs are available
       ansible.builtin.include_vars:

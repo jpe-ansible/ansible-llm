@@ -70,7 +70,7 @@
         _llm_router_defer_assertion_materialization: true
 
     - name: Refresh derived router inputs
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the router configuration
       ansible.builtin.set_fact:

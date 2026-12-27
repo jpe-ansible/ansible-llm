@@ -273,7 +273,7 @@
               {{ lookup('template', playbook_dir ~ '/fixtures/model-policy.yml.j2') | from_yaml }}
 
         - name: Refresh cached router projections after adding the fixture entry
-          ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+          ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
         - name: Run the parity guard against the orphaned entry
           ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"

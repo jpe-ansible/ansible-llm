@@ -222,6 +222,8 @@
 
     - name: Preserve GPU-first behavior through capability aliases
       ansible.builtin.import_tasks: tasks/gpu_first_rung_contract.yml
+      vars:
+        _capability_config: "{{ _small_config }}"
 
     - name: Render GPU deployments with hosted_vllm and retain the openai passthrough
       ansible.builtin.assert:

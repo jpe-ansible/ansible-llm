@@ -37,7 +37,7 @@
                         llm_router_small_model}) }}
 
     - name: Refresh cached router projections after fixture input changes [role-alias-disjoint-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Reject a synthetic role and alias collision
       block:
