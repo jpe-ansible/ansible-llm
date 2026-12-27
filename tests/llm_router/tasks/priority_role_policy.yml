@@ -15,11 +15,9 @@
   ansible.builtin.set_fact:
     _llm_router_m_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
 
-- name: Give the large role the server the inventory names
+- name: Apply the large role parameters from inventory
   ansible.builtin.set_fact:
-    llm_router_large_role_params: "{{ (lookup('file', _group_vars) | from_yaml).llm_router_large_role_params }}"
-  vars:
-    _group_vars: "{{ playbook_dir }}/../../inventory/group_vars/llm_router_group.yml"
+    llm_router_large_role_params: "{{ _inventory_router_values.llm_router_large_role_params }}"
 
 - name: Resolve the role deployments with it
   ansible.builtin.set_fact:
@@ -50,11 +48,23 @@
     that:
       - _role_seed.large | map(attribute='provenance.tier') | list == [1, 2]
       - _role_seed.large | map(attribute='params.api_base') | unique == [llm_router_large_role_params.api_base]
-      - _role_seed.large[0].params | combine(llm_router_large_role_params) == _role_seed.large[0].params
+      - llm_router_large_role_params.api_base != llm_router_llm_large_base_url
+      - llm_router_large_role_params.api_base | urlsplit('hostname')
+        == llm_large_serving_host ~ '.' ~ llm_router_apex_domain
+      - _role_seed.large | map(attribute='params.model') | unique == [_expected_model]
+      - _role_seed.large[0].params.timeout == 1800
+      - _role_seed.large[0].params.stream_timeout == 600
+      - _role_seed.large[1].params.timeout == llm_router_tier_2_timeout_seconds
+      - _role_seed.large[1].params.stream_timeout == llm_router_tier_2_timeout_seconds
       - _role_seed.large[0].params.api_key == 'os.environ/LLM_LARGE_BEARER_TOKEN'
       - "'local' in _role_seed.large[0].params.tags"
       - llm_router_fallback_map.large == [llm_router_primary_model]
     fail_msg: "{{ _role_seed.large }} falls back to {{ llm_router_fallback_map.large | default([]) }}"
+  vars:
+    _primary: >-
+      {{ llm_router_registry_enabled
+         | selectattr('client_model_id', 'equalto', llm_router_primary_serving_model) | first }}
+    _expected_model: "{{ _primary.litellm_model_name | default(_primary.provider ~ '/' ~ _primary.upstream_model_id) }}"
 
 - name: Model the DB readback with its provenance and a UI-owned parameter
   ansible.builtin.set_fact:

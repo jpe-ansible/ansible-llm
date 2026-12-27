@@ -148,11 +148,9 @@ llm_router_db_host: >-
 # does not, and expect unknown names to cost gate round-trips again.
 llm_router_large_passthrough_enabled: false
 
-# The large role has a server of its own. When it does not answer, the role falls back to the
-# primary capability, except for keys of tier 2, which get the error. A long prompt takes minutes
-# to its first token, so the role has its own time limits instead of the primary model's.
+# Keep the registry-selected model on the dedicated endpoint. Long prompts need
+# more time to return the first token.
 llm_router_large_role_params:
-  model: openai/mlx-community--DeepSeek-V4.1-Flash-1214-oQ2e-mtp
   api_base: "https://{{ llm_router_llm_large_fqdn }}:11440/v1"
   api_key: os.environ/LLM_LARGE_BEARER_TOKEN
   timeout: 1800
