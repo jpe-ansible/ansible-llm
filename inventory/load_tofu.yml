@@ -48,6 +48,7 @@
           llm_serving_api_group: [llm-fast]
           # The router's configuration names these; no play here changes them.
           crawl4ai_group: [crawl4ai]
+          searxng_group: [searxng]
           freellmapi_group: [freellmapi]
           hermes_agent_group: [hermes-agent]
 

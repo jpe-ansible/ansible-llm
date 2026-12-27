@@ -97,13 +97,13 @@
             mcp_servers: [context7, grep, docs, splunk, vikunja_ro, nautobot, memory, vikunja, zammad]
             mcp_access_groups: [hub-public, hub-homelab-read]
           donna:
-            mcp_servers: [context7, grep, docs, splunk, vikunja_ro]
+            mcp_servers: [context7, grep, docs, splunk, vikunja_ro, crawl4ai]
           jarvis:
             mcp_servers: [context7, grep, docs, splunk, vikunja_ro, nautobot]
           example-public:
             mcp_servers: [context7, grep, docs, splunk, vikunja_ro, nautobot, memory, hindsight, vikunja, zammad]
           pepper:
-            mcp_servers: []
+            mcp_servers: [crawl4ai]
             mcp_access_groups: []
             agents: []
           zcode:

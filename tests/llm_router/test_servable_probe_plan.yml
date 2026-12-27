@@ -105,7 +105,7 @@
           - >-
             _studio_prechecks | map(attribute='model') | sort
             == _studio_models | map(attribute='upstream_model_id') | sort
-          # The tier is admitted only when every model answers, so each one gets time for a cold load.
+          # Each readiness probe allows time for a cold load.
           - _studio_models | rejectattr('first_byte_timeout', 'defined') | list | length == 0
           - _studio_prechecks | map(attribute='first_byte_timeout') | map('int') | unique | list == [60]
         fail_msg: >-
@@ -275,11 +275,11 @@
           {{ llm_router_model_registry | selectattr('route_group', 'defined')
              | map(attribute='route_group') | unique | list }}
 
-- name: Local shared lanes require load-and-serve evidence for every planned model
+- name: Local readiness records load-and-serve evidence per model
   hosts: localhost
   gather_facts: false
   vars:
     _role_dir: "{{ router_role_dir }}"
   tasks:
-    - name: Exercise every local admission case
+    - name: Exercise every local readiness case
       ansible.builtin.include_tasks: tasks/serving_precheck_cases.yml

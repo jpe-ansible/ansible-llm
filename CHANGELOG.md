@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.2...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **llm_router:** let agent keys search the web ([#42](https://github.com/jpe-ansible/ansible-llm/issues/42)) ([33795ec](https://github.com/jpe-ansible/ansible-llm/commit/33795ecfda9b6b4ee075165bf9f266a4b5d736c1))
+
 ## [0.5.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.1...v0.5.2) (2026-12-26)
 
 

@@ -191,7 +191,9 @@
           # The catalog must keep more than the free endpoint under the
           # provider key, so newly declared paid-ZDR rungs remain represented.
           - _openrouter_groups | length > 1
-          - llm_router_d1_auto_initial_group not in _local_groups
+          - _local_groups == [llm_router_d1_auto_initial_group]
+          - _fallback_chain | length > 0
+          - _fallback_chain | difference(_config.model_list | map(attribute='model_name') | list) | length == 0
           - (_config.router_settings.model_group_alias | list) | length > 0
           # hermes-cloud-openrouter (Kimi K2.6) stays dark: its credential is
           # OPENROUTER_HERMES_KEY, absent from this fixture.
