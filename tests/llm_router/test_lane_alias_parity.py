@@ -62,22 +62,23 @@ def test_lane_names_match_shared_contract(tmp_path: Path) -> None:
         )
 
     names_file = tmp_path / "ansible-llm-lane-alias-names.json"
-    exported = subprocess.run(
-        [sys.executable, str(EXPORTER)],
-        cwd=REPO_ROOT,
-        check=False,
-        capture_output=True,
-        text=True,
+    router_names = tmp_path / "servable-aliases.json"
+    subprocess.run(
+        [sys.executable, "scripts/generate_servable_aliases.py", "-o", router_names],
+        cwd=REPO_ROOT, check=True,
     )
-    assert exported.returncode == 0, exported.stderr
-    names_file.write_text(exported.stdout, encoding="utf-8")
+    exported = subprocess.check_output(
+        [sys.executable, EXPORTER], cwd=REPO_ROOT, text=True,
+        env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "tests")},
+    )
+    assert json.loads(exported)["source"] == "ansible-llm"
+    names_file.write_text(exported, encoding="utf-8")
 
     checked = subprocess.run(
-        [sys.executable, checker, "--lanes", lanes, "--names", str(names_file)],
+        [sys.executable, checker, "--lanes", lanes, "--names", names_file, "--router-names", router_names],
         cwd=REPO_ROOT,
         check=False,
         capture_output=True,
         text=True,
     )
     assert checked.returncode == 0, f"{checked.stdout}{checked.stderr}"
-    assert json.loads(names_file.read_text(encoding="utf-8"))["source"] == "ansible-proxmox-ai"
