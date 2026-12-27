@@ -42,7 +42,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from _registry_retype_scan import REPO_ROOT, _Permissive, _literals, registry_values, scan
+from _registry_retype_scan import REPO_ROOT, _Permissive, _literals, names, registry_values, scan
 
 from _collection_files import role_dir
 
@@ -119,8 +119,14 @@ def test_registry_loads_something():
     assert any(kinds == {"upstream"} for kinds in values.values()), "no upstream-only id loaded"
 
 
-def test_projection_zone_carries_no_registry_literal():
-    offenders, _ = scan(REPO_ROOT)
+@pytest.fixture(scope="module")
+def repository_offenders():
+    projection, consumer = scan(REPO_ROOT)
+    return tuple(projection), tuple(consumer)
+
+
+def test_projection_zone_carries_no_registry_literal(repository_offenders):
+    offenders, _ = repository_offenders
     # `default` is an alias, but also Ansible's filter and the name of Hermes' first profile.
     offenders = [found for found in offenders if not found.endswith("spells 'default'")]
     assert not offenders, (
@@ -132,8 +138,8 @@ def test_projection_zone_carries_no_registry_literal():
     )
 
 
-def test_consumer_zone_names_no_upstream_only_id():
-    _, offenders = scan(REPO_ROOT)
+def test_consumer_zone_names_no_upstream_only_id(repository_offenders):
+    _, offenders = repository_offenders
     assert not offenders, (
         "A consumer names a physical upstream id the router exists to hide. Call "
         "the client_model_id or an alias:\n  " + "\n  ".join(offenders)
@@ -175,6 +181,14 @@ def test_the_scan_can_see_a_planted_literal(tmp_path: Path):
         "bare", "expr", "prefixed", "line 3", "line 4",
     ], projection
     assert consumer == ["roles/other/defaults/main.yml [model] spells 'vendor/physical-name'"], consumer
+
+    # A fresh scan must see a registry name substituted for a derived value.
+    source = defaults / "x.yml"
+    literal = '{{ models["provider/org/planted-model"] }}'
+    assert names(literal, "org/planted-model")
+    source.write_text(source.read_text().replace("{{ llm_router_primary_model }}", literal))
+    changed, _ = scan(tmp_path)
+    assert set(changed) - set(projection) == {"roles/llm_router/defaults/main/x.yml [derived] spells 'org/planted-model'"}
 
 
 def test_python_dict_key_is_not_a_retype_but_a_value_still_is(tmp_path: Path):

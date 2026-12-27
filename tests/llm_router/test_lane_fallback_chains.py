@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import yaml
 
-from test_alias_sources import REPO_ROOT, _Permissive
+from _registry_retype_scan import REPO_ROOT, _Permissive
 
 from _collection_files import role_dir
 

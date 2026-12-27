@@ -24,6 +24,11 @@ class _Permissive(yaml.CSafeLoader):
 _Permissive.add_multi_constructor("!", lambda loader, suffix, node: getattr(loader, "construct_" + node.id)(node))
 
 
+def load_yaml_documents(path: Path) -> list[object]:
+    """Load Ansible YAML while preserving support for its custom tags."""
+    return list(yaml.load_all(path.read_text(encoding="utf-8"), Loader=_Permissive))
+
+
 def registry_values(root: Path) -> dict[str, set[str]]:
     """Every registry value -> the kinds it occurs as ({client, upstream, alias})."""
     values: dict[str, set[str]] = {}
@@ -94,13 +99,12 @@ def names(scalar: str, value: str) -> bool:
 
 def _literals(path: Path):
     """(location, string) for every literal in a YAML document or a Python source file."""
-    text = path.read_text(encoding="utf-8")
     if path.suffix != ".py":
-        for doc in yaml.load_all(text, Loader=_Permissive):
+        for doc in load_yaml_documents(path):
             for key_path, scalar in _scalars(doc):
                 yield ".".join(key_path[-3:]), scalar
         return
-    tree = ast.parse(text)
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     docstrings = {n.value for n in ast.walk(tree) if isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)}
     # A dict-literal key is a field name (e.g. the llama_cpp per-model schema's
     # `"embeddings"` boolean flag), never a re-typed registry VALUE — mirrors

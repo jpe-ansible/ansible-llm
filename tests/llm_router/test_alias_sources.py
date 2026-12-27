@@ -24,24 +24,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 from _collection_files import role_dir, source_files
+from _registry_retype_scan import REPO_ROOT, _Permissive, load_yaml_documents
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 SCAN_GLOBS = ("roles/**/*.yml", "playbooks/**/*.yml", "inventory/**/*.yml")
 ALIAS_KEYS = {"stable_aliases", "model_group_alias"}
-
-class _Permissive(yaml.CSafeLoader):
-    """Ansible files carry tags SafeLoader rejects (!vault, !unsafe); keep the node's text."""
-
-
-_Permissive.add_multi_constructor("!", lambda loader, suffix, node: getattr(loader, "construct_" + node.id)(node))
-
-
-def load_yaml_documents(path: Path) -> list[object]:
-    """Load Ansible YAML while preserving support for its custom tags."""
-    return list(yaml.load_all(path.read_text(encoding="utf-8"), Loader=_Permissive))
 
 
 def _projected(value: object) -> bool:
@@ -92,25 +82,16 @@ def _plant(tmp_path: Path, text: str) -> Path:
     return tmp_path
 
 
-def test_planted_stable_alias_fails(tmp_path: Path) -> None:
-    root = _plant(tmp_path, "llm_router_extra:\n  - client_model_id: x\n    stable_aliases: [planted]\n")
-    assert alias_source_problems(root) == [
-        "roles/llm_router/defaults/main/99-planted.yml: `stable_aliases` declares an alias outside llm-models.d/"
-    ]
-
-
-def test_planted_alias_map_fails(tmp_path: Path) -> None:
-    root = _plant(tmp_path, "llm_router_planted_aliases:\n  planted: some-model\n")
-    assert alias_source_problems(root) == [
-        "roles/llm_router/defaults/main/99-planted.yml: `llm_router_planted_aliases` is a literal, not a registry projection"
-    ]
-
-
-def test_planted_literal_role_target_fails(tmp_path: Path) -> None:
-    root = _plant(tmp_path, "llm_router_role_deployments:\n  - role: planted\n    model: some-model\n    fallbacks: []\n")
-    assert alias_source_problems(root) == [
-        "roles/llm_router/defaults/main/99-planted.yml: role `planted` has a literal `model`"
-    ]
+@pytest.mark.parametrize("text, reason", [
+    pytest.param("llm_router_extra:\n  - client_model_id: x\n    stable_aliases: [planted]\n",
+                 "`stable_aliases` declares an alias outside llm-models.d/", id="alias-outside-registry"),
+    pytest.param("llm_router_planted_aliases:\n  planted: some-model\n",
+                 "`llm_router_planted_aliases` is a literal, not a registry projection", id="literal-alias-map"),
+    pytest.param("llm_router_role_deployments:\n  - role: planted\n    model: some-model\n    fallbacks: []\n",
+                 "role `planted` has a literal `model`", id="literal-role-target"),
+])
+def test_rejects_unprojected_aliases_and_targets(tmp_path: Path, text: str, reason: str) -> None:
+    assert alias_source_problems(_plant(tmp_path, text)) == [f"roles/llm_router/defaults/main/99-planted.yml: {reason}"]
 
 
 def test_projected_values_pass(tmp_path: Path) -> None:
