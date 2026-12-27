@@ -14,6 +14,10 @@ from _role_render import defaults_of, render
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 ROUTER = defaults_of("llm_router")
+# The tiers read this list, so it stands here as a list and not as its template.
+ROUTER["llm_router_vikunja_clerk_bot_roles"] = yaml.safe_load(
+    render(ROUTER["llm_router_vikunja_clerk_bot_roles"], {"agent_callers_app_logins": []})
+)
 CALLING_ROLES = ["workstation", "hermes", "pepper", "openhands", "untrusted", "jobs", "inbox"]
 AGENTS = ["clerk", "triage", "nightly", "windows"]
 

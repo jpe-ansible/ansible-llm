@@ -25,6 +25,8 @@
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
         public: true
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Model a live role on a non-Git target, a live role with a stale window, and an absent role
       ansible.builtin.set_fact:

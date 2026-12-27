@@ -27,7 +27,10 @@ systemd_restart_policy_services:
 #     "backend_token_field": "EXAMPLE_MCP_BACKEND_TOKEN",
 #     "inbound_token_field": "EXAMPLE_MCP_INBOUND_TOKEN"}]
 # Each field resolves bao-first from bao_local_llm_secrets, then the controller
-# environment. An item whose credentials resolve empty is omitted until seeded.
+# environment. An item with "inbound_agent": "<agent>" takes that agent's own
+# gateway key as its inbound credential instead of inbound_token_field, and stays
+# off /duet unless it says "duet": true. An item whose credentials resolve empty
+# is omitted until seeded.
 agentgateway_docker_proxied_mcp_targets: >-
   {%- set targets = [] -%}
   {%- set secrets = bao_local_llm_secrets | default({}) -%}
@@ -37,13 +40,17 @@ agentgateway_docker_proxied_mcp_targets: >-
     {%- set backend_env = lookup('env', backend_field) if backend_field else '' -%}
     {%- set inbound_env = lookup('env', inbound_field) if inbound_field else '' -%}
     {%- set backend = secrets.get(backend_field, '') | default(backend_env, true) | trim -%}
-    {%- set inbound = secrets.get(inbound_field, '') | default(inbound_env, true) | trim -%}
+    {%- set inbound = (agentgateway_docker_roster_keys.get(item.inbound_agent, '') if item.inbound_agent is defined
+                       else secrets.get(inbound_field, '') | default(inbound_env, true)) | trim -%}
     {%- if backend | length > 0 and inbound | length > 0 -%}
       {%- set target = {'name': item.get('name'), 'host': item.get('host'),
                         'allowed_tools': item.get('allowed_tools', []),
                         'backend_token': backend, 'inbound_token': inbound} -%}
       {%- if item.backend_token_prefix is defined -%}
         {%- set _ = target.update({'backend_token_prefix': item.backend_token_prefix}) -%}
+      {%- endif -%}
+      {%- if not item.get('duet', item.inbound_agent is not defined) -%}
+        {%- set _ = target.update({'duet': false}) -%}
       {%- endif -%}
       {%- set _ = targets.append(target) -%}
     {%- endif -%}

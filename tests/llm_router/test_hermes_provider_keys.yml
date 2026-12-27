@@ -76,6 +76,8 @@
         _expected_provider_paths:
           - path: ai/mcp/qdrant
             optional: true
+          - path: ai/mcp/homeassistant
+            optional: true
           # OPENROUTER_API_KEY and OPENROUTER_HERMES_KEY are two fields of
           # this one secret — see the note in inventory/group_vars/all/
           - mount: test-external
@@ -143,6 +145,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     - name: Seed only the OpenRouter provider credential
       ansible.builtin.set_fact:
@@ -187,7 +191,9 @@
           # The catalog must keep more than the free endpoint under the
           # provider key, so newly declared paid-ZDR rungs remain represented.
           - _openrouter_groups | length > 1
-          - llm_router_d1_auto_initial_group not in _local_groups
+          - _local_groups == [llm_router_d1_auto_initial_group]
+          - _fallback_chain | length > 0
+          - _fallback_chain | difference(_config.model_list | map(attribute='model_name') | list) | length == 0
           - (_config.router_settings.model_group_alias | list) | length > 0
           # hermes-cloud-openrouter (Kimi K2.6) stays dark: its credential is
           # OPENROUTER_HERMES_KEY, absent from this fixture.

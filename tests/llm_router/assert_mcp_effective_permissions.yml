@@ -117,7 +117,7 @@
       App MCP grant holders={{ _app_mcp_grant_aliases }}, app-agent keys={{ _app_agent_key_aliases }},
       pending={{ llm_router_app_mcp_pending_clerk_route }}.
 
-- name: Scope the Crawl4AI grant to the web-reader key
+- name: Scope the Crawl4AI grant to the web-reader, Donna and Pepper keys
   ansible.builtin.assert:
     quiet: true
     that:
@@ -133,14 +133,15 @@
         _crawl4ai.get('auth_value', '')
         == ('os.environ/LLM_ROUTER_MCP_CRAWL4AI_TOKEN' if llm_router_mcp_crawl4ai_enabled | bool else '')
       - >-
-        _holders | map(attribute='alias') | list
-        == (['hermes-web-reader'] if llm_router_mcp_crawl4ai_enabled | bool else [])
+        _holders | map(attribute='alias') | sort
+        == ['donna'] + (['hermes-web-reader'] if llm_router_mcp_crawl4ai_enabled | bool else []) + ['pepper']
       - >-
         (_profiles | selectattr('alias', 'equalto', 'hermes-web-reader') | first).object_permission.mcp_servers
         == ([llm_router_mcp_crawl4ai_server_id] if llm_router_mcp_crawl4ai_enabled | bool
             else llm_router_mcp_default_object_permission.mcp_servers)
     fail_msg: >-
-      Crawl4AI must register with its flag, serve only md, and be granted to the web-reader key alone;
+      Crawl4AI must register with its flag, serve only md, and be granted to the web-reader,
+      Donna and Pepper keys alone;
       holders={{ _holders | map(attribute='alias') | list }}.
   vars:
     _crawl4ai: "{{ _catalog.get(llm_router_mcp_crawl4ai_server_id, {}) }}"

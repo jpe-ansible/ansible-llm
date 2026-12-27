@@ -240,6 +240,19 @@
              | selectattr('litellm_params.model', 'equalto', item.litellm_model_name)
              | first }}
 
+    - name: Build the virtual keys once with the sandbox fixture
+      vars:
+        bao_apps_secrets:
+          sandbox_agent_router_llm_router_key: fixture-sandbox-agent
+        agent_callers_tiers: [trusted, public, untrusted]
+        agent_callers_default_tier: untrusted
+        ai_callers:
+          sandbox-agent:
+            trust_tier: public
+      ansible.builtin.set_fact:
+        _keys_now: "{{ _llm_router_virtual_keys_source }}"
+      no_log: true
+
     - name: Assert only the public sandbox key reaches the Qwen Cloud aliases
       ansible.builtin.assert:
         quiet: true
@@ -274,5 +287,5 @@
           sandbox-agent:
             trust_tier: public
         _sandbox_key: >-
-          {{ _llm_router_virtual_keys_source
+          {{ _keys_now
              | selectattr('alias', 'equalto', 'sandbox-agent') | first }}

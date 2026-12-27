@@ -1,6 +1,6 @@
 ---
 # Studio rung of the small capability, included after the small route renders.
-- name: Small capability falls through to the probed Studio model route only
+- name: Small capability falls through to the declared large model route only
   ansible.builtin.assert:
     quiet: true
     that:
@@ -55,10 +55,6 @@
          | selectattr('litellm_params.api_base', 'equalto', llm_router_llm_large_base_url)
          | list }}
 
-- name: Keep the Studio route name for the failed-precheck case
-  ansible.builtin.set_fact:
-    _studio_small_route_at_pass: "{{ llm_router_studio_small_fallback_route }}"
-
 - name: Fail the Studio precheck and refresh the route projections
   ansible.builtin.set_fact:
     llm_router_studio_precheck_passed: false
@@ -68,23 +64,11 @@
 
 - name: Render the small capability after the Studio precheck fails
   ansible.builtin.set_fact:
-    _small_no_studio_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+    _small_failed_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
-- name: A failed Studio precheck omits that fallback rung and leaves no cloud route
+- name: A failed precheck preserves the same deployments and local-only fallback chain
   ansible.builtin.assert:
     quiet: true
     that:
-      - llm_router_small_capability_name in _small_no_studio_fallback_map
-      - _small_no_studio_fallback_map[llm_router_small_capability_name] == []
-      - _studio_small_route_at_pass not in _small_no_studio_fallback_map[llm_router_small_capability_name]
-      - _small_no_studio_fallback_map[llm_router_small_capability_name]
-        | intersect(llm_router_external_terminal_rungs) | length == 0
-    fail_msg: >-
-      fallback={{ _small_no_studio_fallback_map.get(llm_router_small_capability_name) }}.
-  vars:
-    _no_studio_fallback_entries: >-
-      {{ _small_no_studio_config.router_settings.fallbacks | default([])
-         | map('dict2items') | flatten | list }}
-    _small_no_studio_fallback_map: >-
-      {{ dict(_no_studio_fallback_entries | map(attribute='key')
-              | zip(_no_studio_fallback_entries | map(attribute='value'))) }}
+      - _small_failed_config.model_list == _small_config.model_list
+      - _small_failed_config.router_settings.fallbacks == _small_config.router_settings.fallbacks

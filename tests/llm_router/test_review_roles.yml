@@ -46,6 +46,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: registry.yml
+      vars:
+        _llm_router_defer_assertion_materialization: true
 
     # include_vars loads the role default (false) as a host fact, which
     # outranks a play var: model a logged-in node with a fact of the same rank.

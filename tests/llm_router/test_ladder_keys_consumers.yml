@@ -28,6 +28,11 @@
         _target_aliases: "{{ _target_aliases + ['claude-llm', 'claude-ocg', 'sandbox-agent'] }}"
         _enabled_target_aliases: "{{ _enabled_target_aliases + ['claude-llm', 'claude-ocg'] }}"
 
+    - name: Build the keys once
+      ansible.builtin.set_fact:
+        _keys_now: "{{ _llm_router_declared_virtual_keys }}"
+      no_log: true
+
     - name: Every consumer is declared once with its table class scope
       ansible.builtin.assert:
         quiet: true
@@ -53,7 +58,7 @@
         success_msg: "Target key scopes, budgets, and fallback access render as declared."
       vars:
         _declared_target_aliases: >-
-          {{ _llm_router_declared_virtual_keys | selectattr('alias', 'in', _target_aliases)
+          {{ _keys_now | selectattr('alias', 'in', _target_aliases)
              | map(attribute='alias') | list }}
         _active_target_aliases: >-
           {{ _active_virtual_keys | selectattr('alias', 'in', _target_aliases)
@@ -65,7 +70,7 @@
           {%- set _all = ['local', 'sub', 'paid-zdr', 'free', 'retains'] -%}
           {%- set _zdr = ['local', 'sub', 'paid-zdr'] -%}
           {%- set ns = namespace(rows=[]) -%}
-          {%- for _key in _llm_router_declared_virtual_keys
+          {%- for _key in _keys_now
                 if _key.alias in _target_aliases -%}
           {%- set _want = _standard if _key.alias in ['claude-code', 'codex', 'agy']
                 else _zdr if _key.alias == 'claude-llm'
@@ -79,13 +84,13 @@
           {%- endfor -%}
           {{ ns.rows }}
         _target_model_mismatches: >-
-          {%- set _claude_llm = _llm_router_declared_virtual_keys
+          {%- set _claude_llm = _keys_now
                 | selectattr('alias', 'equalto', 'claude-llm') | first -%}
           {%- set _claude_ocg_effective = llm_router_virtual_keys
                 | selectattr('alias', 'equalto', 'claude-ocg') | first -%}
-          {%- set _sandbox = _llm_router_declared_virtual_keys
+          {%- set _sandbox = _keys_now
                 | selectattr('alias', 'equalto', 'sandbox-agent') | first -%}
-          {%- set _judge = _llm_router_declared_virtual_keys
+          {%- set _judge = _keys_now
                 | selectattr('alias', 'equalto', 'judge') | first -%}
           {%- set ns = namespace(groups=[]) -%}
           {%- for m in llm_router_opencode_models -%}
@@ -116,14 +121,14 @@
         _target_budget_mismatches: >-
           {%- set ns = namespace(rows=[]) -%}
           {%- for _alias in ['claude-llm', 'sandbox-agent'] -%}
-          {%- set _key = _llm_router_declared_virtual_keys
+          {%- set _key = _keys_now
                 | selectattr('alias', 'equalto', _alias) | first -%}
           {%- if _key.daily_budget | float != _llm_router_agent_key_daily_budget | float
                 or _key.daily_budget | float <= 0 -%}
           {%- set ns.rows = ns.rows + [_alias] -%}
           {%- endif -%}
           {%- endfor -%}
-          {%- set _claude_ocg = _llm_router_declared_virtual_keys
+          {%- set _claude_ocg = _keys_now
                 | selectattr('alias', 'equalto', 'claude-ocg') | first -%}
           {%- if _claude_ocg.daily_budget is defined -%}
           {%- set ns.rows = ns.rows + ['claude-ocg'] -%}
