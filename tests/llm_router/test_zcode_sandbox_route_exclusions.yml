@@ -40,11 +40,7 @@
       no_log: true
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Select the vLLM-off render
       ansible.builtin.set_fact:

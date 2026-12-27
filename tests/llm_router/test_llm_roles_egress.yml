@@ -45,9 +45,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Load the fabric model registry and role map the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: The shipped chains and registry pass both asserts
       ansible.builtin.include_tasks: "{{ _role_dir }}/tasks/{{ item }}"

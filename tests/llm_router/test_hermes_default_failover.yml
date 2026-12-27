@@ -58,9 +58,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Load Hermes' operating-profile list
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"

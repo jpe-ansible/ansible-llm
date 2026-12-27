@@ -29,12 +29,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Select a cloud retaining deployment for the tag-sync fixture
       ansible.builtin.set_fact:

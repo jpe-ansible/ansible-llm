@@ -59,11 +59,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     # include_vars binds the role default (false) as a host fact; model a
     # logged-in node the same way so the subscription rung renders.

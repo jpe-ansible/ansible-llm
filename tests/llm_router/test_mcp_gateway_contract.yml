@@ -60,9 +60,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry and role projections used by the key defaults
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Evaluate the production Hermes profile key projection
       ansible.builtin.set_fact:

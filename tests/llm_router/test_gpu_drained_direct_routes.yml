@@ -51,12 +51,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the same model and key catalogs as the router
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Drain GPU profiles and disable the vLLM direct endpoint
       ansible.builtin.set_fact:

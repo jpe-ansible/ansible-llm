@@ -83,9 +83,7 @@
           vars; a missing or hand-listed mapping could send another gateway's key.
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     # The gate that keeps a dead model out of every consumer's dropdown.
     # Runs BEFORE any gateway key is seeded: with them seeded this could not fail.

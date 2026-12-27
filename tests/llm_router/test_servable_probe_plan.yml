@@ -45,9 +45,7 @@
     # dir derives from role_path, so a hand-rolled path would keep this test
     # green while the converge's own lookup was broken.
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Every planned probe names an endpoint and at least one registered id
       ansible.builtin.assert:

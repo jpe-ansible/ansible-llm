@@ -36,12 +36,7 @@
         dir: "{{ _role_defaults_dir }}"
 
     - name: Load the same registry and role map as the router converge
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Validate Hermes cloud class and rank fields from the loaded registry
       ansible.builtin.import_tasks: >-

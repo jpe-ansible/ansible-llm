@@ -36,9 +36,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load registry projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Local proxy and app keys expose all capabilities without cloud names
       ansible.builtin.assert:

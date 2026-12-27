@@ -1,0 +1,20 @@
+---
+# Standalone ansible-playbook runs load the same registry as the pytest fixture.
+- name: Project the offline registry when running this play directly
+  ansible.builtin.include_role:
+    name: jacobpevans.llm_router.llm_router
+    tasks_from: registry.yml
+  vars:
+    _llm_router_defer_assertion_materialization: true
+  when: _router_test_registry is not defined or not llm_router_llm_vllm_enabled | bool
+
+# Host facts are local to the playbook and can be changed by its refusal cases.
+- name: Load the standard registry without carrying over another playbook's facts
+  ansible.builtin.set_fact:
+    llm_router_model_registry: "{{ _router_test_registry.llm_router_model_registry }}"
+    llm_router_catalog_concurrency_by_id: "{{ _router_test_registry.llm_router_catalog_concurrency_by_id }}"
+    llm_router_key_catalog_facts: "{{ _router_test_registry.llm_router_key_catalog_facts }}"
+    llm_model_trial_policy_data: "{{ _router_test_registry.llm_model_trial_policy_data }}"
+    llm_model_catalog_models: "{{ _router_test_registry.llm_model_catalog_models }}"
+    llm_roles: "{{ _router_test_registry.llm_roles }}"
+  when: _router_test_registry is defined and llm_router_llm_vllm_enabled | bool

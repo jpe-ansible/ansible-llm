@@ -62,9 +62,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Add the test-only OpenCode Responses entry before rendering
       ansible.builtin.include_tasks: tasks/opencode_responses_fixture.yml

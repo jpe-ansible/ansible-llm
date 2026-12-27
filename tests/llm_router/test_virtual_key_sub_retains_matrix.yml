@@ -30,9 +30,7 @@
       no_log: true
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Give the policy fixtures their trusted caller tiers
       ansible.builtin.import_tasks: tasks/trust_fixture_callers.yml
