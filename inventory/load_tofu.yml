@@ -49,6 +49,7 @@
           # The router's configuration names these; no play here changes them.
           crawl4ai_group: [crawl4ai]
           freellmapi_group: [freellmapi]
+          next_ai_drawio_group: [next-ai-drawio]
           hermes_agent_group: [hermes-agent]
 
     - name: Add the groups and values that depend on the serving engine
