@@ -12,18 +12,24 @@ GROUP_VARS = Path(__file__).resolve().parents[1] / "inventory/group_vars"
 GROUP_VARS_ALL = GROUP_VARS / "all"
 
 
-@cache
-def _declared_file(path: Path) -> dict:
-    return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {}
+def _read_vars(paths) -> dict:
+    values = {}
+    for path in paths:
+        values.update(yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.CSafeLoader) or {})
+    return values
 
 
 @cache
-def _declared(directory: Path) -> dict:
-    return {key: value for path in sorted(directory.glob("*.yml")) for key, value in _declared_file(path).items()}
+def _inventory(group: str | None = None) -> dict:
+    if group is None:
+        return _read_vars(sorted(GROUP_VARS_ALL.glob("*.yml")))
+    return _read_vars([GROUP_VARS / f"{group}.yml"])
 
 
 def load_group_vars_all(group_vars_dir: Path | None = None) -> dict:
-    return deepcopy(_declared(GROUP_VARS_ALL if group_vars_dir is None else group_vars_dir))
+    if group_vars_dir is not None:
+        return _read_vars(sorted(group_vars_dir.glob("*.yml")))
+    return deepcopy(_inventory())
 
 
 def group_var(name: str, group: str | None = None):
@@ -34,7 +40,7 @@ def group_var(name: str, group: str | None = None):
     """
     values = load_group_vars_all()
     if group is not None:
-        values.update(deepcopy(_declared_file(GROUP_VARS / f"{group}.yml")))
+        values.update(deepcopy(_inventory(group)))
     value = values[name]
     if isinstance(value, str) and "{{" in value:
         env = jinja2.nativetypes.NativeEnvironment(undefined=jinja2.StrictUndefined)
