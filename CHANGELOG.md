@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.0...v0.6.1) (2026-12-27)
+
+
+### Performance Improvements
+
+* **ci:** reuse verified checks on identical content ([#47](https://github.com/jpe-ansible/ansible-llm/issues/47)) ([2648618](https://github.com/jpe-ansible/ansible-llm/commit/26486186ad0f041c748beb0327541a2d4059dbb2))
+
 ## [0.6.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.2...v0.6.0) (2026-12-27)
 
 
