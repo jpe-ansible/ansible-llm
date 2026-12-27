@@ -33,9 +33,8 @@
     - name: Run the router render-time assertions
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert.yml"
 
-    - name: Render and parse the router config
+    - name: Render the environment alongside the config checked by the role
       ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _environment: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
 
     - name: Resolve the authoritative sandbox key alias from the role inputs

@@ -22,9 +22,6 @@
           }) }}
       no_log: true
 
-    - name: Refresh the router projections with legacy key values
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
     - name: Reject roster agents with no router key value
       vars:
         ai_agents:
@@ -58,18 +55,13 @@
         ai_agent_owner: {}
         openbao_secrets_by_domain: {}
       block:
-        - name: Refresh the router projections for the empty roster
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
-
         - name: Materialize the empty roster
           ansible.builtin.set_fact:
             _empty_agent_keys: "{{ _llm_router_agent_keys }}"
 
         - name: Render the empty-roster key projection once
           ansible.builtin.set_fact:
-            _empty_virtual_keys: "{{ llm_router_virtual_keys }}"
+            _empty_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
           vars:
             _llm_router_agent_keys: "{{ _empty_agent_keys }}"
           no_log: true
@@ -151,22 +143,12 @@
                    'example-all': {'trust_tier': _llm_router_trusted_caller_tiers | first}
                  }) }}
 
-        - name: Refresh the router projections for the ownership fixture
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
-
         - name: Give the workstation fixture a hub server
           ansible.builtin.set_fact:
             _llm_router_workstation_virtual_keys: >-
               {{ _llm_router_workstation_virtual_keys
                  | map('combine', {'object_permission': {'mcp_servers': ['splunk']}}, recursive=true)
                  | list }}
-
-        - name: Refresh the router projections after adding the workstation server
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
 
         - name: Materialize the roster keys
           ansible.builtin.set_fact:
@@ -175,7 +157,7 @@
 
         - name: Render the roster key projection once
           ansible.builtin.set_fact:
-            _roster_virtual_keys: "{{ llm_router_virtual_keys }}"
+            _roster_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
           vars:
             _llm_router_agent_keys: "{{ _roster_agent_keys }}"
           no_log: true

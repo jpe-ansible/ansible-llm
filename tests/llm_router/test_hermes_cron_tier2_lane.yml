@@ -1,10 +1,6 @@
 ---
 # The Hermes cron fleet's tier-2 local lane (roles/llm_router
-# defaults/main/56d-priority-tiers.yml). Split out of
-# test_auto_router_deployment_tags.yml to keep that file under the CI
-# per-file token budget; that playbook imports this one, so the Router
-# contract shard runs both. The fixture setup mirrors the importing
-# playbook's because this one renders the same fully credentialed config.
+# defaults/main/56d-priority-tiers.yml). Pytest collects this playbook directly.
 # The key projection is set_fact-cached by assertion-inputs.yml, so the
 # profile load and the key seeding must precede the LAST materialization —
 # a render fixture that materializes before them reads a cached

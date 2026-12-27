@@ -39,17 +39,6 @@
     - name: Produce the fully credentialed render
       ansible.builtin.import_tasks: tasks/credentialed_render.yml
 
-    - name: Model a logged-in node for the subscription segment golden
-      ansible.builtin.set_fact:
-        llm_router_chatgpt_auth_file_present: true
-
-    - name: Re-evaluate cloud projections with the login present
-      ansible.builtin.include_vars:
-        file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
-
-    - name: Materialize router inputs for the logged-in cloud fixture
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
-
     - name: Capture Hermes cloud route-group membership and ordering
       ansible.builtin.set_fact:
         _hermes_cloud_route_groups_json: >-
@@ -144,14 +133,6 @@
     - name: Select the offline pinned price-map fixture without a ChatGPT login
       ansible.builtin.set_fact:
         llm_router_price_map_rates_file: "{{ playbook_dir }}/fixtures/model_prices_needed_rows.json"
-        llm_router_chatgpt_auth_file_present: false
-
-    - name: Re-evaluate Hermes cloud deployments without the fixture login
-      ansible.builtin.include_vars:
-        file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
-
-    - name: Materialize router inputs for the offline price fixture
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Resolve fixture accounting rates with the real controller task
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/price-map-rates.yml"

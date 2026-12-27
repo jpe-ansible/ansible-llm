@@ -214,15 +214,10 @@
           {{ openbao_secrets_by_domain | combine({'app-agent-vikunja-read': {}}) }}
       no_log: true
 
-    - name: Refresh key and server projections after the read app token disappears
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
-
     - name: Materialize the fail-closed key and generated server without its app token
       ansible.builtin.set_fact:
         _app_agent_missing_token_key: >-
-          {{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'vikunja-read') | first }}
+          {{ _llm_router_virtual_keys_source | selectattr('alias', 'equalto', 'vikunja-read') | first }}
         _app_agent_missing_token_servers: >-
           {{ lookup('ansible.builtin.template', _role_dir ~ '/templates/mcp-servers.yaml.j2')
              | from_yaml }}
