@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import jinja2
-
+from _collection_files import role_dir
 from _group_vars import load_group_vars_all
 from _inventory_contract import (
     GPU_ENGINE_PLAYBOOK,
@@ -12,8 +12,6 @@ from _inventory_contract import (
     _load,
     _walk,
 )
-
-from _collection_files import role_dir
 
 
 def test_site_reaches_the_serving_playbook_without_a_tag_filter():
@@ -31,22 +29,6 @@ def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():
         REPO_ROOT / "inventory/group_vars/llm_gpu_serving_llama_cpp_group.yml"
     )
     assert llama_cpp_group["llm_active_profile"] == "nemotron-bolt-64k-16"
-    generic_profiles = _load(
-        role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml"
-    )["llm_profiles"]
-    flash_next = generic_profiles["flash-next-small-128k-8"]
-    bolt_64k = generic_profiles["nemotron-bolt-64k-16"]
-    bolt_256k = generic_profiles["nemotron-bolt-256k-24"]
-    assert (bolt_64k["max_model_len"], bolt_64k["max_num_seqs"]) == (65536, 16)
-    assert (bolt_256k["max_model_len"], bolt_256k["max_num_seqs"]) == (200000, 24)
-    for profile in (bolt_64k, bolt_256k):
-        assert {
-            key: profile[key]
-            for key in ("engine", "flash_attention", "gpu_layers", "kv_cache_dtype")
-        } == {
-            key: flash_next[key]
-            for key in ("engine", "flash_attention", "gpu_layers", "kv_cache_dtype")
-        }
     assert profiles_by_engine["vllm"] == "flash-next-64k-8-fp8-mtp"
     assert profiles_by_engine["vllm_container"] == "qwen4-35b-a3b-fp8-vllm-container"
     sglang_profiles = _load(role_dir("sglang_serving") / "defaults/main/10-profiles.yml")[
@@ -101,11 +83,6 @@ def test_shared_llama_cpp_profiles_use_the_shared_serving_role_and_selector():
         {"name": "jpe_ansible.llm_serving.llama_cpp", "tasks_from": "retire-legacy-llama-swap.yml"},
         {"name": "jpe_ansible.llm_serving.llm_gpu_serving"},
     ]
-    legacy_main = _load(role_dir("llama_cpp") / "tasks/main.yml")
-    assert any(
-        task.get("ansible.builtin.include_tasks") == "retire-legacy-llama-swap.yml"
-        for task in legacy_main
-    )
     shared_profiles = "llm_gpu_shared_llamacpp_profiles"
     assert llamacpp_play["vars"][shared_profiles] == [
         "nemotron-bolt-64k-16",

@@ -1,0 +1,5 @@
+---
+- name: Resolve virtual keys from the current caller and grant inputs
+  ansible.builtin.set_fact:
+    _llm_router_m_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
+  no_log: true

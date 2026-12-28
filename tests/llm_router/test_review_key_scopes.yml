@@ -43,11 +43,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Load registry projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Materialize the shared router assertion inputs
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assertion-inputs.yml"

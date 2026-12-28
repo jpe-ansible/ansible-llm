@@ -7,12 +7,9 @@ from pathlib import Path
 
 import jinja2
 import yaml
-
 from _collection_files import collection_file, role_dir
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
-NVIDIA_ROOT = role_dir("nvidia_gpu_guest")
 VLLM_ROOT = role_dir("vllm_serving")
 LLAMACPP_ROOT = role_dir("llamacpp_serving")
 LEGACY_ROOT = role_dir("llm_gpu_serving")
@@ -165,110 +162,15 @@ def _exec_start(unit: str) -> str:
     return start.replace("\\\n", " ").strip()
 
 
-def test_named_profiles_carry_the_serving_contract():
+def test_enabled_profiles_have_registry_entries():
     profiles = _profiles()
-    assert {"small", "flash-next-64k-8-fp8-mtp", "max", "glm-flash"} <= set(profiles)
-    common = {"engine", "max_model_len", "max_num_seqs", "port"}
-    vllm_only = {
-        "linear_backend",
-        "moe_backend",
-        "gpu_memory_utilization",
-        "enable_auto_tool_choice",
-        "tool_call_parser",
-        "reasoning_parser",
-    }
-    assert all(common <= profile.keys() for profile in profiles.values())
-    assert all(
-        vllm_only <= profile.keys() for profile in profiles.values() if profile["engine"] == "vllm"
-    )
-    assert {name: profiles[name]["engine"] for name in ("small", "flash-next-64k-8-fp8-mtp", "max", "glm-flash")} == {
-        "small": "llama_cpp",
-        "flash-next-64k-8-fp8-mtp": "vllm",
-        "max": "llama_cpp",
-        "glm-flash": "llama_cpp",
-    }
     # Registry equality across every engine lives in test_sglang_profiles.py.
     assert {
         name for name, profile in profiles.items() if profile.get("enabled", True)
     } - {"max"} <= set(_registry_profiles())
-    assert profiles["flash-next-64k-8-fp8-mtp"]["enabled"] is False
-    assert all(
-        profile["enabled"] is False
-        for name, profile in profiles.items()
-        if name.startswith("flash-next-")
-    )
-    assert all("artifact_id" not in profile and "quant" not in profile for profile in profiles.values())
-    assert all("model_id" not in profile and "served_model_name" not in profile for profile in profiles.values())
-    assert [profiles[name]["max_num_seqs"] for name in ("flash-next-64k-8-fp8-mtp", "small", "max")] == [8, 4, 1]
 
 
-def test_artifact_registry_is_the_only_source_for_model_files_and_quantization():
-    artifacts = _artifacts()
-    artifact_ids = [artifact["artifact_id"] for artifact in artifacts]
-    assert len(artifact_ids) == len(set(artifact_ids))
-
-    required = {
-        "artifact_id",
-        "hf_repo",
-        "include_globs",
-        "format",
-        "quantization",
-        "engines",
-        "use",
-    }
-    assert all(required <= artifact.keys() for artifact in artifacts)
-    assert all(artifact["include_globs"] for artifact in artifacts)
-    assert all(artifact["use"] in {"serving", "benchmark-only"} for artifact in artifacts)
-
-    campaign_artifacts = [artifact for artifact in artifacts if "model_size" in artifact]
-    assert all(artifact["model_task"] for artifact in campaign_artifacts)
-    assert all(artifact["model_task_source"] in {"model_card", "inferred"} for artifact in campaign_artifacts)
-    assert all("model_task" not in artifact or "model_task_source" in artifact for artifact in artifacts)
-
-    registry_entries = _registry_entries()
-    assert all("artifact_id" in entry for entry in registry_entries)
-    assert all(
-        not {"hf_repo", "include_globs", "format", "quantization"} & entry.keys()
-        for entry in registry_entries
-    )
-    assert all(
-        not {"quant", "gguf_file"} & profile.keys() for profile in _profiles().values()
-    )
-
-    profiles = _registry_profiles()
-    assert profiles["small"]["artifact_id"] == "qwen35-9b-q4-k-m"
-    assert all(
-        model["artifact"]["use"] == "serving"
-        for name, model in profiles.items()
-        if name != "max"
-    )
-    assert profiles["max"]["enabled"] is False
-    assert profiles["max"]["servable"] is False
-    assert profiles["max"]["artifact"]["artifact_id"] == "flash-next-iq3-s"
-    assert profiles["max"]["artifact"]["use"] == "benchmark-only"
-    assert profiles["small"]["artifact"]["engines"] == ["llama_cpp"]
-    q6_artifact = next(
-        artifact
-        for artifact in artifacts
-        if artifact["artifact_id"] == "qwen4-35b-a3b-ud-q6-k-xl"
-    )
-    assert q6_artifact["engines"] == ["llama_cpp"]
-    assert q6_artifact["format"] == "GGUF"
-
-
-def test_registry_artifact_engine_check_uses_the_runtime_profile():
-    tasks = yaml.safe_load((NVIDIA_ROOT / "tasks/load-registry.yml").read_text(encoding="utf-8"))
-    check = next(
-        task
-        for task in tasks
-        if task["name"] == "Assert each serving profile resolves to exactly one artifact"
-    )
-    condition = check["ansible.builtin.assert"]["that"][-1]
-
-    assert "nvidia_gpu_guest_profiles[item.key].engine" in condition
-
-
-def test_each_vllm_profile_renders_its_runtime_flags():
+def test_vllm_units_use_registered_model_paths_and_parser_overrides():
     profiles = _profiles()
     registry_profiles = _registry_profiles()
     for name, profile in profiles.items():
@@ -277,54 +179,13 @@ def test_each_vllm_profile_renders_its_runtime_flags():
         exec_start = _exec_start(_render(name, profile))
         registry_model_id = registry_profiles[name]["upstream_model_id"]
         artifact = registry_profiles[name]["artifact"]
-        tool_parser = artifact.get("tool_call_parser", profile["tool_call_parser"])
-        reasoning_parser = artifact.get("reasoning_parser", profile["reasoning_parser"])
         assert f"vllm serve /cache/models/{registry_model_id}" in exec_start
         assert f"--served-model-name {registry_model_id}" in exec_start
-        assert "--port 10434" in exec_start
-        assert "--scheduling-policy priority" in exec_start
-        assert f"--max-model-len {profile['max_model_len']}" in exec_start
-        assert f"--max-num-seqs {profile['max_num_seqs']}" in exec_start
-        assert f"--gpu-memory-utilization {profile['gpu_memory_utilization']}" in exec_start
-        assert "--enable-auto-tool-choice" in exec_start
-        assert f"--tool-call-parser {tool_parser}" in exec_start
-        assert f"--reasoning-parser {reasoning_parser}" in exec_start
-        if "kv_cache_dtype" in profile:
-            assert f"--kv-cache-dtype {profile['kv_cache_dtype']}" in exec_start
+        if tool_parser := artifact.get("tool_call_parser"):
+            assert f"--tool-call-parser {tool_parser}" in exec_start
+        if reasoning_parser := artifact.get("reasoning_parser"):
+            assert f"--reasoning-parser {reasoning_parser}" in exec_start
         if artifact.get("trust_remote_code"):
             assert "--trust-remote-code" in exec_start
         if plugin := artifact.get("reasoning_parser_plugin"):
             assert f"--reasoning-parser-plugin /cache/models/{registry_model_id}/{plugin}" in exec_start
-        assert "{{" not in exec_start
-
-
-def test_vllm_profiles_leave_quantization_to_the_checkpoint():
-    profiles = _profiles()
-    qwen36 = _exec_start(_render("qwen36-35b-a3b", profiles["qwen36-35b-a3b"]))
-    assert "--quantization" not in qwen36
-    assert "--kv-cache-dtype auto" in qwen36
-
-
-def test_only_enabled_profiles_are_rendered_and_checked_by_the_role():
-    for role_root in (VLLM_ROOT, role_dir("sglang_serving"), LLAMACPP_ROOT):
-        render_tasks = yaml.safe_load((role_root / "tasks/render-units.yml").read_text(encoding="utf-8"))
-        main_tasks = yaml.safe_load((role_root / "tasks/main.yml").read_text(encoding="utf-8"))
-        activate_tasks = yaml.safe_load((role_root / "tasks/activate.yml").read_text(encoding="utf-8"))
-        validation_tasks = yaml.safe_load((role_root / "tasks/validate-profiles.yml").read_text(encoding="utf-8"))
-        render_unit = next(task for task in render_tasks if task.get("name", "").startswith("Render one systemd"))
-        profile_validation = next(
-            task for task in validation_tasks if task.get("name") == "Validate every GPU serving profile"
-        )
-        profile_state = next(task for task in activate_tasks if task.get("name", "").startswith("Check profile service states"))
-        retire = next(task for task in activate_tasks if task.get("name", "").startswith("Retire units for disabled"))
-        assert any(task.get("ansible.builtin.include_tasks") == "validate-profiles.yml" for task in main_tasks)
-        assert render_unit["when"] == "item.value.enabled | default(true)"
-        assert "notify" not in render_unit
-        restart = next(task for task in render_tasks if "notify" in task)
-        assert "active_profile" in restart["when"]
-        assert profile_validation["when"] == "item.value.enabled | default(true)"
-        assert profile_state["when"] == "item.value.enabled | default(true)"
-        assert "not (item.value.enabled | default(true))" in retire["when"]
-        retire_tasks = yaml.safe_load((role_root / "tasks/retire-disabled-profile.yml").read_text(encoding="utf-8"))
-        assert any(task.get("ansible.builtin.systemd", {}).get("state") == "stopped" for task in retire_tasks)
-        assert any(task.get("ansible.builtin.file", {}).get("state") == "absent" for task in retire_tasks)

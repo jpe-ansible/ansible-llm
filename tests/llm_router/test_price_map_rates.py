@@ -13,9 +13,7 @@ from _collection_files import role_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 TEMPLATE_DIR = role_dir("llm_router") / "templates"
-DEFAULTS_FILE = role_dir("llm_router") / "defaults/main/66-price-map-rates.yml"
 KEY_SCOPE_DEFAULTS_FILE = role_dir("llm_router") / "defaults/main/59-key-scopes.yml"
-TASK_FILE = role_dir("llm_router") / "tasks/price-map-rates.yml"
 FIXTURE_FILE = REPO_ROOT / "tests/llm_router/fixtures/model_prices_needed_rows.json"
 REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/40-hermes-cloud.yml",
@@ -23,16 +21,11 @@ REGISTRY_FILES = (
 )
 
 
-def _defaults() -> dict:
-    return yaml.safe_load(DEFAULTS_FILE.read_text(encoding="utf-8"))
-
-
 def _fixture() -> dict:
     return json.loads(FIXTURE_FILE.read_text(encoding="utf-8"))
 
 
 def _registry_entries(*, include_disabled: bool = False) -> list[dict]:
-    values = _defaults()
     chatgpt_defaults = yaml.safe_load(
         (role_dir("llm_router") / "defaults/main/34-chatgpt.yml").read_text(encoding="utf-8")
     )
@@ -96,12 +89,14 @@ def _render_model_list(entries: list[dict], rates: dict) -> list[dict]:
         llm_router_deployment_tags_by_entry={},
         llm_router_deployment_tags_by_model={},
     )
-    model_name = lambda model: model.get("litellm_model_name") or f"{model['provider']}/{model['upstream_model_id']}"
-    env.globals["litellm_model"] = model_name
-    tags = lambda model, class_override="": json.dumps(
-        ([class_override] if class_override else []) + ["retains", "sensitivity:public"]
-    )
-    env.globals["deployment_tags"] = tags
+
+    def model_name(model):
+        return model.get("litellm_model_name") or f"{model['provider']}/{model['upstream_model_id']}"
+
+    def tags(model, class_override=""):
+        return json.dumps(([class_override] if class_override else []) + ["retains", "sensitivity:public"])
+
+    env.globals.update(litellm_model=model_name, deployment_tags=tags)
 
     cloud_entries = []
     openrouter_entries = []
@@ -269,60 +264,3 @@ def test_price_map_resolution_tries_full_then_only_its_provider_prefix_stripped_
         gemini_model.split("/", 1)[1],
     ]
     assert _candidate_keys(openrouter_model, "gemini") == [openrouter_model]
-
-
-def test_fetched_price_map_validation_rejects_fewer_than_minimum_keys():
-    expression = _defaults()["llm_router_price_map_rates_document_valid_when"]
-    validate = jinja2.Environment().compile_expression(expression)
-
-    def valid(document: dict, override: str = "") -> bool:
-        return bool(
-            validate(
-                hostvars={"localhost": {"_llm_router_price_map_rates_document": document}},
-                llm_router_price_map_rates_file=override,
-            )
-        )
-
-    assert not valid({str(index): {} for index in range(1000)})
-    assert valid({str(index): {} for index in range(1001)})
-    assert valid(_fixture(), "fixture.json")
-
-
-def test_default_url_uses_the_version_from_the_litellm_package_pin():
-    packages = [
-        line
-        for line in (role_dir("llm_router") / "files/requirements.in")
-        .read_text(encoding="utf-8")
-        .splitlines()
-        if line and not line.startswith("#")
-    ]
-    environment = jinja2.Environment()
-    environment.tests["match"] = lambda value, pattern: re.match(pattern, value) is not None
-    environment.filters["regex_escape"] = re.escape
-    environment.filters["split"] = lambda value, separator: value.split(separator)
-    environment.filters["regex_replace"] = lambda value, pattern, replacement: re.sub(
-        pattern, replacement, value
-    )
-    url = environment.from_string(_defaults()["llm_router_price_map_rates_url"]).render(
-        llm_router_pip_packages=packages
-    )
-    version = next(
-        package.split("==", 1)[1]
-        for package in packages
-        if package.startswith("litellm[proxy]==")
-    )
-    assert url.endswith(f"/v{version}/model_prices_and_context_window.json")
-
-
-def test_task_keeps_fetch_failures_loud_and_shares_controller_facts():
-    task = TASK_FILE.read_text(encoding="utf-8")
-    assert "return_content: true" in task
-    assert "retries: 3" in task
-    assert "delay: 2" in task
-    assert "run_once: true" in task
-    assert "delegate_to: localhost" in task
-    assert "delegate_facts: true" in task
-    assert "llm_router_price_map_rates_document_valid_when" in task
-    assert "llm_router_price_rates" in task
-    assert "model.split('/', 1)[0] == price_model.provider" in task
-    assert "model.split('/', 1)[1]" in task

@@ -67,11 +67,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Set vLLM availability from the enabled registry without making a request
       ansible.builtin.set_fact:
@@ -84,7 +80,7 @@
     # falling back to the raw context_window (the no-inventory fallback that
     # unit tests with no llm_vllm_group host would otherwise hit).
     - name: Refresh cached router projections after fixture input changes [local-nonstreaming-timeout-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Model an inventoried vLLM serving host with a measured prefill rate
       ansible.builtin.add_host:

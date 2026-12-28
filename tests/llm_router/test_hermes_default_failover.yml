@@ -58,9 +58,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Load Hermes' operating-profile list
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"
@@ -69,11 +67,6 @@
 
     - name: Run the role's render-time assertions
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert.yml"
-
-    - name: Render and parse the real proxy config
-      ansible.builtin.set_fact:
-        _config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
 
     - name: The primary capability falls back only through local rendered groups
       ansible.builtin.assert:
@@ -125,6 +118,7 @@
           cloud={{ _cloud_models }}.
         success_msg: "The primary capability stays on its local chain without provider credentials."
       vars:
+        _config: "{{ _llm_router_parity_config }}"
         _cloud_models: >-
           {{ _config.model_list
              | selectattr('model_name', 'match', '^hermes-cloud-') | list }}

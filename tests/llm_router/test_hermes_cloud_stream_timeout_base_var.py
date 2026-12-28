@@ -22,11 +22,8 @@ def _codex_subscription_entries() -> list[dict]:
     return matches
 
 
-def test_registry_file_exists():
-    assert REGISTRY_FILE.is_file(), REGISTRY_FILE
-
-
 def test_codex_subscription_timeout_is_not_duplicated_in_the_router_registry():
+    assert REGISTRY_FILE.is_file(), REGISTRY_FILE
     for entry in _codex_subscription_entries():
         assert "stream_timeout" not in entry
         assert "request_timeout" not in entry

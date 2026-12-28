@@ -1,0 +1,93 @@
+---
+- name: Verify every non-local chain member's own fallback entry continues the SAME chain, never local
+  block:
+    - name: The chain is non-empty, or every assertion below passes over nothing
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _non_local_chain | length > 1
+      vars:
+        _non_local_chain: >-
+          {{ llm_router_hermes_default_fallback_chain
+             | reject('match', '^hermes-local') | list }}
+
+    - name: Every non-local chain member's rendered entry equals the chain's own tail after itself, never local
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _members_missing_a_key | length == 0
+          - _members_pointed_at_local | length == 0
+          - _members_with_wrong_tail | length == 0
+        fail_msg: >-
+          Members with no fallbacks key at all (silently terminal on 429):
+          {{ _members_missing_a_key }}. Members whose own entry still
+          contains a local rung or the primary (litellm's nested fallback
+          will re-hit the exact cap the caller escalated past):
+          {{ _members_pointed_at_local }}. Members whose entry does not
+          equal the chain's own tail after themselves:
+          {{ _members_with_wrong_tail }}. Fix:
+          llm_router_hermes_own_fallback_by_group (58-review-roles.yml) and
+          config.yaml.j2's per-group loop.
+        success_msg: >-
+          All {{ _non_local_chain | length }} non-local chain members
+          ({{ _non_local_chain | join(' -> ') }}) own a fallback entry that
+          continues the same chain and never recovers to a local rung.
+      vars:
+        _non_local_chain: >-
+          {{ llm_router_hermes_default_fallback_chain
+             | reject('match', '^hermes-local') | list }}
+        _fallbacks_by_key: >-
+          {{ dict(_config.router_settings.fallbacks
+                  | map('dict2items') | flatten
+                  | map(attribute='key')
+                  | zip(_config.router_settings.fallbacks
+                        | map('dict2items') | flatten
+                        | map(attribute='value'))) }}
+        _expected_tail_by_member: "{{ llm_router_hermes_own_fallback_by_group }}"
+        _members_missing_a_key: >-
+          {{ _non_local_chain
+             | reject('in', _fallbacks_by_key.keys() | list) | list }}
+        _members_pointed_at_local: >-
+          {%- set ns = namespace(bad=[]) -%}
+          {%- for name in _non_local_chain -%}
+          {%- set _entry = _fallbacks_by_key[name] | default([]) -%}
+          {%- if llm_router_primary_model in _entry
+             or (_entry | select('match', '^hermes-local') | list | length > 0) -%}
+          {%- set ns.bad = ns.bad + [name] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ ns.bad }}
+        _members_with_wrong_tail: >-
+          {%- set ns = namespace(bad=[]) -%}
+          {%- for name in _non_local_chain -%}
+          {%- if (_fallbacks_by_key[name] | default([])) != (_expected_tail_by_member[name] | default([])) -%}
+          {%- set ns.bad = ns.bad + [name] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ ns.bad }}
+
+    # THE TERMINAL RUNG CASE SPECIFICALLY: the last member's tail is empty,
+    # so litellm sees an explicit empty fallback list for it — a further
+    # failure there raises immediately, which is correct: it IS the last
+    # rung. (`llm_router_hermes_own_fallback_by_group` still keys it,
+    # config.yaml.j2's `if _group in ...` renders `- name: []`; this is a
+    # real, present key, not an absent one — distinct from the "missing a
+    # key" failure mode the assertion above already covers.)
+    - name: The chain's terminal member's own entry is present and empty
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _terminal_member in _fallbacks_by_key
+          - _fallbacks_by_key[_terminal_member] == []
+      vars:
+        _non_local_chain: >-
+          {{ llm_router_hermes_default_fallback_chain
+             | reject('match', '^hermes-local') | list }}
+        _terminal_member: "{{ _non_local_chain | last }}"
+        _fallbacks_by_key: >-
+          {{ dict(_config.router_settings.fallbacks
+                  | map('dict2items') | flatten
+                  | map(attribute='key')
+                  | zip(_config.router_settings.fallbacks
+                        | map('dict2items') | flatten
+                        | map(attribute='value'))) }}

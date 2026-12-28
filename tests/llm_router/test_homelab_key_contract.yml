@@ -51,9 +51,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load registry projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Resolve the declared and enabled caller keys
       ansible.builtin.set_fact:

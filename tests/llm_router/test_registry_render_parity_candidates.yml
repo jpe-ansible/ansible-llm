@@ -61,7 +61,7 @@
     hermes_goal_judge_model: judge
   tasks:
     - name: Load the role defaults and registry the way the converge does
-      ansible.builtin.import_tasks: tasks/parity_setup.yml
+      ansible.builtin.import_tasks: tasks/parity_projections.yml
 
     # The setup loads role defaults with include_vars, which outranks play vars.
     - name: Switch the candidate routes on for the fixture profile
@@ -70,6 +70,9 @@
         llm_router_acceptance_weak_model: ""
         llm_router_acceptance_candidate_agents:
           fixture-clerk: fixture-clerk
+
+    - name: The guard passes anyway, because the candidate exemption holds
+      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
 
     - name: Confirm the fixture renders a candidate route the registry does not own
       ansible.builtin.assert:
@@ -84,8 +87,5 @@
       vars:
         _candidate: "agent-fixture-clerk-candidate-{{ hermes_brain_model }}"
         _rendered: >-
-          {{ (lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml).model_list
+          {{ _llm_router_parity_config.model_list
              | default([]) | map(attribute='model_name') | unique | list }}
-
-    - name: The guard passes anyway, because the candidate exemption holds
-      ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"

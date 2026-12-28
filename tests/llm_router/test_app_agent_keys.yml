@@ -21,7 +21,7 @@
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Require one optional reader domain per exact tier leaf
       ansible.builtin.import_tasks: assert_app_agent_reader_domains.yml
@@ -94,7 +94,7 @@
       no_log: true
 
     - name: Refresh the key projection with the app-agent roster
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Materialize app-agent keys and environment
       ansible.builtin.set_fact:
@@ -215,9 +215,7 @@
       no_log: true
 
     - name: Refresh key and server projections after the read app token disappears
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Materialize the fail-closed key and generated server without its app token
       ansible.builtin.set_fact:
@@ -252,9 +250,7 @@
       no_log: true
 
     - name: Refresh router projections without app tokens
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Render app keys and environment without app tokens
       ansible.builtin.set_fact:

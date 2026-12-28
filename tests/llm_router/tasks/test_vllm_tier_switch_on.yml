@@ -1,0 +1,88 @@
+---
+- name: With the tier on, the same fixture renders everything the tier owns
+  block:
+    - name: Enabled vLLM models render and the CPU small capability remains available
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _tier_groups | difference(_rendered_names) | length == 0
+          - _tier_groups | difference(_vllm_route_groups) | length == 0
+          - _vllm_route_groups | difference(_tier_groups) | length == 0
+          - _rendered_vllm_members | length == llm_router_vllm_models | length
+          - _rendered_agent_twins | length == _priority_vllm_models | length
+          - >-
+            _rendered_agent_twins
+            | selectattr('litellm_params.extra_body.priority', 'equalto', 1)
+            | list | length == _rendered_agent_twins | length
+          - _bad_priority_deployments | length == 0
+          - _small_cpu | length == llm_router_priority_tiers | length
+          - _small_cpu | map(attribute='litellm_params.order') | map('int') | unique | list == [3]
+          - llm_router_small_model in _rendered_names
+          - llm_router_local_fallback_groups | length > 0
+          - _coder | length == llm_router_priority_tiers | length
+          - >-
+            _coder | selectattr('litellm_params.input_cost_per_token', 'equalto', 0)
+            | list | length == _coder | length
+          - >-
+            _coder | selectattr('litellm_params.output_cost_per_token', 'equalto', 0)
+            | list | length == _coder | length
+          - "llm_router_decision_model not in _rendered_names"
+          - _tier_groups | difference(_private_ci.models) | length == 0
+        fail_msg: >-
+          Enabled vLLM groups={{ _tier_groups }}, registry projection={{ _vllm_route_groups }},
+          rendered small CPU member={{ _small_cpu }},
+          missing vLLM members={{ llm_router_vllm_models | length - _rendered_vllm_members | length }}.
+        success_msg: "The CPU small member and any enabled vLLM members render from the registry."
+      vars:
+        _tier_groups: >-
+          {{ llm_router_registry_enabled | selectattr('tier', 'equalto', 'vllm')
+             | selectattr('route_group', 'defined')
+             | map(attribute='route_group') | unique | list }}
+        _rendered_names: "{{ _config.model_list | map(attribute='model_name') | unique | list }}"
+        _private_ci: "{{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'github-actions') | first }}"
+        _coder: >-
+          {{ _config.model_list | selectattr('model_name', 'equalto', 'nanbeige4.3-3b') | list }}
+        _expected_vllm_models: >-
+          {%- set ns = namespace(names=[]) -%}
+          {%- for m in llm_router_vllm_models -%}
+          {%- set ns.names = ns.names + [
+                m.litellm_model_name | default(m.provider ~ '/' ~ m.upstream_model_id)] -%}
+          {%- endfor -%}
+          {{ ns.names }}
+        _rendered_vllm_members: >-
+          {{ _config.model_list
+             | selectattr('model_name', 'in', _tier_groups)
+             | selectattr('litellm_params.model', 'in', _expected_vllm_models)
+             | selectattr('litellm_params.tags', 'contains', 'default') | list }}
+        _priority_vllm_models: >-
+          {%- set ns = namespace(models=[]) -%}
+          {%- for m in llm_router_vllm_models
+                if ((m.provider == 'hosted_vllm' and m.tier in llm_router_local_registry_tiers)
+                    or (m.provider == 'openai' and m.tier == 'vllm'))
+                  and (m.route_group | default(m.client_model_id)) in _llm_router_local_agent_groups -%}
+          {%- set ns.models = ns.models + [m] -%}
+          {%- endfor -%}
+          {{ ns.models }}
+        _rendered_agent_twins: >-
+          {{ _config.model_list
+             | selectattr('model_name', 'in', _priority_vllm_models | map(attribute='route_group') | list)
+             | selectattr('litellm_params.tags', 'contains', 'tier-0') | list }}
+        _bad_priority_deployments: >-
+          {%- set ns = namespace(rows=[]) -%}
+          {%- for d in _config.model_list
+                if d.litellm_params.extra_body.priority is defined -%}
+          {%- set _tier = llm_router_priority_tiers
+                | selectattr('priority', 'equalto', d.litellm_params.extra_body.priority) | first | default({}) -%}
+          {%- if 'local' not in d.litellm_params.tags
+                or _tier.team_id | default('invalid-tier') not in d.litellm_params.tags -%}
+          {%- set ns.rows = ns.rows + [d.model_name ~ ':' ~ (d.litellm_params.model | string)] -%}
+          {%- endif -%}
+          {%- endfor -%}
+          {{ ns.rows }}
+        _vllm_route_groups: >-
+          {{ llm_router_vllm_models | map(attribute='route_group') | unique | list }}
+        _small_cpu: >-
+          {{ _config.model_list
+             | selectattr('model_name', 'equalto', llm_router_small_model)
+             | selectattr('litellm_params.api_base', 'equalto', llm_router_cpu_9b_backend_urls[0])
+             | list }}
