@@ -65,11 +65,12 @@ def test_legacy_profile_switch_role_targets_only_the_legacy_nvidia_group():
     assert roles == ["jpe_ansible.llm_serving.llm_gpu_serving"]
 
 
-def test_legacy_play_leaves_out_the_guest_that_llama_cpp_serves(tmp_path):
+def test_legacy_play_leaves_out_the_guests_that_another_play_serves(tmp_path):
     inventory = tmp_path / "inventory.yml"
     inventory.write_text(yaml.safe_dump({"all": {"children": {
-        "llm_gpu_legacy_group": {"hosts": {"profile-guest": {}, "llama-cpp-guest": {}}},
+        "llm_gpu_legacy_group": {"hosts": {"profile-guest": {}, "llama-cpp-guest": {}, "container-guest": {}}},
         "llm_vllm_group": {"hosts": {"llama-cpp-guest": {}}},
+        "llm_gpu_serving_vllm_container_group": {"hosts": {"container-guest": {}}},
     }}}), encoding="utf-8")
     manager = InventoryManager(loader=DataLoader(), sources=[str(inventory)])
 

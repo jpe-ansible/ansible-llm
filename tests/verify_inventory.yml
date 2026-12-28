@@ -4,6 +4,16 @@
 # Run (CI does): TOFU_INVENTORY_PATH="$PWD/tests/fixtures/inventory.json" \
 #   ansible-playbook tests/verify_inventory.yml
 
+- name: Select the container profile on a sample guest
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Set the profile the loader reads
+      ansible.builtin.add_host:
+        name: gpu-medium-a
+        llm_active_profile: qwen4-35b-a3b-fp8-vllm-container
+      changed_when: false
+
 - name: Load the sample inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
@@ -34,6 +44,7 @@
           llm_model_store_writer_group: [gpu-small-a]
           llm_cpu_pool_group: []
           llm_gpu_serving_vllm_group: []
+          llm_gpu_serving_vllm_container_group: [gpu-medium-a]
           llm_campaign_medium_vllm_target: []
 
     - name: Require the values of a serving guest and each agent's identity

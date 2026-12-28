@@ -2,8 +2,9 @@
 # Legacy profile serving stays available until replacement engine guests are
 # declared. The inventory loader excludes this group once those guests exist.
 - name: Configure legacy GPU profile serving
-  # llama.cpp serves the guests of llm_vllm_group; a profile here would take its port.
-  hosts: llm_gpu_legacy_group:!llm_vllm_group
+  # llama.cpp serves the guests of llm_vllm_group and a container the guests of the
+  # vLLM container group; a profile here would take their port.
+  hosts: llm_gpu_legacy_group:!llm_vllm_group:!llm_gpu_serving_vllm_container_group
   become: true
   gather_facts: false
   serial: 1
