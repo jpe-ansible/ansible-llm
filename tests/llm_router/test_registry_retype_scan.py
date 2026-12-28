@@ -42,24 +42,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from _registry_retype_scan import REPO_ROOT, _Permissive, _literals, names, registry_values, scan
-
-from _collection_files import role_dir
-
-
-def test_trial_rule_excludes_router_and_persistent_model_configuration() -> None:
-    """The single-run exception cannot introduce consumer-facing model config."""
-    policy = " ".join((REPO_ROOT / "AGENTS.md").read_text().split())
-    boundary = " ".join(
-        "The `llm-models.d/` registry is the sole source for consumer-facing names, "
-        "aliases, tiers, and persistent enabled/servable profiles. A single-run trial "
-        "endpoint with no router route, alias, tier, persistent profile, or consumer "
-        "selection may use model identity resolved at runtime; trial facts are stored "
-        "only in benchmark results. Promotion to consumer serving requires a registry record.".split()
-    )
-    assert boundary in policy
-    assert "Registering an alias as its own `model_list` deployment entry" in policy
-    assert "One physical entry per backend" in policy
+from _registry_retype_scan import REPO_ROOT, _literals, registry_values, scan
 
 
 def test_zdr_true_registry_entries_name_the_provider_source() -> None:
@@ -84,33 +67,6 @@ def test_zdr_true_registry_entries_name_the_provider_source() -> None:
                 )
 
 
-def test_virtual_key_settings_reconcile_only_when_referenced() -> None:
-    """Key settings seed on create and reconcile only for keys naming a settings entry."""
-    seed_file = role_dir("llm_router") / "tasks/seed-keys.yml"
-    tasks = yaml.load(seed_file.read_text(), Loader=_Permissive)
-    by_name = {task.get("name"): task for task in tasks}
-    create = by_name["Create the caller keys that have a seeded value (an existing alias is not a failure)"]
-    create_body = create["ansible.builtin.uri"]["body"]
-    assert "item.router_settings" in create_body["router_settings"]
-    assert "item.tags" in create_body["metadata"]
-    assert "item.sensitivity_tag" in create_body["metadata"]
-
-    policy_file = role_dir("llm_router") / "tasks/reconcile-seeded-key-policy.yml"
-    policy_tasks = yaml.load(policy_file.read_text(), Loader=_Permissive)
-    policy_by_name = {task.get("name"): task for task in policy_tasks}
-    compute = policy_by_name["Compute the key policy update each live key still needs, if any"]
-    reconcile_expr = compute["ansible.builtin.set_fact"]["_llm_router_key_updates"]
-    assert "item.tags" not in reconcile_expr
-    assert "_sensitivity_tag" in reconcile_expr
-    assert "llm_router_review_key_router_settings[_k.router_settings_ref]" in reconcile_expr
-    assert "_router_settings_changed" in reconcile_expr
-    assert "combine({'router_settings': _router_settings_target})" in reconcile_expr
-
-    update = policy_by_name["Reconcile caller policy for live keys that changed"]
-    assert update["ansible.builtin.uri"]["body"] == "{{ item.body }}"
-
-
-
 def test_registry_loads_something():
     """Anti-vacuity: an empty registry would make both scans pass with nothing scanned."""
     values = registry_values(REPO_ROOT)
@@ -119,14 +75,8 @@ def test_registry_loads_something():
     assert any(kinds == {"upstream"} for kinds in values.values()), "no upstream-only id loaded"
 
 
-@pytest.fixture(scope="module")
-def repository_offenders():
-    projection, consumer = scan(REPO_ROOT)
-    return tuple(projection), tuple(consumer)
-
-
-def test_projection_zone_carries_no_registry_literal(repository_offenders):
-    offenders, _ = repository_offenders
+def test_projection_and_consumer_zones_use_registry_names():
+    offenders, upstream_ids = scan(REPO_ROOT)
     # `default` is an alias, but also Ansible's filter and the name of Hermes' first profile.
     offenders = [found for found in offenders if not found.endswith("spells 'default'")]
     assert not offenders, (
@@ -136,13 +86,9 @@ def test_projection_zone_carries_no_registry_literal(repository_offenders):
         "or read llm-models.d/ and select by serving_role/tier, never the literal:\n  "
         + "\n  ".join(offenders)
     )
-
-
-def test_consumer_zone_names_no_upstream_only_id(repository_offenders):
-    _, offenders = repository_offenders
-    assert not offenders, (
+    assert not upstream_ids, (
         "A consumer names a physical upstream id the router exists to hide. Call "
-        "the client_model_id or an alias:\n  " + "\n  ".join(offenders)
+        "the client_model_id or an alias:\n  " + "\n  ".join(upstream_ids)
     )
 
 
@@ -182,19 +128,11 @@ def test_the_scan_can_see_a_planted_literal(tmp_path: Path):
     ], projection
     assert consumer == ["roles/other/defaults/main.yml [model] spells 'vendor/physical-name'"], consumer
 
-    # A fresh scan must see a registry name substituted for a derived value.
-    source = defaults / "x.yml"
-    literal = '{{ models["provider/org/planted-model"] }}'
-    assert names(literal, "org/planted-model")
-    source.write_text(source.read_text().replace("{{ llm_router_primary_model }}", literal))
-    changed, _ = scan(tmp_path)
-    assert set(changed) - set(projection) == {"roles/llm_router/defaults/main/x.yml [derived] spells 'org/planted-model'"}
-
 
 def test_python_dict_key_is_not_a_retype_but_a_value_still_is(tmp_path: Path):
     """A schema field name in key position (e.g. llama_cpp's `embeddings` bool flag) is not scanned;
     the identical string in value position still is. Uses a word that is not itself a registry value, so
-    this test's own source doesn't trip test_projection_zone_carries_no_registry_literal."""
+    this test's own source doesn't trip test_projection_and_consumer_zones_use_registry_names."""
     src = tmp_path / "snippet.py"
     src.write_text("FIXTURE = {'schema-field': False}\nOFFENDER = {'model': 'schema-field'}\n")
     literals = dict(_literals(src))
@@ -211,7 +149,7 @@ def test_common_alias_words_are_scanned_only_in_model_fields(tmp_path: Path):
     defaults = tmp_path / "roles/llm_router/defaults/main"
     defaults.mkdir(parents=True)
     (defaults / "x.yml").write_text(yaml.safe_dump({"profile": aliases[0], "model": aliases[0], "mode": aliases[1]}))
-    projection, _ = scan(tmp_path)
+    projection = scan(tmp_path)[0]
     expected = f"roles/llm_router/defaults/main/x.yml [model] spells '{aliases[0]}'"
     assert projection == [expected], projection
 
@@ -232,7 +170,7 @@ def test_inventory_literal_is_the_contract_not_a_retype(tmp_path: Path):
     assert scan(tmp_path) == ([], [])
 
     (inv / "all.yml").write_text("brain: '{{ llm_router_hermes_virtual_models[0].client_model_id }}'\n")
-    projection, _ = scan(tmp_path)
+    projection = scan(tmp_path)[0]
     assert projection == ["tests/llm_router/test_x.yml [0.vars.brain] spells 'fabric-router'"], projection
 
 

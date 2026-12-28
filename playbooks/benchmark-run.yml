@@ -8,11 +8,15 @@
   vars_files:
     - "{{ llm_collections_dir }}/jpe_ansible/llm_serving/roles/vllm_serving/defaults/main/00-engine.yml"
   vars:
-    _benchmark_run_evalscope_version: "1.13.0"
-    _benchmark_run_promptfoo_version: "0.124.1"
+    # renovate: datasource=pypi depName=evalscope
+    _benchmark_run_evalscope_version: "1.16.0"
+    # renovate: datasource=npm depName=promptfoo
+    _benchmark_run_promptfoo_version: "0.128.0"
     # renovate: datasource=pypi depName=gbench
     _benchmark_run_gbench_version: "0.7.1"
+    # renovate: ignore — must equal the version installed on the benchmark client
     _benchmark_run_uv_version: "0.13.1"
+    # renovate: ignore — must equal the version installed on the benchmark client
     _benchmark_run_node_version: "24.21.0"
     # renovate: datasource=github-releases depName=LMCache/LMCache versioning=semver
     _benchmark_run_lmcache_version: "0.5.9"

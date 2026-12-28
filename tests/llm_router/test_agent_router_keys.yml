@@ -9,7 +9,7 @@
     _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Enable legacy and workstation fixture keys
       ansible.builtin.set_fact:
@@ -31,9 +31,7 @@
         openbao_secrets_by_domain: {}
       block:
         - name: Refresh the router projections for the missing-key case
-          ansible.builtin.include_role:
-            name: jacobpevans.llm_router.llm_router
-            tasks_from: assertion-inputs.yml
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
         - name: Materialize the required roster key
           ansible.builtin.set_fact:
@@ -55,13 +53,16 @@
         ai_agent_owner: {}
         openbao_secrets_by_domain: {}
       block:
+        - name: Refresh the router projections for the empty roster
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
+
         - name: Materialize the empty roster
           ansible.builtin.set_fact:
             _empty_agent_keys: "{{ _llm_router_agent_keys }}"
 
         - name: Render the empty-roster key projection once
           ansible.builtin.set_fact:
-            _empty_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
+            _empty_virtual_keys: "{{ llm_router_virtual_keys }}"
           vars:
             _llm_router_agent_keys: "{{ _empty_agent_keys }}"
           no_log: true
@@ -150,6 +151,9 @@
                  | map('combine', {'object_permission': {'mcp_servers': ['splunk']}}, recursive=true)
                  | list }}
 
+        - name: Refresh the router projections after adding the workstation server
+          ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
+
         - name: Materialize the roster keys
           ansible.builtin.set_fact:
             _roster_agent_keys: "{{ _llm_router_agent_keys }}"
@@ -157,7 +161,7 @@
 
         - name: Render the roster key projection once
           ansible.builtin.set_fact:
-            _roster_virtual_keys: "{{ _llm_router_virtual_keys_source }}"
+            _roster_virtual_keys: "{{ llm_router_virtual_keys }}"
           vars:
             _llm_router_agent_keys: "{{ _roster_agent_keys }}"
           no_log: true

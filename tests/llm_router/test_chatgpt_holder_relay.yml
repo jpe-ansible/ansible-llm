@@ -58,7 +58,7 @@
       ansible.builtin.import_tasks: tasks/credentialed_render_setup.yml
 
     - name: Model the trusted callers these projections assume
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
+      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trusted_caller_tiers.yml"
 
     - name: Derive the non-CI ChatGPT subscription route group from the registry
       ansible.builtin.set_fact:
@@ -78,7 +78,7 @@
       ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     # A fact renders the config once; a task variable renders it again at every mention.
-    - name: Render the holder config
+    - name: Render the holder model list
       ansible.builtin.set_fact:
         _holder_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
@@ -111,9 +111,9 @@
         llm_router_chatgpt_relay_ready: true
 
     - name: Refresh router projections for relay-ready non-holder
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the non-holder config and env
+    - name: Render the non-holder model list and env
       ansible.builtin.set_fact:
         _relay_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _relay_env: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"
@@ -166,9 +166,9 @@
         bao_apps_secrets: {}
 
     - name: Refresh router projections for uncredentialed fixture
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the uncredentialed config and env
+    - name: Render the uncredentialed model list and env
       ansible.builtin.set_fact:
         _bare_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
         _bare_env: "{{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}"

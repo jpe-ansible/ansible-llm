@@ -49,6 +49,24 @@
     - name: Produce the fully credentialed render with the alias off
       ansible.builtin.import_tasks: tasks/credentialed_render.yml
 
+    - name: Verify embed/embeddings/ocr carry an explicit empty fallback chain
+      ansible.builtin.import_tasks: tasks/test_cross_modality_fail_fast.yml
+
+    - name: Verify every non-local chain member's own fallback entry continues the SAME chain, never local
+      ansible.builtin.import_tasks: tasks/test_external_rung_own_fallback.yml
+
+    - name: Verify the fallback depth budget covers the rendered map
+      ansible.builtin.import_tasks: tasks/test_fallback_depth_budget.yml
+
+    - name: Verify every primary entry-point name is keyed in both fallback maps
+      ansible.builtin.import_tasks: tasks/test_fallback_entry_points.yml
+
+    - name: Verify llm_router ZDR-ladder purity and context-window escape coverage
+      ansible.builtin.import_tasks: tasks/test_fallback_zdr_and_escape.yml
+
+    - name: Verify one credential per provider and the strict OpenRouter policy
+      ansible.builtin.import_tasks: tasks/test_hermes_provider_policy.yml
+
     - name: Capture the alias-off render and the sandbox key's declared scope
       ansible.builtin.set_fact:
         _config_off_raw: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') }}"

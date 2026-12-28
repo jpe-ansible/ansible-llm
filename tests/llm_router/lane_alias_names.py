@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from _collection_files import source_files
-from _registry_retype_scan import load_yaml_documents
+from test_alias_sources import load_yaml_documents
 from test_lane_fallback_chains import load_registry
 
 

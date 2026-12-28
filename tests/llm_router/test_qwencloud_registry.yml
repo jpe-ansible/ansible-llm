@@ -289,3 +289,6 @@
         _sandbox_key: >-
           {{ _keys_now
              | selectattr('alias', 'equalto', 'sandbox-agent') | first }}
+
+    - name: Verify the public caller tier keeps the sandbox key within its declared scope
+      ansible.builtin.import_tasks: tasks/test_public_tier_scope.yml

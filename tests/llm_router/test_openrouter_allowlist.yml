@@ -63,11 +63,7 @@
         llm_router_openrouter_budget_limit: 1.0
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     # Seed every OpenRouter provider entry so both parity directions apply.
     - name: Seed every registry key_field so the egress tier actually renders
@@ -80,7 +76,7 @@
               | map(attribute='key_field') | list) | unique }}
 
     - name: Refresh cached router projections after fixture input changes [openrouter-allowlist-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the real config.yaml.j2 template into a string
       ansible.builtin.set_fact:

@@ -6,8 +6,7 @@ from math import floor
 from pathlib import Path
 
 import yaml
-
-from _collection_files import role_dir
+from test_engine_profiles import _artifacts, _vllm_profiles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_FILES = (
@@ -15,63 +14,16 @@ REGISTRY_FILES = (
     REPO_ROOT / "llm-models.d/61-gpu-sweeps.yml",
     REPO_ROOT / "llm-models.d/62-gpu-matrix.yml",
 )
-ARTIFACT_FILES = tuple(sorted((REPO_ROOT / "llm-models.d").glob("*artifacts*.yml")))
-PROFILE_DIR = role_dir("vllm_serving") / "defaults/main"
 GIB = 2**30
 GPU_MEMORY_GIB = 96
 HOST_MEMORY_RESERVE_GIB = 64
 # Expected non-default serving args of the repo's active vLLM profile
 # (flash-next-64k-8-fp8-mtp), taken from its definition in
 # roles/vllm_serving/defaults/main/10-profiles.yml.
-TARGET_ACTIVE_VLLM_ARGS = {
-    "max_model_len": 65536,
-    "max_num_seqs": 8,
-    "gpu_memory_utilization": 0.97,
-    "linear_backend": "b12x",
-}
-
-
-def _profiles() -> dict:
-    core = yaml.safe_load((PROFILE_DIR / "10-profiles.yml").read_text(encoding="utf-8"))[
-        "vllm_serving_profiles_core"
-    ]
-    families = yaml.safe_load((PROFILE_DIR / "11-profile-families.yml").read_text(encoding="utf-8"))[
-        "vllm_serving_profiles_specialized"
-    ]
-    return {**core, **families}
-
-
-def _artifacts() -> list[dict]:
-    return [
-        artifact
-        for path in ARTIFACT_FILES
-        for key, values in yaml.safe_load(path.read_text(encoding="utf-8")).items()
-        if key.startswith("_llm_model_artifacts") or key.endswith("_artifacts")
-        for artifact in values
-    ]
-
-
-def test_current_vllm_profiles_keep_their_context_and_slot_defaults():
-    profiles = _profiles()
-    assert profiles["flash-next-64k-8-fp8-mtp"]["max_num_seqs"] == 8
-    assert (
-        profiles["flash-next-64k-8-fp8-mtp"]["max_model_len"],
-        profiles["flash-next-64k-8-fp8-mtp"]["kv_cache_dtype"],
-    ) == (
-        65536,
-        "fp8",
-    )
-    assert (profiles["qwen36-35b-a3b"]["max_model_len"], profiles["qwen36-35b-a3b"]["max_num_seqs"]) == (
-        32768,
-        4,
-    )
-    assert {
-        key: profiles["flash-next-64k-8-fp8-mtp"][key] for key in TARGET_ACTIVE_VLLM_ARGS
-    } == TARGET_ACTIVE_VLLM_ARGS
 
 
 def test_candidate_profiles_fit_the_96_gib_memory_screen_and_stay_inactive():
-    profiles = _profiles()
+    profiles = _vllm_profiles()
     entries = [
         entry
         for path in REGISTRY_FILES
@@ -154,20 +106,6 @@ def test_candidate_profiles_fit_the_96_gib_memory_screen_and_stay_inactive():
             assert (ple_bytes / GIB) + kv_offloading_gib <= HOST_MEMORY_RESERVE_GIB
 
 
-def test_qwen4_primary_profile_uses_the_declared_shared_kv_pool():
-    profile = yaml.safe_load(
-        (role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml").read_text(
-            encoding="utf-8"
-        )
-    )["llm_profiles"]["qwen4-35b-a3b-ud-q6-k-xl"]
-
-    assert profile["enabled"] is True
-    assert profile["engine"] == "llama_cpp"
-    assert profile["max_num_seqs"] == 16
-    assert profile["kv_total_tokens"] == 1_523_712
-    assert profile["kv_total_tokens"] < profile["max_model_len"] * profile["max_num_seqs"]
-
-
 def test_sweep_artifact_sizes_match_the_hugging_face_reads():
     artifacts = [
         artifact
@@ -197,10 +135,3 @@ def test_sweep_artifact_sizes_match_the_hugging_face_reads():
         "nemotron-lightning-30b-a3b-nvfp4": 21583785438,
         "flash-next-nvfp4-nvidia": 132734506847,
     }
-
-
-def test_flash_next_vllm_profiles_remain_disabled():
-    profiles = _profiles()
-    backups = [profile for name, profile in profiles.items() if name.startswith("flash-next-")]
-    assert backups
-    assert all(profile["enabled"] is False for profile in backups)

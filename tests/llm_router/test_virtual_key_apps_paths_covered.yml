@@ -51,6 +51,11 @@
           | first).paths | select('mapping')
          | selectattr('path', 'defined')
          | selectattr('path', 'equalto', 'apps/local-cli') | first }}
+    _all_paths: "{{ openbao_secrets_domains | map(attribute='paths') | flatten | select('mapping') | list }}"
+    _claude_paths: >-
+      {{ (_all_paths | selectattr('path', 'defined') | selectattr('path', 'equalto', 'claude/router/rw') | list)
+         + (_all_paths | selectattr('instance', 'defined')
+            | selectattr('instance', 'equalto', 'claude-setup') | list) }}
     tofu_data:
       constants:
         service_ports:
@@ -97,9 +102,7 @@
         dir: "{{ _group_vars_all }}"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Home Assistant app reads are on in the inventory
       ansible.builtin.assert:
@@ -117,6 +120,23 @@
         quiet: true
         that:
           - not (_homeassistant_path.enabled | bool)
+
+    - name: Neither Claude setup path is read by default
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _claude_paths | length == 2
+          - not (_claude_paths | map(attribute='enabled') | map('bool') is any)
+
+    - name: Enable the Claude setup read fixture
+      ansible.builtin.set_fact:
+        llm_router_claude_setup_key_enabled: true
+
+    - name: Both Claude setup paths follow the one enable flag
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _claude_paths | map(attribute='enabled') | map('bool') is all
 
     - name: Jarvis app reads are enabled by default
       ansible.builtin.assert:

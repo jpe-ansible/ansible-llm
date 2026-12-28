@@ -24,11 +24,6 @@ class _Permissive(yaml.CSafeLoader):
 _Permissive.add_multi_constructor("!", lambda loader, suffix, node: getattr(loader, "construct_" + node.id)(node))
 
 
-def load_yaml_documents(path: Path) -> list[object]:
-    """Load Ansible YAML while preserving support for its custom tags."""
-    return list(yaml.load_all(path.read_text(encoding="utf-8"), Loader=_Permissive))
-
-
 def registry_values(root: Path) -> dict[str, set[str]]:
     """Every registry value -> the kinds it occurs as ({client, upstream, alias})."""
     values: dict[str, set[str]] = {}
@@ -100,7 +95,7 @@ def names(scalar: str, value: str) -> bool:
 def _literals(path: Path):
     """(location, string) for every literal in a YAML document or a Python source file."""
     if path.suffix != ".py":
-        for doc in load_yaml_documents(path):
+        for doc in yaml.load_all(path.read_text(encoding="utf-8"), Loader=_Permissive):
             for key_path, scalar in _scalars(doc):
                 yield ".".join(key_path[-3:]), scalar
         return

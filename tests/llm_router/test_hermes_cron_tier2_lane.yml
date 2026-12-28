@@ -1,6 +1,10 @@
 ---
 # The Hermes cron fleet's tier-2 local lane (roles/llm_router
-# defaults/main/56d-priority-tiers.yml). Pytest collects this playbook directly.
+# defaults/main/56d-priority-tiers.yml). Split out of
+# test_auto_router_deployment_tags.yml to keep that file under the CI
+# per-file token budget; that playbook imports this one, so the Router
+# contract shard runs both. The fixture setup mirrors the importing
+# playbook's because this one renders the same fully credentialed config.
 # The key projection is set_fact-cached by assertion-inputs.yml, so the
 # profile load and the key seeding must precede the LAST materialization —
 # a render fixture that materializes before them reads a cached
@@ -57,21 +61,17 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Model a successful Studio load-and-serve gate for this render
       ansible.builtin.set_fact:
         llm_router_studio_precheck_passed: true
 
     - name: Refresh the admitted Studio candidate projections
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Model the trusted callers these projections assume
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
+      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trusted_caller_tiers.yml"
 
     - name: Load the Hermes operating profiles the scheduled cron fleet runs under
       ansible.builtin.import_tasks: "{{ playbook_dir }}/../../playbooks/tasks/load_hermes_profiles.yml"
@@ -90,14 +90,14 @@
       no_log: true
 
     - name: Re-materialize the key projection with the seeded cron stores
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Read the inventory's cron model selection
       ansible.builtin.include_vars:
         file: "{{ playbook_dir }}/../../inventory/group_vars/all/00-core.yml"
         name: _cron_inventory
 
-    - name: Render the fully credentialed config
+    - name: Render the fully credentialed model list
       ansible.builtin.set_fact:
         _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 

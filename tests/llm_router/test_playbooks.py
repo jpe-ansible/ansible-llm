@@ -11,6 +11,8 @@ import pytest
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
 FIXTURE_ENV = {
+    "ANSIBLE_CACHE_PLUGIN": "memory",
+    "ANSIBLE_INVENTORY_ENABLED": "host_list,yaml",
     "LLM_LARGE_BEARER_TOKEN": "placeholder",
     "LLM_ROUTER_MASTER_KEY": "placeholder",
     "PROXMOX_SUBDOMAIN": "pve.example.test",

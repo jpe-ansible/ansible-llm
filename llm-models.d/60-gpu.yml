@@ -125,6 +125,9 @@ _llm_registry_gpu:
     direct_route_aliases: [pro6000-direct]
     route_group: medium
     additional_served_model_artifact_ids: [qwen4-35b-a3b-ud-q6-k-xl]
+    # A caller's own template settings replace this default whole. A top-level default would
+    # reach the engine beside enable_thinking: false, and the engine rejects that pair.
+    extra_body: {chat_template_kwargs: {reasoning_effort: xhigh}}
     context_window: 516096
     catalog_limit_overrides: [context_window]
     order: 1

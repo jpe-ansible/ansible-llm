@@ -9,7 +9,14 @@
     _role_dir: "{{ router_role_dir }}"
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
+
+    - name: Verify ZDR filtering on capability fallback hops
+      ansible.builtin.import_tasks: tasks/test_ladder_keys_zdr.yml
+
+    - name: Verify the complexity router
+      ansible.builtin.import_tasks: tasks/test_fusion_router.yml
+
     - name: Derive a FreeLLMAPI-only free-segment candidate from the registry
       ansible.builtin.set_fact:
         _freellmapi_registry_entries: >-
