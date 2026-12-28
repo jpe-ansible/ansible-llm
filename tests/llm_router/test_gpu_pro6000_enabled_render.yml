@@ -149,7 +149,6 @@
           - llm_router_gpu_models[0].order | int == 1
           - _medium_gpu_members | length == 1
           - _medium_gpu_members[0].litellm_params.order | int == 1
-          - _medium_gpu_members[0].litellm_params.extra_body.chat_template_kwargs.reasoning_effort == 'xhigh'
           - _medium_gpu_twins | length == 1
           - (_medium_gpu_twins[0].litellm_params.extra_body | default({})).get('priority', 0) | int == 1
           - "'tier-0' in _medium_gpu_twins[0].litellm_params.tags"

@@ -97,11 +97,17 @@
           - _qwen_deployments | length >= 3
           - >-
             _qwen_deployments
+            | selectattr('litellm_params.model', 'match', 'hosted_vllm/')
+            | map(attribute='litellm_params.extra_body.chat_template_kwargs')
+            | unique | list == [{'reasoning_effort': 'xhigh'}]
+          - >-
+            _qwen_deployments
+            | rejectattr('litellm_params.model', 'match', 'hosted_vllm/')
             | selectattr('litellm_params.extra_body.chat_template_kwargs', 'defined')
             | list | length == 0
           - _judge_role.litellm_params.extra_body.chat_template_kwargs.enable_thinking is sameas false
         success_msg: >-
-          Qwen4 medium routes keep model-controlled reasoning;
+          Qwen4 GPU routes default to xhigh and the other Qwen4 routes keep model-controlled reasoning;
           judge thinking={{ _judge_role.litellm_params.extra_body.chat_template_kwargs.enable_thinking }}
         fail_msg: >-
           Qwen deployments={{ _qwen_deployments }}, judge={{ _judge_role }}
