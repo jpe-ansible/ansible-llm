@@ -1,0 +1,6 @@
+---
+- name: Load the offline registry
+  ansible.builtin.import_tasks: registry.yml
+
+- name: Resolve the play's router projections
+  ansible.builtin.import_tasks: "{{ router_role_dir }}/tasks/assertion-roots.yml"

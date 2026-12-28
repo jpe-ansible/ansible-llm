@@ -36,12 +36,7 @@
         dir: "{{ _role_defaults_dir }}"
 
     - name: Load the same registry and role map as the router converge
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Validate Hermes cloud class and rank fields from the loaded registry
       ansible.builtin.import_tasks: >-
@@ -115,9 +110,6 @@
       ansible.builtin.set_fact:
         llm_router_redis_host: redis.example.test
         llm_router_redis_password: test-only-not-a-real-password
-
-    - name: Refresh cached router projections after fixture input changes [assertion-inputs-materialized-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     - name: Model a router with its per-node subscription login
       ansible.builtin.set_fact:

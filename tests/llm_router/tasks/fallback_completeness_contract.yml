@@ -1,7 +1,7 @@
 ---
 # The fallback-completeness contract over a parsed proxy render. Needs `_config`
 # (the parsed config.yaml) and `llm_router_role_deployments` in scope; imported
-# by ../test_fallback_completeness.yml after tasks/credentialed_render.yml.
+# by test_fallback_completeness.yml after credentialed_render.yml.
 #
 # A name's rungs resolve the way litellm's get_fallback_model_group does: an
 # exact key in router_settings.fallbacks wins even when empty; anything else

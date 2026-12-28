@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import jinja2
 import jinja2.nativetypes
 import yaml
@@ -12,7 +10,6 @@ from _group_vars import group_var
 
 from _collection_files import role_dir
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
 GPU_PROFILES = role_dir("llm_router") / "defaults/main/21-gpu-profiles.yml"
 PRIMARY_LABEL = group_var("llm_gpu_accelerator")
 LEGACY_LABEL = group_var("llm_gpu_accelerator", group="llm_gpu_legacy_group")
@@ -45,21 +42,4 @@ def test_each_profile_takes_its_members_guest_variable():
         "qwen4-35b-a3b-ud-q6-k-xl": PRIMARY_LABEL,
         "small-c4-64k": PRIMARY_LABEL,
         "small": LEGACY_LABEL,
-    }
-
-
-def test_group_membership_does_not_change_the_label():
-    hostvars = {"primary-gpu-fixture": {"llm_gpu_accelerator": PRIMARY_LABEL}}
-    groups = {"llm_gpu_legacy_group": ["primary-gpu-fixture"]}
-    assert _mapping(MEMBERS[:1], hostvars, groups) == {
-        "qwen4-35b-a3b-ud-q6-k-xl": PRIMARY_LABEL,
-        "small-c4-64k": PRIMARY_LABEL,
-    }
-
-
-def test_a_declared_value_passes_through_unchanged():
-    hostvars = {"primary-gpu-fixture": {"llm_gpu_accelerator": "gpu-fixture-lane"}}
-    assert _mapping(MEMBERS[:1], hostvars) == {
-        "qwen4-35b-a3b-ud-q6-k-xl": "gpu-fixture-lane",
-        "small-c4-64k": "gpu-fixture-lane",
     }

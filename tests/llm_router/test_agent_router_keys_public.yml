@@ -52,7 +52,7 @@
         example_all_llm_router_key: fixture-all-key
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Materialize roster agent keys
       ansible.builtin.set_fact:

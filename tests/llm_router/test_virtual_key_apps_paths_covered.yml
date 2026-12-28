@@ -97,9 +97,7 @@
         dir: "{{ _group_vars_all }}"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Home Assistant app reads are on in the inventory
       ansible.builtin.assert:

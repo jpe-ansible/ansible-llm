@@ -43,11 +43,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     # include_vars loads the role default (false) as a host fact, which
     # outranks a play var: model a logged-in node with a fact of the same rank.
@@ -62,9 +58,6 @@
         llm_router_llm_vllm_enabled: true
         llm_router_vllm_precheck_passed: true
         llm_router_llm_vllm_base_url: http://localhost:10434/v1
-
-    - name: Refresh cached router projections after fixture input changes [review-roles-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     - name: Preserve the registry for the optional OCR render cases
       ansible.builtin.set_fact:
@@ -194,7 +187,7 @@
           {{ ns.entries }}
 
     - name: Refresh cached router projections with every OCR entry enabled
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Assert the role-map OCR entry wins when both OCR entries are enabled
       ansible.builtin.assert:
@@ -224,7 +217,7 @@
           {{ ns.entries }}
 
     - name: Refresh cached router projections with the role-map OCR entry disabled
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Capture the enabled alternate OCR route
       ansible.builtin.set_fact:
@@ -290,6 +283,3 @@
       ansible.builtin.set_fact:
         llm_router_model_registry: "{{ _optional_ocr_original_registry }}"
         llm_router_studio_precheck_passed: false
-
-    - name: Refresh cached router projections after restoring the original registry
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml

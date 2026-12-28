@@ -5,7 +5,7 @@
     llm_router_studio_precheck_passed: false
 
 - name: Refresh eligible local candidates
-  ansible.builtin.import_tasks: materialize_router_inputs.yml
+  ansible.builtin.import_tasks: materialize_router_roots.yml
 
 - name: Supply a Studio listing missing every claimed model
   ansible.builtin.set_fact:

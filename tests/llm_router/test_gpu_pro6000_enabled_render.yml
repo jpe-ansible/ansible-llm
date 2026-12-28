@@ -100,7 +100,7 @@
              | map(attribute='profile') | first }}
 
     - name: Refresh cached router projections after fixture input changes [gpu-pro6000-enabled-render-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the medium capability with its active GPU member
       ansible.builtin.set_fact:
@@ -222,6 +222,8 @@
 
     - name: Preserve GPU-first behavior through capability aliases
       ansible.builtin.import_tasks: tasks/gpu_first_rung_contract.yml
+      vars:
+        _capability_config: "{{ _small_config }}"
 
     - name: Render GPU deployments with hosted_vllm and retain the openai passthrough
       ansible.builtin.assert:

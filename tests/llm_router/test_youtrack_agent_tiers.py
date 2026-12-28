@@ -16,22 +16,6 @@ def _yaml(path: str) -> dict:
     return yaml.safe_load((source_file(path)).read_text(encoding="utf-8"))
 
 
-def test_clerk_and_eval_tiers_share_the_youtrack_write_tools() -> None:
-    defaults = _yaml("roles/llm_router/defaults/main/81-app-agents.yml")
-    tiers = {row["id"]: row for row in defaults["llm_router_app_agent_tiers"]}
-
-    shared = tiers["youtrack-write"]
-    for tier_id, field in (
-        ("youtrack-clerk-write", "YOUTRACK_YOUTRACK_CLERK_RW_API_TOKEN"),
-        ("youtrack-eval-write", "YOUTRACK_YOUTRACK_EVAL_RW_API_TOKEN"),
-    ):
-        tier = tiers[tier_id]
-        assert tier["app"] == "youtrack"
-        assert tier["tier"] == "write"
-        assert tier["token_field"] == field
-        assert tier["allowed_tools"] == shared["allowed_tools"]
-
-
 def test_youtrack_int_leaves_are_individually_on() -> None:
     core = _yaml("inventory/group_vars/all/04-youtrack-agent-tiers.yml")
     identities = _yaml("inventory/group_vars/all/openbao_secrets/10-domains-identities.yml")

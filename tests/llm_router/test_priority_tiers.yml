@@ -80,7 +80,7 @@
         llm_active_profile: qwen4-35b-a3b-fp8-vllm-container
 
     - name: Materialize the enabled GPU profile projections
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the complete router configuration
       ansible.builtin.set_fact:

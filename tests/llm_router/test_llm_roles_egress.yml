@@ -46,9 +46,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Load the fabric model registry and role map the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: The shipped chains and registry pass both asserts
       ansible.builtin.include_tasks: "{{ _role_dir }}/tasks/{{ item }}"
@@ -221,9 +219,6 @@
           {%- endfor -%}
           {{ ns.entries }}
 
-    - name: Refresh cached router projections after fixture input changes [llm-roles-egress-3]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
     - name: The drift is refused
       block:
         - name: Run the role-map assert
@@ -256,9 +251,6 @@
           {%- set ns.entries = ns.entries + [entry | combine(changes)] -%}
           {%- endfor -%}
           {{ ns.entries }}
-
-    - name: Refresh cached router projections after fixture input changes [llm-roles-egress-4]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
 
     - name: An unmarked disabled map model is refused
       block:

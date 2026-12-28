@@ -5,11 +5,17 @@ from __future__ import annotations
 from catalog_render import derive_catalog
 from test_authz_render import _render, _route_for_path, _routes
 from test_dify_mcp_targets import _targets_from_reads
-from test_vikunja_clerk import CLERK_ON
+
+CLERK_ON = {
+    "agentgateway_docker_vikunja_clerk_enabled": True,
+    "agentgateway_docker_vikunja_clerk_api_token": "fixture-api-token",
+    "agentgateway_docker_vikunja_clerk_http_token": "x" * 64,
+    "agentgateway_docker_vikunja_clerk_port": 8004,
+}
 
 
 def test_vikunja_clerk_app_has_unique_dify_catalog_name_and_separate_route() -> None:
-    dify_url = "https://dify.example.test/mcp/server/vikunja-clerk/mcp"
+    dify_url = "https://host.example.com/mcp/server/vikunja-clerk/mcp"
     targets = _targets_from_reads(
         [{"item": "vikunja-clerk", "status": 200, "json": {"data": {"data": {"url": dify_url}}}}]
     )

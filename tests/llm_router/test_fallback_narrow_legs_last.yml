@@ -87,7 +87,7 @@
         llm_router_chatgpt_auth_file_present: true
 
     - name: Refresh cached router projections after fixture input changes [fallback-narrow-legs-last-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: The primary must advertise a window, or the split is meaningless
       ansible.builtin.assert:

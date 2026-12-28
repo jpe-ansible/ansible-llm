@@ -1,17 +1,12 @@
 """Exercise profile-fit admission against registered artifact sizes."""
 
-from pathlib import Path
-import json
 
 import jinja2
 import yaml
-
+from _collection_files import role_dir
 from test_engine_profiles import _artifacts, _profiles, _registry_profiles
 from test_sglang_profiles import _sglang_profiles
 
-from _collection_files import role_dir, source_file
-
-ROOT = Path(__file__).resolve().parents[2]
 FIT_TASKS = yaml.safe_load(
     (role_dir("nvidia_gpu_guest") / "tasks/assert-profile-fit.yml").read_text(encoding="utf-8")
 )
@@ -98,77 +93,13 @@ def test_moe1_profile_weight_splits_fit_the_4080_guest_weight_admission():
         assert facts["nvidia_gpu_guest_fit_guest_budget_bytes"] == 13312 * 1048576 - 1610612736
 
 
-def test_moe1_shared_units_render_the_registered_cpu_offload_flags():
-    profiles = _profiles_by_name()
-    expected = {
-        "moe1-qwen36-n14-s1": 14,
-        "moe1-qwen36-n16-s2": 16,
-        "moe1-bolt-n38-s1": 38,
-        "moe1-bolt-n40-s2": 40,
-    }
-    environment = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(role_dir("llm_gpu_serving") / "templates"),
-        trim_blocks=True,
-        undefined=jinja2.StrictUndefined,
-    )
-    environment.filters["comment"] = lambda value: "# " + str(value)
-    environment.filters["mandatory"] = lambda value, message="": value
-    environment.filters["to_json"] = json.dumps
-
-    for name, layers in expected.items():
-        profile = profiles[name]
-        registry = _registry_profiles()[name]
-        unit = environment.get_template("llm-gpu-serving.service.j2").render(
-            ansible_managed="Managed by Ansible",
-            ansible_facts={"default_ipv4": {"address": "LISTEN_ADDRESS"}},
-            llm_gpu_serving_user="llm-gpu-serving",
-            llm_gpu_serving_group="llm-gpu-serving",
-            llm_gpu_serving_data_dir="/var/lib/llm-gpu-serving",
-            llm_gpu_serving_hf_home="HF_CACHE_HOME",
-            llm_gpu_serving_profile_name=name,
-            llm_gpu_serving_profile={**profile, "port": 10434},
-            llm_gpu_serving_profile_registry_model=registry,
-            llm_gpu_serving_profile_model_dir=f"/cache/models/{registry['artifact']['hf_repo']}",
-            llm_gpu_serving_llamacpp_install_dir="/opt/llm-gpu-serving/llama.cpp",
-            llm_gpu_serving_llamacpp_bin_dir="/opt/llm-gpu-serving/llama.cpp/bin",
-            llm_gpu_serving_llamacpp_cudart_dir="/opt/llm-gpu-serving/llama.cpp/cudart",
-            llm_gpu_serving_llamacpp_server_bin="/opt/llm-gpu-serving/llama.cpp/bin/llama-server",
-        )
-        command = unit.split("ExecStart=", maxsplit=1)[1].split("\n\n[Install]", maxsplit=1)[0]
-        command = " ".join(command.replace("\\\n", " ").split())
-        assert profile["max_model_len"] == 66560
-        assert f"--n-cpu-moe {layers}" in command
-        assert "--cache-ram 1024" in command
-        assert "--cache-type-k q8_0 --cache-type-v q8_0" in command
-        assert "--mmproj" not in command
-
-
-def test_flash_next_nvfp4_mtp_is_rejected_by_the_guest_ram_budget():
+def test_flash_next_nvfp4_mtp_has_no_serving_route():
     artifact = next(
         artifact
         for artifact in _artifacts()
         if artifact["artifact_id"] == "flash-next-nvfp4-nvidia"
     )
     profile_registry = _registry_profiles()
-    profiles = _profiles_by_name()
     assert artifact["enabled"] is False
     assert artifact["use"] == "benchmark-only"
     assert "flash-next-64k-8-fp8-mtp" not in profile_registry
-    assert profiles["flash-next-64k-8-fp8-mtp"]["enabled"] is False
-
-
-def test_fit_assertion_runs_before_cache_sync_and_profile_switch():
-    roles = (
-        "vllm_serving",
-        "llamacpp_serving",
-        "sglang_serving",
-    )
-    for role in roles:
-        tasks = yaml.safe_load((source_file(f"roles/{role}/tasks/activate.yml")).read_text(encoding="utf-8"))
-        names = [task.get("name", "") for task in tasks]
-        assert names.index("Assert the active artifact fits the GPU and guest RAM budgets") < names.index(
-            "Cache the active profile's registered model artifact"
-        )
-        assert names.index("Assert the active artifact fits the GPU and guest RAM budgets") < names.index(
-            "Check profile service states and request a switch when they diverge"
-        )

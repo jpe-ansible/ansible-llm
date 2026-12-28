@@ -25,7 +25,7 @@
       no_log: true
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Capture the sandbox keys and their trust markers
       ansible.builtin.set_fact:
@@ -114,9 +114,7 @@
           }) }}
 
     - name: Refresh the projection after adding the fixture callers
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Capture the effective keys and their trust markers
       ansible.builtin.set_fact:
@@ -183,9 +181,7 @@
         llm_router_enforce_fallback_model_access: false
 
     - name: Refresh the projection with the enforcement off
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: The local-only key is not marked when the enforcement is off
       ansible.builtin.assert:

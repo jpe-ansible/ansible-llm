@@ -62,9 +62,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Add the test-only OpenCode Responses entry before rendering
       ansible.builtin.include_tasks: tasks/opencode_responses_fixture.yml
@@ -81,7 +79,7 @@
           DASHSCOPE_API_KEY: "   "
 
     - name: Refresh cached router projections after fixture input changes [opencode-tier-render-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-evaluate the Hermes cloud projections
       ansible.builtin.include_vars:
@@ -245,7 +243,7 @@
         llm_router_opencode_zdr_as_of: "{{ llm_router_opencode_deepseek_zdr_expiry }}"
 
     - name: Refresh cached router projections after fixture input changes [opencode-tier-render-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Capture the pre-expiry Go render
       ansible.builtin.set_fact:
@@ -258,7 +256,7 @@
         llm_router_opencode_zdr_as_of: "2026-12-01"
 
     - name: Refresh cached router projections after fixture input changes [opencode-tier-render-3]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Capture the post-expiry Go render
       ansible.builtin.set_fact:

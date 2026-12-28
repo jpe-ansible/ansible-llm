@@ -127,9 +127,9 @@
         _llm_router_defer_assertion_materialization: true
 
     - name: Refresh cached router projections [accelerator-labels-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the complete router configuration
+    - name: Render the model list
       ansible.builtin.set_fact:
         _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
@@ -214,7 +214,7 @@
         groups: llm_gpu_legacy_group
         llm_gpu_accelerator: "{{ llm_gpu_accelerator_secondary }}"
 
-    - name: Render the router configuration with the legacy vLLM host
+    - name: Render the model list with the legacy vLLM host
       ansible.builtin.set_fact:
         _legacy_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
