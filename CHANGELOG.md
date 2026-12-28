@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.8.0...v0.9.0) (2026-12-28)
+
+
+### Features
+
+* **llm_router:** read the router keys of four more applications ([#38](https://github.com/jpe-ansible/ansible-llm/issues/38)) ([62eb27f](https://github.com/jpe-ansible/ansible-llm/commit/62eb27fad42113cfca01e9a457701c4a90b74e12))
+
 ## [0.8.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.7.0...v0.8.0) (2026-12-28)
 
 
