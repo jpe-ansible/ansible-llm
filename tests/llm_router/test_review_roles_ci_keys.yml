@@ -287,8 +287,9 @@
       vars:
         # Every API-key cloud group the registry declares, whether or not its
         # credential is present; uncredentialed, none may render a GPT deployment.
+        # The Claude route is on no ladder; test_claude_setup_key_isolation.yml covers it.
         _all_api_key_groups: >-
-          {{ llm_router_hermes_cloud_models
+          {{ llm_router_hermes_cloud_models | rejectattr('provider', 'equalto', 'anthropic')
              | selectattr('hermes_chain', 'defined') | rejectattr('subscription', 'defined')
              | map(attribute='route_group') | unique | list }}
         success_msg: >-

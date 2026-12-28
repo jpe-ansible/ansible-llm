@@ -52,6 +52,7 @@
         _allowed_registry_provider_api_keys: >-
           {{ (_allowed_provider_api_keys
               | reject('equalto', 'OPENROUTER_API_KEY') | list)
+             + ['ANTHROPIC_API_KEY']
              + (llm_router_hermes_cloud_models | default([])
                 | selectattr('provider', 'equalto', 'openai')
                 | selectattr('api_base_field', 'defined')
