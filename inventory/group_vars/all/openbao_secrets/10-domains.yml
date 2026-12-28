@@ -53,23 +53,17 @@ _openbao_secrets_static_domains_fleet:
       - path: apps/openhands
         optional: true
         enabled: "{{ llm_router_openhands_key_enabled | default(false) | bool }}"
-      # Fetched only once the apps side grants the read (the row plus one
-      # provisioning run): a 403 is a policy gap the fail-loud gate never
-      # tolerates, so the path is off until llm_router_oss_ci_key_enabled.
+      # Off until the apps side grants the read (the row plus one provisioning
+      # run); a 403 fails the converge.
       - path: apps/github-actions-oss
         optional: true
         enabled: "{{ llm_router_oss_ci_key_enabled | default(false) | bool }}"
-      # The Hatchet work-loop worker's router key uses the secret-path grammar.
       - service: llm-router
         instance: hatchet-work-loop
         access: ro
         optional: true
         enabled: "{{ llm_router_hatchet_work_loop_key_enabled | default(false) | bool }}"
-      # The opt-in free-tier gateway caller's router key.
-      - service: llm-router
-        instance: freellmapi
-        access: ro
-        optional: true
+      - {service: llm-router, instance: freellmapi, access: ro, optional: true} # opt-in free-tier gateway caller
       - service: llm-router
         instance: claude-setup
         access: ro
@@ -89,7 +83,6 @@ _openbao_secrets_static_domains_fleet:
              and (openbao_secrets_active_groups | default([])
                   | intersect(['next_ai_drawio_group', 'llm_router_group']) | length > 0) }}
       - {path: apps/n8n, optional: true}
-      # Home Assistant's router key uses the secret-path grammar.
       - service: llm-router
         instance: homeassistant
         access: ro
