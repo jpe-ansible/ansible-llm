@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.9.0...v0.9.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **llm_router:** read only router keys with an arrangement entry ([#61](https://github.com/jpe-ansible/ansible-llm/issues/61)) ([67fcff8](https://github.com/jpe-ansible/ansible-llm/commit/67fcff8054681f2abe9b05bfb73a48c1f52ab825))
+
 ## [0.9.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.8.0...v0.9.0) (2026-12-28)
 
 
