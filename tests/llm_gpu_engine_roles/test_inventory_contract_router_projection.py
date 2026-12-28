@@ -17,7 +17,7 @@ def test_every_gpu_serving_play_is_engine_specific_and_before_the_router():
         play
         for play in plays
         if play.get("hosts") in {
-            "llm_gpu_legacy_group:!llm_vllm_group",
+            "llm_gpu_legacy_group:!llm_vllm_group:!llm_gpu_serving_vllm_container_group",
             "llm_gpu_serving_llama_cpp_group",
             "llm_gpu_serving_vllm_group",
             "llm_gpu_serving_vllm_container_group",
