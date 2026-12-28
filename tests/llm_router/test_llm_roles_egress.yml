@@ -32,6 +32,7 @@
         cpu-fixture:
           ip: 127.0.0.1
           tags: [fixture-cpu-small]
+    hermes_brain_model: medium
     hindsight_retain_model: qwen3-4b
     hermes_goal_judge_model: judge
   tasks:
