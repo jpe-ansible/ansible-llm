@@ -47,9 +47,7 @@
         llm_router_subdomain: "pve.example.test"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Model the trusted callers these projections assume
       ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
@@ -250,7 +248,7 @@
           OPENCODE_API_KEY: "   "
 
     - name: Refresh cached router projections after fixture input changes [review-roles-ci-keys-3]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render again with no Codex credential
       ansible.builtin.set_fact:

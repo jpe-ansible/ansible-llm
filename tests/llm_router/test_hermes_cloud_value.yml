@@ -41,16 +41,17 @@
     - name: Produce the fully credentialed render
       ansible.builtin.import_tasks: tasks/credentialed_render.yml
 
-    - name: Model a logged-in node for the subscription segment golden
-      ansible.builtin.set_fact:
-        llm_router_chatgpt_auth_file_present: true
+    - name: Verify every router fallback target renders as a list of strings
+      ansible.builtin.import_tasks: tasks/test_fallback_targets_render_as_lists.yml
 
-    - name: Re-evaluate cloud projections with the login present
-      ansible.builtin.include_vars:
-        file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
+    - name: With the tier on, the same fixture renders everything the tier owns
+      ansible.builtin.import_tasks: tasks/test_vllm_tier_switch_on.yml
 
-    - name: Materialize router inputs for the logged-in cloud fixture
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
+    - name: With a ladder rendered, only the names the Hermes agents call wait out a 429
+      ansible.builtin.import_tasks: tasks/test_hermes_rate_limit_retry.yml
+
+    - name: Verify every routable name has a complete, wide-enough fallback ladder
+      ansible.builtin.import_tasks: tasks/test_fallback_completeness.yml
 
     - name: Capture Hermes cloud route-group membership and ordering
       ansible.builtin.set_fact:
@@ -128,7 +129,7 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the logged-out cloud fixture
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-roots.yml"
 
     - name: Render the config for the logged-out cloud fixture
       ansible.builtin.set_fact:
@@ -147,13 +148,6 @@
       ansible.builtin.set_fact:
         llm_router_price_map_rates_file: "{{ playbook_dir }}/fixtures/model_prices_needed_rows.json"
         llm_router_chatgpt_auth_file_present: false
-
-    - name: Re-evaluate Hermes cloud deployments without the fixture login
-      ansible.builtin.include_vars:
-        file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
-
-    - name: Materialize router inputs for the offline price fixture
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
     - name: Resolve fixture accounting rates with the real controller task
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/price-map-rates.yml"
@@ -177,13 +171,13 @@
         file: "{{ _role_dir }}/defaults/main/35-hermes-cloud.yml"
 
     - name: Materialize router inputs for the fixture render
-      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
+      ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-roots.yml"
 
     - name: Share the controller projection with the localhost render fixture
       ansible.builtin.set_fact:
         llm_router_price_rates: "{{ hostvars['localhost'].llm_router_price_rates }}"
 
-    - name: Render the config with pinned fixture rates
+    - name: Render the model list with pinned fixture rates
       ansible.builtin.set_fact:
         _rates_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 

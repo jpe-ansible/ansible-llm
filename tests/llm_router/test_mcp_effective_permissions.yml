@@ -106,10 +106,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load catalog-backed model projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Load the repository package pin
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"

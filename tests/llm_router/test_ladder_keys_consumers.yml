@@ -21,7 +21,7 @@
         llm_router_db_host: fixture-router-db
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Include the new target keys in this contract check
       ansible.builtin.set_fact:
@@ -231,9 +231,7 @@
     - name: Refresh cached router projections after sandbox delivery
       vars:
         llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Capture the virtual-key projection after sandbox delivery
       vars:

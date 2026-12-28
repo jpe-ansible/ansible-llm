@@ -1,0 +1,8 @@
+---
+- name: Load the registry and serving fixtures
+  ansible.builtin.import_tasks: parity_setup.yml
+
+- name: Refresh cached router projections after enabling the vLLM fixture
+  ansible.builtin.include_role:
+    name: jacobpevans.llm_router.llm_router
+    tasks_from: assertion-roots.yml

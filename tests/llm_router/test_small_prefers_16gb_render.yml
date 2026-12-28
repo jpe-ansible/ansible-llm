@@ -77,7 +77,7 @@
         _llm_router_defer_assertion_materialization: true
 
     - name: Refresh cached router projections after fixture input changes
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the small capability with both of its local deployments
       ansible.builtin.set_fact:

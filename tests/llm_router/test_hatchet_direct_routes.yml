@@ -9,7 +9,7 @@
     llm_router_subdomain: pve.example.test
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Set three roster consumers with their router key values
       ansible.builtin.set_fact:

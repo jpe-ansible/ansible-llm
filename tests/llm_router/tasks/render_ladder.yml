@@ -1,0 +1,10 @@
+---
+- name: Prepare the ladder and its keys
+  ansible.builtin.import_tasks: prepare_ladder_keys.yml
+
+- name: Render the credentialed router contract
+  vars:
+    llm_router_virtual_keys: "{{ _active_virtual_keys }}"
+    llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
+  ansible.builtin.set_fact:
+    _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
