@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.8.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.7.0...v0.8.0) (2026-12-28)
+
+
+### Features
+
+* **llm-router:** register the Claude setup route, switched off ([#52](https://github.com/jpe-ansible/ansible-llm/issues/52)) ([170c030](https://github.com/jpe-ansible/ansible-llm/commit/170c030b78f84b63dfd2e2c8e4bba7389d5bf7e4))
+
+## [0.7.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.2...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* **llm-router:** default the medium GPU model to xhigh reasoning effort ([#54](https://github.com/jpe-ansible/ansible-llm/issues/54)) ([ae8afb6](https://github.com/jpe-ansible/ansible-llm/commit/ae8afb60da8306d25edeb85f9936ccfa97fa4c82))
+
+## [0.6.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.1...v0.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **renovate:** track every version pin ([#50](https://github.com/jpe-ansible/ansible-llm/issues/50)) ([eedd441](https://github.com/jpe-ansible/ansible-llm/commit/eedd441a9e68aa2dd33bbc6f8514b5f3b1d90a95))
+
+## [0.6.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.0...v0.6.1) (2026-12-27)
+
+
+### Performance Improvements
+
+* **ci:** reuse verified checks on identical content ([#47](https://github.com/jpe-ansible/ansible-llm/issues/47)) ([2648618](https://github.com/jpe-ansible/ansible-llm/commit/26486186ad0f041c748beb0327541a2d4059dbb2))
+
+## [0.6.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.2...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **llm_router:** let agent keys search the web ([#42](https://github.com/jpe-ansible/ansible-llm/issues/42)) ([33795ec](https://github.com/jpe-ansible/ansible-llm/commit/33795ecfda9b6b4ee075165bf9f266a4b5d736c1))
+
+## [0.5.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** take every collection from its source repository ([#39](https://github.com/jpe-ansible/ansible-llm/issues/39)) ([b639563](https://github.com/jpe-ansible/ansible-llm/commit/b639563f2ee8674fa45d3f22876985d7f4fc7e4b))
+
 ## [0.5.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.5.0...v0.5.1) (2026-12-26)
 
 

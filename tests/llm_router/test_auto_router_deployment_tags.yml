@@ -65,27 +65,30 @@
       ansible.builtin.set_fact:
         _unprobed_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
-    - name: Studio shared candidates fail closed without a completion result
+    - name: Enabled large deployments and fallback candidates render before the first completion
       ansible.builtin.assert:
         quiet: true
         that:
           - not (llm_router_studio_precheck_passed | bool)
-          - llm_router_studio_shared_models | length == 0
-          - _unprobed_config.model_list | selectattr('model_name', 'equalto', '*') | list | length == 0
-          - llm_router_capability_members | selectattr('tier', 'equalto', 'local-large') | list | length == 0
-          - llm_router_hermes_local_fallback_models | selectattr('tier', 'equalto', 'local-large') | list | length == 0
+          - llm_router_studio_shared_models == llm_router_large_models
+          - >-
+            _unprobed_config.model_list | selectattr('model_name', 'equalto', '*') | list | length
+            == llm_router_priority_tiers | length
+          - llm_router_large_models | difference(llm_router_capability_members) | length == 0
+          - _llm_router_declared_primary in llm_router_hermes_local_fallback_models
           - >-
             _unprobed_config.model_list
             | selectattr('model_name', 'in', llm_router_large_models | map(attribute='route_group') | list)
             | selectattr('litellm_params.api_base', 'defined')
-            | selectattr('litellm_params.api_base', 'equalto', llm_router_llm_large_base_url) | list | length == 0
+            | selectattr('litellm_params.api_base', 'equalto', llm_router_llm_large_base_url) | list | length
+            == llm_router_large_models | length * llm_router_priority_tiers | length
 
     - name: Model a successful Studio load-and-serve gate for this render
       ansible.builtin.set_fact:
         llm_router_studio_precheck_passed: true
 
     - name: Refresh the admitted Studio candidate projections
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Model the trusted callers these projections assume
       ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
@@ -153,6 +156,7 @@
           - llm_router_primary_model in _hermes_key.models
           - "'medium' in _public_key.models"
           - _fallback == _expected_fallback
+          - "{llm_router_primary_model: _expected_fallback} in _unprobed_config.router_settings.fallbacks"
           - _fallback | length > 0
           - _fallback | intersect(llm_router_zdr_unasserted_terminal_rungs) | length == 0
           - >-
@@ -195,6 +199,3 @@
           paid_first={{ _paid_first }}
       vars:
         _paid_first: "{{ llm_router_d1_rungs_by_class['paid-zdr'] | first }}"
-
-- name: The Hermes cron fleet's tier-2 lane contract (own playbook, shared fixture shape)
-  ansible.builtin.import_playbook: test_hermes_cron_tier2_lane.yml

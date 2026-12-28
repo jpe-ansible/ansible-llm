@@ -58,11 +58,7 @@
         llm_router_llm_large_bearer: test-bearer-token
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Seed whitespace-only provider fields
       ansible.builtin.set_fact:
@@ -74,7 +70,7 @@
           OPENAI_API_KEY: " "
 
     - name: Refresh cached router projections after fixture input changes [hermes-provider-keys-whitespace-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-evaluate the Hermes cloud projections
       ansible.builtin.include_vars:
@@ -92,9 +88,8 @@
         quiet: true
         that:
           - llm_router_hermes_default_fallback_chain == _local_groups
-          - llm_router_primary_model == llm_router_small_model
-          - llm_router_primary_model in _local_groups
-          - _fallback_chain == (_local_groups | reject('equalto', llm_router_primary_model) | list)
+          - _local_groups == [llm_router_primary_model, llm_router_small_capability_name]
+          - _fallback_chain == [llm_router_small_capability_name]
           - _fallback_chain | difference(_local_groups) | length == 0
           - _fallback_targets | difference(_local_groups + llm_router_studio_model_names) | length == 0
           # No cloud rung means nowhere wider to escape to for anything

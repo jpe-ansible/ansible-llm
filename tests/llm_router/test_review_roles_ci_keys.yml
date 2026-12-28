@@ -47,9 +47,7 @@
         llm_router_subdomain: "pve.example.test"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Model the trusted callers these projections assume
       ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
@@ -250,7 +248,7 @@
           OPENCODE_API_KEY: "   "
 
     - name: Refresh cached router projections after fixture input changes [review-roles-ci-keys-3]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render again with no Codex credential
       ansible.builtin.set_fact:
@@ -289,8 +287,9 @@
       vars:
         # Every API-key cloud group the registry declares, whether or not its
         # credential is present; uncredentialed, none may render a GPT deployment.
+        # The Claude route is on no ladder; test_claude_setup_key_isolation.yml covers it.
         _all_api_key_groups: >-
-          {{ llm_router_hermes_cloud_models
+          {{ llm_router_hermes_cloud_models | rejectattr('provider', 'equalto', 'anthropic')
              | selectattr('hermes_chain', 'defined') | rejectattr('subscription', 'defined')
              | map(attribute='route_group') | unique | list }}
         success_msg: >-

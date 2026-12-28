@@ -92,9 +92,7 @@
     # role_path, so a hand-rolled path would keep this test green while the
     # converge's own lookup was broken.
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_inputs.yml
 
     - name: Every alias target resolves into the servable set
       ansible.builtin.assert:

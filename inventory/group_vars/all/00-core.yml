@@ -60,6 +60,8 @@ llm_router_oss_ci_key_enabled: true
 llm_router_hatchet_work_loop_key_enabled: true
 llm_router_recorder_key_enabled: false
 llm_router_judge_key_enabled: false
+# Gates the Claude provider key and its router key together.
+llm_router_claude_setup_key_enabled: false
 llm_router_hermes_orchestrator_key_enabled: true
 llm_router_hermes_eval_key_enabled: true
 llm_router_hermes_vikunja_pm_key_enabled: true
@@ -86,6 +88,8 @@ llm_router_agent_local_only: [donna, jarvis]
 # Router keys that reach local models only.
 llm_router_local_only_key_aliases:
   [claude-code, codex, agy, hermes-default, hermes-private, judge, docs-router-snapshot]
+# Router keys that may search the web. An agent's open profiles search with the agent's own key.
+llm_router_web_search_key_aliases: [hermes-web-reader, donna, pepper, jarvis, hermes-default]
 
 # Routes to compare the current model with a weaker registered one.
 llm_router_acceptance_candidates_enabled: true

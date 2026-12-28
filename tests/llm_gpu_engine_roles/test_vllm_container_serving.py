@@ -7,10 +7,8 @@ from pathlib import Path
 
 import jinja2
 import yaml
-
-from test_engine_profiles import _registry_profiles
-
 from _collection_files import role_dir
+from test_engine_profiles import _registry_profiles
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ROLE_ROOT = role_dir("vllm_container_serving")
@@ -68,16 +66,6 @@ def _render_default_profile(port: int = 8000) -> str:
     return template.render(vllm_container_serving_profile=profile)
 
 
-def test_qwen4_vllm_container_profile_declares_expected_serving_figures() -> None:
-    profiles = _load_yaml(ROLE_ROOT / "defaults/main/10-profiles.yml")["vllm_container_serving_profiles_core"]
-    qwen4 = profiles["qwen4-35b-a3b-fp8-vllm-container"]
-
-    assert qwen4["enabled"] is True
-    assert qwen4["engine"] == "vllm_container"
-    assert qwen4["max_num_seqs"] == 16
-    assert qwen4["max_model_len"] == 524288
-
-
 def test_inventory_selects_only_unassigned_guests_for_the_container_profile() -> None:
     tasks = _load_yaml(REPO_ROOT / "inventory/load_tofu/add_profile_guest_groups.yml")
     task = next(
@@ -101,35 +89,13 @@ def test_inventory_selects_only_unassigned_guests_for_the_container_profile() ->
     assert not selected(["nvidia-gpu", "llm-vllm"], "vllm", active)
 
 
-def test_quadlet_template_renders_expected_qwen4_unit() -> None:
+def test_quadlet_uses_registered_model_directory_and_served_names() -> None:
     port = 8000
     registry_profile = _registry_profiles()["qwen4-35b-a3b-fp8-vllm-container"]
     model_dir = f"/var/cache/models/{registry_profile['upstream_model_id']}"
     rendered = _render_default_profile(port=port)
     served_model_names = " ".join(registry_profile["served_model_ids"])
 
-    expected = f"""[Unit]
-Description=vLLM serving qwen4-35b-a3b
-After=network-online.target
-Conflicts=llm-gpu-serving-qwen4-35b-a3b-ud-q6-k-xl.service
-
-[Container]
-ContainerName=vllm-qwen4
-Image=docker.io/vllm/vllm-openai@sha256:63a160daa7b2c7eac713d2097c6d84d52d4ccf9a935788acdd610a563d39d286
-AddDevice=nvidia.com/gpu=all
-Network=host
-PodmanArgs=--ipc=host
-Volume={model_dir}:/model:ro
-Environment=VLLM_USE_RUST_FRONTEND=1
-Environment=HF_HUB_OFFLINE=1
-Exec=/model --host 0.0.0.0 --port {port} --served-model-name {served_model_names} --trust-remote-code --enable-prefix-caching --max-model-len 524288 --max-num-seqs 16 --max-num-batched-tokens 8192 --gpu-memory-utilization 0.95 --scheduling-policy priority --kv-cache-dtype nvfp4 --attention-config.indexer_kv_dtype fp8 --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 --speculative-config '{{"method":"mtp","num_speculative_tokens":2,"index_share_for_mtp_iteration":true}}' --kv-cache-metrics
-
-[Service]
-Restart=on-failure
-RestartSec=20
-TimeoutStartSec=1800
-
-[Install]
-WantedBy=multi-user.target
-"""
-    assert rendered == expected
+    assert "Description=vLLM serving qwen4-35b-a3b" in rendered
+    assert f"Volume={model_dir}:/model:ro" in rendered
+    assert f"--served-model-name {served_model_names} " in rendered

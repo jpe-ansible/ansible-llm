@@ -81,9 +81,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Model the trusted callers these projections assume
       ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
@@ -133,9 +131,10 @@
       ansible.builtin.assert:
         quiet: true
         that:
-          # The primary profile remains directly addressable, outside shared local rungs.
-          - llm_router_primary_model not in llm_router_d1_rungs_by_class['local']
+          - llm_router_model_group_aliases[llm_router_review_aliases.local] == llm_router_primary_model
+          - llm_router_d1_rungs_by_class['local'] == [llm_router_primary_model]
           - llm_router_review_local_chain == []
+          - llm_router_fallback_map[llm_router_review_aliases.local] == []
         fail_msg: >-
           review-local chain={{ llm_router_review_local_chain }}
           local rungs={{ llm_router_d1_rungs_by_class['local'] }}
@@ -261,7 +260,7 @@
           {{ out }}
 
     - name: Refresh cached router projections after the declared model [hermes-profile-key-models-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Assert a locked profile's key grants exactly its declared model
       ansible.builtin.assert:

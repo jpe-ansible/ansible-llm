@@ -54,11 +54,7 @@
         llm_router_redis_password: test-only-not-a-real-password
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Seed only the OpenRouter provider credential
       ansible.builtin.set_fact:
@@ -70,7 +66,7 @@
           OPENAI_API_KEY: "   "
 
     - name: Refresh cached router projections after fixture input changes [hermes-provider-keys-escape-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Re-evaluate the Hermes cloud projections
       ansible.builtin.include_vars:
@@ -85,23 +81,17 @@
       ansible.builtin.assert:
         quiet: true
         that:
-          # Asserted as a SET of keys built from the registry PROJECTIONS and
-          # the rendered alias map — never a typed literal, and never the
-          # escape-groups var the template renders from. A literal described
-          # what the map WAS and could not notice what it was MISSING; the var
-          # would only prove the template copied itself. This composition is
-          # the policy: local legs, the primary capability, every servable id,
-          # every fallback-capable advertised alias. Direct-route aliases
-          # deliberately have no fallback or context-window escape entries.
+          # Derive the keys independently of the escape map. The small lane
+          # and its direct fallback refuse overflow to keep requests local.
           - _cwf_keys | sort == _expected_cwf_keys | sort
+          - "{llm_router_small_capability_name: []} in _config.router_settings.context_window_fallbacks"
+          - "{llm_router_studio_small_fallback_route: []} in _config.router_settings.context_window_fallbacks"
           # ANTI-VACUITY: the expected set must hold a local leg, a router
           # group, the primary and at least one alias, or a hollowed registry
           # passes this over a near-empty set.
           - _expected_cwf_keys | length > 3
           - llm_router_primary_model in _expected_cwf_keys
           - (_config.router_settings.model_group_alias | list) | length > 0
-          # The primary itself must be keyed. Five cron jobs died of exactly its
-          # absence, one exceeding the served window by 482 tokens.
           - llm_router_primary_model in _cwf_keys
           # Every escape target is drawn from the local legs and the groups
           # backed by this provider credential. A chain member's own tail can
@@ -115,8 +105,7 @@
           - llm_router_model_group_aliases.subagent == llm_router_primary_model
           - "'subagent' in _cwf_keys"
         fail_msg: >-
-          The context-window escape map must key exactly the local legs, the
-          the primary capability, every servable id, and every advertised alias --
+          The context-window map must include all escape and refusal entries --
           got {{ _cwf_keys | sort }}, expected {{ _expected_cwf_keys | sort }}.
       vars:
         # One OpenRouter credential supplies every credentialed paid, free,
@@ -131,7 +120,7 @@
              | map('dict2items') | flatten | map(attribute='key') | list }}
         _expected_cwf_keys: >-
           {{ (llm_router_local_fallback_groups
-              + [llm_router_primary_model]
+              + [llm_router_primary_model, llm_router_small_capability_name, llm_router_studio_small_fallback_route]
               + (llm_router_all_servable_models
                  | reject('in', llm_router_cross_modality_fail_fast_names) | list)
               + ((_config.router_settings.model_group_alias | list)

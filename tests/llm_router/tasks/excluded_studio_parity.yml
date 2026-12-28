@@ -2,9 +2,10 @@
 - name: Restore GPU candidates while Studio remains excluded
   ansible.builtin.set_fact:
     llm_router_gpu_profiles_enabled: true
+    llm_router_studio_precheck_passed: false
 
 - name: Refresh eligible local candidates
-  ansible.builtin.import_tasks: materialize_router_inputs.yml
+  ansible.builtin.import_tasks: materialize_router_roots.yml
 
 - name: Supply a Studio listing missing every claimed model
   ansible.builtin.set_fact:
@@ -14,9 +15,7 @@
         data: []
     _llm_router_remote_models:
       results:
-        - item: >-
-            {{ llm_router_remote_probes
-               | selectattr('endpoint', 'equalto', llm_router_llm_large_base_url ~ '/models') | first }}
+        - item: "{{ _studio_probe_at_drain }}"
           status: 200
           json:
             data: []

@@ -18,7 +18,7 @@
     bao_local_llm_secrets:
       OPENROUTER_API_KEY: fixture-openrouter
     llm_router_subdomain: localhost
-    llm_router_llm_large_base_url: http://localhost/v1
+    llm_large_serving_host: "{{ inventory_hostname }}"
     llm_router_llm_light_base_url: http://localhost/v1
     llm_router_llm_fast_base_url: http://localhost/v1
     llm_router_llm_vllm_base_url: http://localhost/v1
@@ -29,12 +29,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Select a cloud retaining deployment for the tag-sync fixture
       ansible.builtin.set_fact:
@@ -80,7 +75,7 @@
             }) }}
 
     - name: Refresh cached router projections after fixture input changes [role-sensitivity-reconcile-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Select local and native complexity-router targets
       ansible.builtin.set_fact:
@@ -108,7 +103,7 @@
                         'litellm_model_name': 'openai/contract-alt-model'}) }}
 
     - name: Refresh cached router projections after fixture input changes [role-sensitivity-reconcile-2]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Select a later capability member whose target differs from its group's first member
       ansible.builtin.set_fact:

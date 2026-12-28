@@ -51,12 +51,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the same model and key catalogs as the router
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-        public: true
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Drain GPU profiles and disable the vLLM direct endpoint
       ansible.builtin.set_fact:
@@ -67,7 +62,7 @@
         llm_active_profile: qwen4-35b-a3b-fp8-vllm-container
 
     - name: Refresh cached router projections after fixture input changes [gpu-drained-direct-routes-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Apply the playbook model input projection
       ansible.builtin.import_tasks: ../../playbooks/tasks/resolve_llm_router_model_inputs.yml
@@ -75,7 +70,7 @@
     - name: Materialize the convergence assertion input projections
       ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assertion-inputs.yml"
 
-    - name: Render the proxy config without external calls
+    - name: Render the model list without external calls
       ansible.builtin.set_fact:
         _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
@@ -142,12 +137,15 @@
     - name: Keep the safe-model assertion active with GPU profiles drained
       ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
-    - name: Drain Studio profiles explicitly
+    - name: Keep the planned listing probe before draining the large tier
       ansible.builtin.set_fact:
+        _studio_probe_at_drain: >-
+          {{ llm_router_remote_probes
+             | selectattr('endpoint', 'equalto', llm_router_llm_large_base_url ~ '/models') | first }}
         llm_router_studio_profiles_enabled: false
 
     - name: Refresh cached router projections after the Studio drain
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the router with Studio profiles drained
       ansible.builtin.set_fact:
@@ -178,15 +176,19 @@
           {{ llm_router_direct_studio_models
              | map(attribute='direct_route_aliases') | flatten | list }}
 
+    - name: Verify excluded Studio listing parity with surviving GPU candidates
+      ansible.builtin.import_tasks: tasks/excluded_studio_parity.yml
+
     - name: Add a surviving local chat endpoint
       ansible.builtin.add_host:
         name: cpu-small-fixture
         groups: llm_cpu_9b_group
         ansible_connection: local
 
-    - name: Enable Studio profiles for the failed-probe case
+    - name: Enable the large tier and drain GPU profiles for the failed-probe case
       ansible.builtin.set_fact:
         llm_router_studio_profiles_enabled: true
+        llm_router_gpu_profiles_enabled: false
 
     - name: Supply a failed Studio completion with GPU profiles drained
       ansible.builtin.set_fact:
@@ -197,42 +199,40 @@
               json:
                 choices: []
 
-    - name: Apply the real serving admission gates
+    - name: Record the failed completion through the role
       ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-serving-prechecks.yml"
 
     - name: Refresh projections after the Studio probe failure
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Keep pre-probe consumer inputs safe through the refreshed aliases
       ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
-    - name: Resolve consumer inputs after lane exclusion
+    - name: Resolve consumer inputs after the failed completion
       ansible.builtin.import_tasks: ../../playbooks/tasks/resolve_llm_router_model_inputs.yml
 
-    - name: Evaluate safety after GPU and Studio exclusion
+    - name: Evaluate safety with the small route available
       ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"
 
     - name: Render the surviving local candidates
       ansible.builtin.set_fact:
         _probe_failed_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
-    - name: Failed Studio admission leaves safe local consumers and aliases
+    - name: A failed precheck keeps the declared primary with the small route next
       ansible.builtin.assert:
         quiet: true
         that:
           - not llm_router_studio_precheck_passed
           - llm_router_gpu_models | length == 0
-          - llm_router_studio_shared_models | length == 0
-          - llm_router_primary_model == llm_router_small_capability_name
+          - llm_router_studio_shared_models == llm_router_large_models
+          - llm_router_primary_model == _llm_router_declared_primary.route_group
+          - llm_router_fallback_map[llm_router_primary_model] | first == llm_router_small_capability_name
           - ai_default_model == llm_router_primary_model
           - hermes_brain_model == llm_router_primary_model
           - >-
             llm_router_model_group_aliases.values() | list
             | difference(_probe_failed_config.model_list | map(attribute='model_name') | list)
             | length == 0
-
-    - name: Verify excluded Studio listing parity with surviving GPU candidates
-      ansible.builtin.import_tasks: tasks/excluded_studio_parity.yml
 
     - name: Reject convergence when only non-chat local deployments remain
       block:
@@ -242,7 +242,7 @@
             llm_router_gpu_profiles_enabled: false
 
         - name: Refresh projections with no local chat candidate
-          ansible.builtin.include_tasks: tasks/materialize_router_inputs.yml
+          ansible.builtin.include_tasks: tasks/materialize_router_roots.yml
 
         - name: Evaluate the real safety guard without a local chat model
           ansible.builtin.include_tasks: "{{ router_role_dir }}/tasks/assert-safe-models.yml"

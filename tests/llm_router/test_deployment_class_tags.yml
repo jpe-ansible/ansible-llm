@@ -47,9 +47,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Render the fully credentialed model list
       ansible.builtin.set_fact:

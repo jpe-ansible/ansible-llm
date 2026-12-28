@@ -59,11 +59,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the fabric model registry the way the converge does
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     # include_vars binds the role default (false) as a host fact; model a
     # logged-in node the same way so the subscription rung renders.
@@ -73,7 +69,7 @@
         llm_router_studio_precheck_passed: true
 
     - name: Refresh cached router projections after fixture input changes [admission-budget-and-ladder-1]
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Run the role's own admission-budget assert
       ansible.builtin.include_role:
@@ -217,7 +213,7 @@
     - name: Refresh cached router projections without provider credentials
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+        tasks_from: assertion-roots.yml
 
     - name: Render again with no external credential at all
       ansible.builtin.set_fact:

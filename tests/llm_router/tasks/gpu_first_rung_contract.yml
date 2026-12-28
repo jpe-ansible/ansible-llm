@@ -1,9 +1,5 @@
 ---
 # Preserve the capability equivalents of the former GPU-first role contracts.
-- name: Render the active capability configuration
-  ansible.builtin.set_fact:
-    _capability_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
-
 - name: Review aliases follow medium while task role names stay out of aliases
   ansible.builtin.assert:
     quiet: true
