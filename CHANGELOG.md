@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.2...v0.7.0) (2026-12-28)
+
+
+### Features
+
+* **llm-router:** default the medium GPU model to xhigh reasoning effort ([#54](https://github.com/jpe-ansible/ansible-llm/issues/54)) ([ae8afb6](https://github.com/jpe-ansible/ansible-llm/commit/ae8afb60da8306d25edeb85f9936ccfa97fa4c82))
+
 ## [0.6.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.6.1...v0.6.2) (2026-12-27)
 
 
