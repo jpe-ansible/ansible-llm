@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.9.1...v0.10.0) (2026-12-28)
+
+
+### Features
+
+* **llm_router:** read the router keys of four applications again ([#63](https://github.com/jpe-ansible/ansible-llm/issues/63)) ([3934b64](https://github.com/jpe-ansible/ansible-llm/commit/3934b649954f686c9d39ff6edfd5862c724a5402))
+* **llm-router:** give the large role a server of its own ([#27](https://github.com/jpe-ansible/ansible-llm/issues/27)) ([126da9e](https://github.com/jpe-ansible/ansible-llm/commit/126da9e7b4766dbfe3ee2f8956bbcf71bfbb2e0b))
+
 ## [0.9.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.9.0...v0.9.1) (2026-12-28)
 
 
