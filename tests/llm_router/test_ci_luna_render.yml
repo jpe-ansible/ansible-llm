@@ -43,12 +43,10 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Model the trusted callers these projections assume
-      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trust_fixture_callers.yml"
+      ansible.builtin.import_tasks: "{{ playbook_dir }}/tasks/trusted_caller_tiers.yml"
 
     - name: Render with a ChatGPT login
       ansible.builtin.set_fact:
@@ -202,7 +200,7 @@
           CHATGPT_LOGIN_FILE: "   "
 
     - name: Refresh the router projections for the no-login fixture
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Capture the render without a ChatGPT login
       ansible.builtin.set_fact:

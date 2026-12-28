@@ -144,7 +144,7 @@
         bao_apps_secrets: {}
 
     - name: Refresh the router projections without the Glance key
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Unseeded, the entry renders an empty value that seed-keys.yml skips
       ansible.builtin.assert:

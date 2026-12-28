@@ -55,9 +55,7 @@
         llm_router_llm_vllm_base_url: "http://localhost:10434/v1"
 
     - name: Load the registry through the role task
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Run the registry alias and unique-order guards
       ansible.builtin.include_tasks: "{{ _role_dir }}/tasks/assert-capabilities.yml"

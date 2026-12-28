@@ -17,7 +17,7 @@
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/load-app-agent-package-pin.yml"
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Set a trusted app-agent roster with no app tokens
       ansible.builtin.set_fact:
@@ -41,7 +41,7 @@
       no_log: true
 
     - name: Refresh the key projection with the app-agent roster
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
       vars:
         ai_agents: "{{ _app_agent_trusted_roster }}"
 

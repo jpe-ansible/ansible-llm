@@ -65,6 +65,7 @@ def test_lane_names_match_shared_contract(tmp_path: Path) -> None:
     exported = subprocess.run(
         [sys.executable, str(EXPORTER)],
         cwd=REPO_ROOT,
+        env={**os.environ, "PYTHONPATH": "tests"},
         check=False,
         capture_output=True,
         text=True,
@@ -72,12 +73,18 @@ def test_lane_names_match_shared_contract(tmp_path: Path) -> None:
     assert exported.returncode == 0, exported.stderr
     names_file.write_text(exported.stdout, encoding="utf-8")
 
+    router_names = tmp_path / "servable-aliases.json"
+    subprocess.run(
+        [sys.executable, "scripts/generate_servable_aliases.py", "-o", router_names],
+        cwd=REPO_ROOT,
+        check=True,
+    )
     checked = subprocess.run(
-        [sys.executable, checker, "--lanes", lanes, "--names", str(names_file)],
+        [sys.executable, checker, "--lanes", lanes, "--names", names_file, "--router-names", router_names],
         cwd=REPO_ROOT,
         check=False,
         capture_output=True,
         text=True,
     )
     assert checked.returncode == 0, f"{checked.stdout}{checked.stderr}"
-    assert json.loads(names_file.read_text(encoding="utf-8"))["source"] == "ansible-proxmox-ai"
+    assert json.loads(names_file.read_text(encoding="utf-8"))["source"] == "ansible-llm"

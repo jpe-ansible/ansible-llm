@@ -64,11 +64,7 @@
         dir: "{{ _role_dir }}/defaults/main"
 
     - name: Load registry projections through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Enable each local deployment path in the fixture
       ansible.builtin.set_fact:
@@ -80,7 +76,7 @@
         llm_active_profile: qwen4-35b-a3b-fp8-vllm-container
 
     - name: Materialize the enabled GPU profile before adding timeout fixture
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Give the active GPU profile a catalog request timeout
       ansible.builtin.set_fact:
@@ -97,9 +93,9 @@
           {{ ns.models }}
 
     - name: Refresh projections for the complete fixture
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
-    - name: Render the complete router configuration
+    - name: Render the model list
       ansible.builtin.set_fact:
         _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 

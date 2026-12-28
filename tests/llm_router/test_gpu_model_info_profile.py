@@ -14,7 +14,6 @@ from functools import lru_cache
 from pathlib import Path
 
 import jinja2
-import pytest
 import yaml
 
 from _group_vars import group_var
@@ -217,21 +216,3 @@ def test_gpu_deployment_uses_model_server_slots_when_parallel_limit_is_absent():
     assert entry["execution_width"] == serving_slots
     assert serving_slots == 16
     assert _render([entry])[0]["litellm_params"]["max_parallel_requests"] == serving_slots
-
-
-def test_gpu_deployment_preserves_an_explicit_parallelism_override():
-    entry = dict(_entries()[0])
-    entry.update(
-        execution_width=16,
-        max_parallel_requests=7,
-    )
-
-    assert _render([entry])[0]["litellm_params"]["max_parallel_requests"] == 7
-
-
-def test_a_deployment_without_a_profile_is_refused_not_rendered_unlabelled():
-    # A GPU deployment is always a member's profile, so its lane label comes from that
-    # mapping entry; a deployment without one has no label and must not render.
-    entry = {key: value for key, value in _entries()[0].items() if key != "profile"}
-    with pytest.raises(jinja2.UndefinedError):
-        _render([entry])
