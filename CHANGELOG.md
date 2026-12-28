@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.0...v0.10.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **llm-cache:** use declared cache mount ([#59](https://github.com/jpe-ansible/ansible-llm/issues/59)) ([93303f2](https://github.com/jpe-ansible/ansible-llm/commit/93303f23dc66f838f4768509e268a3294ab71d01))
+
 ## [0.10.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.9.1...v0.10.0) (2026-12-28)
 
 
