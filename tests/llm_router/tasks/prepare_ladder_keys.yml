@@ -1,42 +1,9 @@
 ---
-- name: Load the canonical GPU accelerator labels for this fixture
-  ansible.builtin.include_vars:
-    file: "{{ playbook_dir }}/../../inventory/group_vars/all/02-gpu-accelerator.yml"
+- name: Prepare ladder projections and caller tiers
+  ansible.builtin.import_tasks: prepare_ladder.yml
 
-- name: Load role defaults and catalog-derived registry
-  ansible.builtin.include_vars:
-    dir: "{{ _role_dir }}/defaults/main"
-
-- name: Model a router host, which serves roster keys
-  ansible.builtin.set_fact:
-    llm_router_serve_roster_keys: true
-
-- name: Model the shared caller-tier vocabulary for key projection fixtures
-  ansible.builtin.set_fact:
-    agent_callers_tiers: [trusted, untrusted]
-    agent_callers_default_tier: untrusted
-
-- name: Model successful local load-and-serve prechecks without making requests
-  ansible.builtin.set_fact:
-    llm_router_llm_vllm_enabled: true
-    llm_router_vllm_precheck_passed: true
-    llm_router_studio_precheck_passed: true
-
-- name: Resolve the registry through the role
-  ansible.builtin.include_role:
-    name: jacobpevans.llm_router.llm_router
-    tasks_from: registry.yml
-
-- name: Give existing router projection fixtures their trusted caller tier
-  ansible.builtin.import_tasks: trust_fixture_callers.yml
-  when: not (llm_router_unforced_trust_fixture | default(false) | bool)
-
-- name: Model a node that holds a ChatGPT login
-  ansible.builtin.set_fact:
-    llm_router_chatgpt_auth_file_present: true
-
-- name: Materialize the shared router assertion inputs after enabling the login
-  ansible.builtin.import_tasks: materialize_router_inputs.yml
+- name: Resolve virtual keys with the selected caller tiers
+  ansible.builtin.import_tasks: materialize_router_keys.yml
 
 - name: Materialize the ZDR terminal-rung projection once
   ansible.builtin.set_fact:
@@ -48,12 +15,6 @@
   ansible.builtin.set_fact:
     _active_virtual_keys: "{{ llm_router_virtual_keys }}"
 
-- name: Render the credentialed router contract
-  vars:
-    llm_router_virtual_keys: "{{ _active_virtual_keys }}"
-    llm_router_zdr_unasserted_terminal_rungs: "{{ _active_zdr_unasserted_terminal_rungs }}"
-  ansible.builtin.set_fact:
-    _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
     _target_aliases: >-
       {{ ['claude-code', 'codex', 'agy', 'judge', 'recorder', 'hermes-private', 'donna', 'jarvis',
           'zcode', 'opencode', 'qwen-code', 'pepper'] + (_llm_router_hermes_profile_names

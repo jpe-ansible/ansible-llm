@@ -15,7 +15,7 @@
       no_log: true
 
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/prepare_ladder.yml
 
     - name: Trust the Claude Code harness only, as the released caller registry does
       ansible.builtin.set_fact:
@@ -24,9 +24,7 @@
             trust_tier: "{{ _llm_router_trusted_caller_tiers | first }}"
 
     - name: Refresh the projection after changing caller tiers
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: assertion-inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Require claude-ocg to keep its whole subscription scope
       ansible.builtin.assert:

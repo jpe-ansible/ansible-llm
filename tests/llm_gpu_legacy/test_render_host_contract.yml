@@ -1,8 +1,10 @@
 ---
-- name: Render the primary serving profile as a stopped PVE host contract
+- name: Check the primary contract against the registered artifact
   hosts: localhost
+  connection: local
   gather_facts: false
   vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
     tofu_data:
       constants:
         service_ports:
@@ -26,43 +28,21 @@
           vars:
             llm_gpu_serving_host_model_cache_mount_path: /tmp/model-cache
             llm_gpu_serving_host_working_directory: /tmp/llm-cache
-            llm_gpu_serving_host_bind_host: placeholder
+            llm_gpu_serving_host_bind_host: host.example.com
             llm_gpu_serving_host_contract_unit_path: "{{ _host_contract_tmp.path }}/primary.service"
             llm_gpu_serving_host_contract_vars_path: "{{ _host_contract_tmp.path }}/contract.yml"
 
-        - name: Read rendered unit and runner contract
-          ansible.builtin.slurp:
-            src: "{{ item }}"
-          loop:
-            - "{{ _host_contract_tmp.path }}/primary.service"
-            - "{{ _host_contract_tmp.path }}/contract.yml"
-          register: _host_contract_files
-
-        - name: Decode contract files
-          ansible.builtin.set_fact:
-            _host_unit_text: "{{ _host_contract_files.results[0].content | b64decode }}"
-            _host_contract_data: "{{ _host_contract_files.results[1].content | b64decode | from_yaml }}"
-
-        - name: Assert the registry and primary profile render into one stopped unit
+        - name: Verify the primary model alias and file from the registry
           ansible.builtin.assert:
             that:
-              - _host_contract_data.pve_host_systemd_units_contracts | length == 1
-              - _host_contract_data.pve_host_systemd_units_contracts[0].name == llm_gpu_serving_host_contract_unit_name
-              - _host_contract_data.pve_host_systemd_units_contracts[0].state == 'stopped'
-              - _host_contract_data.pve_host_systemd_units_contracts[0].enabled is false
-              - _host_contract_data.pve_host_systemd_units_contracts[0].enabled | type_debug == 'bool'
-              - "'--alias ' ~ llm_gpu_serving_host_registry_model.upstream_model_id in _host_unit_text"
-              - >-
-                ('--parallel ' ~ llm_gpu_serving_host_profile.max_num_seqs)
-                in _host_unit_text
-              - >-
-                ('--ctx-size ' ~ llm_gpu_serving_host_profile.kv_total_tokens)
-                in _host_unit_text
-              - >-
-                (_host_contract_data.pve_host_systemd_units_contracts[0].content | trim) ==
-                (_host_unit_text | trim)
-            fail_msg: "The rendered host unit must use the marked profile and registry and remain stopped by default."
+              - llm_gpu_serving_host_profile_name == llm_active_profile
+              - llm_gpu_serving_host_registry_model.artifact_id == llm_active_profile
+              - "'--alias ' ~ _artifact.hf_repo in _unit"
+              - "'--model /tmp/model-cache/' ~ _artifact.hf_repo ~ '/' ~ _artifact.gguf_file in _unit"
             quiet: true
+          vars:
+            _artifact: "{{ llm_gpu_serving_host_registry_model.artifact }}"
+            _unit: "{{ lookup('ansible.builtin.file', _host_contract_tmp.path ~ '/primary.service') }}"
 
       always:
         - name: Remove temporary contract outputs

@@ -22,12 +22,10 @@
         file: "{{ playbook_dir }}/ladder_keys_fixture.yml"
 
     - name: Load the model registry through the role
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
+      ansible.builtin.import_tasks: tasks/registry_roots.yml
 
     - name: Give router projection fixtures their trusted caller tier
-      ansible.builtin.import_tasks: tasks/trust_fixture_callers.yml
+      ansible.builtin.import_tasks: tasks/trusted_caller_tiers.yml
 
     - name: Add the fixture sandbox key and keep the large tier gated off
       ansible.builtin.set_fact:

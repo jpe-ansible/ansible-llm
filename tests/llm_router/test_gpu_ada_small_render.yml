@@ -72,18 +72,14 @@
         llm_router_subdomain: pve.example.test
 
     - name: Load the registry projections
-      ansible.builtin.include_role:
-        name: jacobpevans.llm_router.llm_router
-        tasks_from: registry.yml
-      vars:
-        _llm_router_defer_assertion_materialization: true
+      ansible.builtin.import_tasks: tasks/registry.yml
 
     - name: Enable GPU profile projections
       ansible.builtin.set_fact:
         llm_router_gpu_profiles_enabled: true
 
     - name: Refresh derived router inputs
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Render the router configuration
       ansible.builtin.set_fact:

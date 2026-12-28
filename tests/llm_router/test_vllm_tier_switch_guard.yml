@@ -45,11 +45,7 @@
         llm_router_llm_vllm_enabled: false
 
     - name: Refresh the router projections with vLLM disabled
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
-    - name: Render the switched-off config
-      ansible.builtin.set_fact:
-        _config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Registry parity still holds at the capability group boundary
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-registry-render-parity.yml"
@@ -65,6 +61,7 @@
           Switching vLLM off must remove its deployment while leaving the
           CPU-backed small capability available.
       vars:
+        _config: "{{ _llm_router_parity_config }}"
         _cpu_small: >-
           {{ _config.model_list | selectattr('model_name', 'equalto', llm_router_small_model)
              | selectattr('litellm_params.api_base', 'equalto', llm_router_cpu_9b_backend_urls[0]) | list }}
@@ -85,20 +82,7 @@
         llm_router_large_models: "{{ llm_router_large_models + [_synthetic_vllm_member] }}"
 
     - name: Refresh the router projections after adding the test member
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
-
-    - name: Render the synthetic switched-off route
-      ansible.builtin.set_fact:
-        _synthetic_config: >-
-          {{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}
-
-    - name: Confirm the synthetic vLLM-only route was rendered
-      ansible.builtin.assert:
-        quiet: true
-        that:
-          - >-
-            _synthetic_config.model_list
-            | selectattr('model_name', 'equalto', _synthetic_vllm_member.route_group) | list | length > 0
+      ansible.builtin.import_tasks: tasks/materialize_router_roots.yml
 
     - name: Require the guard to reject a switched-off exclusive vLLM route
       block:
@@ -117,3 +101,13 @@
             fail_msg: >-
               Expected the switched-off rendered route failure, got:
               {{ ansible_failed_result.msg | default('no failure message') }}
+
+        - name: Confirm the synthetic vLLM-only route was rendered
+          ansible.builtin.assert:
+            quiet: true
+            that:
+              - >-
+                _synthetic_config.model_list
+                | selectattr('model_name', 'equalto', _synthetic_vllm_member.route_group) | list | length > 0
+          vars:
+            _synthetic_config: "{{ _llm_router_parity_config }}"

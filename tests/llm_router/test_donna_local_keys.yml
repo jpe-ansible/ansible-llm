@@ -27,14 +27,14 @@
         public_peer_llm_router_key: fixture-public
   tasks:
     - name: Prepare role-backed rendered contract
-      ansible.builtin.import_tasks: tasks/prepare_ladder_keys.yml
+      ansible.builtin.import_tasks: tasks/render_ladder.yml
 
     - name: Select Donna for the profile key projection
       ansible.builtin.set_fact:
         hermes_agent_identity: donna
 
     - name: Refresh Donna profile keys
-      ansible.builtin.import_tasks: tasks/materialize_router_inputs.yml
+      ansible.builtin.import_tasks: tasks/materialize_router_keys.yml
 
     - name: Require local grants and inherited deployment filtering on Donna keys
       ansible.builtin.assert:

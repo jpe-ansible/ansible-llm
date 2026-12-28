@@ -24,7 +24,8 @@ jobs:
       pull-requests: read
     uses: JacobPEvans/.github/.github/workflows/_ansible-ci.yml@v1
     with:
-      full_suite: ${{ github.event_name == 'schedule' }}
+      renovate_annotations: true
+      caller_tests: '{"test":"contracts","shards":"tests"}'
       runner_label: ubuntu-latest
       molecule: false
 
@@ -63,7 +64,7 @@ jobs:
   contracts:
     name: Contract Tests
     needs: [ci, collections]
-    if: needs.ci.outputs.ansible == 'true'
+    if: needs.ci.outputs.ansible == 'true' && needs.ci.outputs.skip_tests != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -102,13 +103,13 @@ jobs:
   tests:
     name: Tests (${{ matrix.part }} of 16)
     needs: [ci, collections]
-    if: needs.ci.outputs.ansible == 'true'
+    if: needs.ci.outputs.ansible == 'true' && needs.ci.outputs.pending_shards != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        part: ${{ fromJSON(needs.ci.outputs.pending_shards || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]') }}
     env:
       ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
     steps:
@@ -133,9 +134,11 @@ jobs:
         run: tar -xzf collections.tar.gz
 
       - name: Run this part of the tests
+        env:
+          PART: ${{ matrix.part }}
         run: >-
           python -m pytest -q -n auto --durations=40
-          --splits 16 --group ${{ matrix.part }} --splitting-algorithm least_duration tests
+          --splits 16 --group "$PART" --splitting-algorithm least_duration tests
 
   lane-alias-parity:
     name: Lane alias parity
@@ -148,7 +151,7 @@ jobs:
   gate:
     name: Merge Gate
     needs: [ci, collections, contracts, tests, lane-alias-parity]
-    if: ${{ always() && !cancelled() }}
+    if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -160,5 +163,8 @@ jobs:
       - name: Check all results
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: collections, contracts, tests, lane-alias-parity
+          allowed-skips: >-
+            ${{ needs.ci.outputs.ansible == 'false' && 'collections,contracts,tests,lane-alias-parity' ||
+            format('{0},{1}', needs.ci.outputs.skip_tests == 'true' && 'contracts' || '',
+            needs.ci.outputs.pending_shards == '[]' && 'tests' || '') }}
           jobs: ${{ toJSON(needs) }}
