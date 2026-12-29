@@ -1,0 +1,38 @@
+name: llm-edge
+services:
+  litellm:
+    image: {{ llm_edge_litellm_image }}
+    command: ["--config", "/etc/litellm/config.yaml", "--port", "4000"]
+    working_dir: /etc/litellm
+    env_file: [litellm.env]
+    volumes:
+      - "{{ llm_edge_data_dir }}/config.yaml:/etc/litellm/config.yaml:ro"
+      - "{{ llm_edge_data_dir }}/edge_policy.py:/etc/litellm/edge_policy.py:ro"
+    ports: ["127.0.0.1:4000:4000"]
+    networks: [front, back]
+    depends_on: {db: {condition: service_healthy}}
+    healthcheck: {test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness', timeout=5)"], interval: 15s, timeout: 8s, retries: 12}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: {driver: journald, options: {tag: llm-edge}}
+  db:
+    image: {{ llm_edge_postgres_image }}
+    env_file: [db.env]
+    volumes: ["{{ llm_edge_data_dir }}/postgres:/var/lib/postgresql"]
+    networks: [back]
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "litellm", "-d", "litellm"], interval: 10s, timeout: 5s, retries: 12}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: {driver: journald, options: {tag: llm-edge}}
+  cloudflared:
+    image: {{ llm_edge_cloudflared_image }}
+    command: ["tunnel", "--no-autoupdate", "run"]
+    env_file: [cloudflared.env]
+    networks: [front]
+    depends_on: {litellm: {condition: service_healthy}}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    logging: {driver: journald, options: {tag: llm-edge}}
+networks:
+  back: {internal: true}
+  front: {}

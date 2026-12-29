@@ -1,0 +1,31 @@
+model_list:
+  - model_name: {{ llm_edge_model_name | to_json }}
+    litellm_params:
+      model: {{ ('hosted_vllm/' ~ llm_edge_model.upstream_model_id) | to_json }}
+      api_base: {{ llm_edge_upstream_url | to_json }}
+      api_key: none
+      timeout: 600
+      stream_timeout: 120
+      max_parallel_requests: {{ llm_edge_clients | map(attribute='max_parallel_requests') | sum }}
+      input_cost_per_token: {{ llm_edge_input_cost_per_token }}
+      output_cost_per_token: {{ llm_edge_output_cost_per_token }}
+      max_tokens: {{ llm_edge_max_answer_tokens }}
+      # Never list priority under additional_drop_params: that removes this value too.
+      extra_body: {{ llm_edge_model.extra_body | default({}) | combine({'priority': 30}) | to_json }}
+      additional_drop_params: [max_completion_tokens, n, cache_salt]
+    # With modify_params, LiteLLM lowers a client's larger max_tokens to this limit.
+    model_info:
+      max_tokens: {{ llm_edge_max_answer_tokens }}
+      max_output_tokens: {{ llm_edge_max_answer_tokens }}
+litellm_settings:
+  callbacks: edge_policy.edge_policy
+  drop_params: true
+  modify_params: true
+  num_retries: 0
+  turn_off_message_logging: true
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: false
+  store_prompts_in_spend_logs: false
+  disable_error_logs: true

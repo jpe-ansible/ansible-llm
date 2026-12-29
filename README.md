@@ -13,6 +13,7 @@ roles come from collections.
 | llama.cpp on smaller guests | `jpe_ansible.llm_serving.llama_cpp` | `llama_cpp` |
 | Laya, the text classifier | `jpe_ansible.llm_serving.laya_systemone` | `laya_systemone` |
 | agentgateway, in front of tools, agents and memory | `jacobpevans.llm_router.agentgateway_docker` | `agentgateway_docker` |
+| LiteLLM edge endpoint | Docker Compose | `llm-edge` |
 
 ## Layout
 

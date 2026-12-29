@@ -1,0 +1,141 @@
+---
+- name: Configure the closed LiteLLM model endpoint
+  hosts: llm_edge_group
+  become: true
+  gather_facts: false
+  tags: [llm-edge]
+  vars:
+    llm_edge_secrets: "{{ openbao_secrets_by_domain['llm-edge'] }}"
+  tasks:
+    - name: Converge llm-edge (isolated — failure does not abort downstream plays)
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather_facts.yml
+        - name: Load the model registry
+          ansible.builtin.include_tasks: tasks/load_fabric_registry.yml
+        - name: Require one GPU guest and the registry entry of its profile
+          ansible.builtin.assert:
+            that:
+              - groups['llm_gpu_serving_vllm_container_group'] | length == 1
+              - llm_edge_model.upstream_model_id | length > 0
+            quiet: true
+        - name: Require endpoint inputs and client keys
+          ansible.builtin.assert:
+            that:
+              - llm_edge_upstream_url | length > 0
+              - llm_edge_secrets['LLM_EDGE_RUNTIME_SELF_MASTER_KEY'] | length > 0
+              - llm_edge_secrets['LLM_EDGE_RUNTIME_SELF_SALT_KEY'] | length > 0
+              - llm_edge_secrets['LLM_EDGE_RUNTIME_SELF_POSTGRES_PASSWORD'] | length > 0
+              - llm_edge_secrets['TUNNEL_TOKEN'] | length > 0
+              - llm_edge_clients | length == 2
+              - llm_edge_clients | selectattr('api_key', 'match', '^sk-') | list | length == 2
+            quiet: true
+          no_log: true
+        - name: Mount the data disk for the endpoint and Docker
+          ansible.builtin.include_role:
+            name: jacobpevans.platform.data_disk
+          vars:
+            data_disk_device: /dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1
+            data_disk_mount_point: "{{ llm_edge_data_dir }}"
+            data_disk_allow_format: true
+            data_disk_systemd_units: [docker.service]
+        - name: Install Docker
+          ansible.builtin.include_role:
+            name: jacobpevans.platform.docker_engine
+        - name: Create the protected project directory
+          ansible.builtin.file:
+            path: "{{ llm_edge_data_dir }}"
+            state: directory
+            owner: root
+            group: root
+            mode: "0750"
+        - name: Render LiteLLM configuration
+          ansible.builtin.template:
+            src: llm-edge/config.yaml.j2
+            dest: "{{ llm_edge_data_dir }}/config.yaml"
+            owner: root
+            group: root
+            mode: "0600"
+          register: _llm_edge_config
+          no_log: true
+        - name: Install the request policy
+          ansible.builtin.copy:
+            src: "{{ playbook_dir }}/files/llm-edge/edge_policy.py"
+            dest: "{{ llm_edge_data_dir }}/edge_policy.py"
+            owner: root
+            group: root
+            mode: "0640"
+          register: _llm_edge_hook
+        - name: Render protected environment files
+          ansible.builtin.template:
+            src: "llm-edge/{{ item }}.j2"
+            dest: "{{ llm_edge_data_dir }}/{{ item }}"
+            owner: root
+            group: root
+            mode: "0600"
+          loop: [litellm.env, db.env, cloudflared.env]
+          loop_control:
+            label: "{{ item }}"
+          register: _llm_edge_env_files
+          no_log: true
+        - name: Render the Compose project
+          ansible.builtin.template:
+            src: llm-edge/compose.yaml.j2
+            dest: "{{ llm_edge_data_dir }}/compose.yaml"
+            owner: root
+            group: root
+            mode: "0640"
+          no_log: true
+        - name: Start the endpoint project
+          community.docker.docker_compose_v2:
+            project_src: "{{ llm_edge_data_dir }}"
+            state: present
+            wait: true
+            remove_orphans: true
+            recreate: >-
+              {{ 'always' if _llm_edge_config.changed or _llm_edge_hook.changed
+                 or (_llm_edge_env_files.results | selectattr('changed') | list | length > 0)
+                 else 'auto' }}
+          no_log: true
+
+        - name: Look up each client key by its hash
+          ansible.builtin.uri:
+            url: "http://127.0.0.1:4000/key/info?key={{ item.api_key | hash('sha256') }}"
+            method: GET
+            headers:
+              Authorization: "Bearer {{ llm_edge_secrets['LLM_EDGE_RUNTIME_SELF_MASTER_KEY'] }}"
+            status_code: [200, 404]
+          loop: "{{ llm_edge_clients }}"
+          loop_control:
+            label: "{{ item.key_alias }}"
+          register: _llm_edge_key_info
+          no_log: true
+
+        - name: Create only client keys that do not exist
+          ansible.builtin.uri:
+            url: http://127.0.0.1:4000/key/generate
+            method: POST
+            headers:
+              Authorization: "Bearer {{ llm_edge_secrets['LLM_EDGE_RUNTIME_SELF_MASTER_KEY'] }}"
+            body_format: json
+            body:
+              key: "{{ item.item.api_key }}"
+              key_alias: "{{ item.item.key_alias }}"
+              models: ["{{ llm_edge_model_name }}"]
+              duration: "{{ item.item.duration }}"
+              rpm_limit: "{{ item.item.rpm_limit }}"
+              max_parallel_requests: "{{ item.item.max_parallel_requests }}"
+              max_budget: "{{ item.item.max_budget }}"
+              budget_duration: 1d
+              allowed_routes: ["/v1/chat/completions", "/v1/models"]
+            status_code: 200
+          loop: "{{ _llm_edge_key_info.results }}"
+          loop_control:
+            label: "{{ item.item.key_alias }}"
+          when: item.status | default(0) == 404  # A check run skips the lookup.
+          no_log: true
+      rescue:
+        - name: Record isolated failure and continue
+          ansible.builtin.include_tasks: tasks/record_isolated_failure.yml
+          vars:
+            _isolated_play_name: llm-edge
