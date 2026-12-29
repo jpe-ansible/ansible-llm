@@ -11,6 +11,8 @@
       block:
         - name: Gather facts
           ansible.builtin.include_tasks: tasks/gather_facts.yml
+        - name: Load the model registry
+          ansible.builtin.include_tasks: tasks/load_fabric_registry.yml
         - name: Require endpoint inputs and client keys
           ansible.builtin.assert:
             that:

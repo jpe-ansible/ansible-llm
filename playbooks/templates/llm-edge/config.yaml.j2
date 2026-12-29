@@ -1,7 +1,7 @@
 model_list:
   - model_name: {{ llm_edge_model_name | to_json }}
     litellm_params:
-      model: {{ ('hosted_vllm/' ~ llm_edge_upstream_model) | to_json }}
+      model: {{ ('hosted_vllm/' ~ llm_edge_model.upstream_model_id) | to_json }}
       api_base: {{ llm_edge_upstream_url | to_json }}
       api_key: none
       timeout: 600
@@ -11,8 +11,7 @@ model_list:
       output_cost_per_token: {{ llm_edge_output_cost_per_token }}
       max_tokens: {{ llm_edge_max_answer_tokens }}
       # Never list priority under additional_drop_params: that removes this value too.
-      # The reasoning effort is the registry's default for this model.
-      extra_body: {priority: 30, chat_template_kwargs: {reasoning_effort: xhigh}}
+      extra_body: {{ llm_edge_model.extra_body | default({}) | combine({'priority': 30}) | to_json }}
       additional_drop_params: [max_completion_tokens, n, cache_salt]
     # With modify_params, LiteLLM lowers a client's larger max_tokens to this limit.
     model_info:

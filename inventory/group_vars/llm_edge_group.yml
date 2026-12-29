@@ -1,12 +1,17 @@
 ---
 llm_edge_model_name: default
-# A test compares this name with the model registry.
-llm_edge_upstream_model: Qwen/Qwen4-35B-A3B-FP8
+# The registry entry of the profile that the GPU guest behind the endpoint runs.
+llm_edge_model: >-
+  {{ llm_router_gpu_profile_registry
+     | selectattr('profile', 'equalto',
+                  hostvars[groups['llm_gpu_serving_vllm_container_group'] | first].llm_active_profile)
+     | first }}
 llm_edge_upstream_url: "{{ hostvars['localhost'].tofu_data.docker_vms[inventory_hostname].model_api_base }}"
 llm_edge_max_answer_tokens: 16384
 llm_edge_data_dir: /srv/llm-edge
-llm_edge_input_cost_per_token: 0.0000001
-llm_edge_output_cost_per_token: 0.0000004
+# The prices make the daily budgets count. Quoted, because a rendered 1e-07 is text to a YAML reader.
+llm_edge_input_cost_per_token: "0.0000001"
+llm_edge_output_cost_per_token: "0.0000004"
 # Keep each tag and digest together so Renovate updates the pin as one value.
 # renovate: datasource=docker depName=ghcr.io/berriai/litellm
 llm_edge_litellm_image: >-
