@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.13.0...v0.13.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **open_webui:** use the key the router registers for the chat page ([#80](https://github.com/jpe-ansible/ansible-llm/issues/80)) ([a4fc917](https://github.com/jpe-ansible/ansible-llm/commit/a4fc917a21784e611d89d87a847955b16715c0d3))
+
 ## [0.13.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.12.0...v0.13.0) (2026-12-29)
 
 
