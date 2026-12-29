@@ -130,6 +130,8 @@ def test_missing_prefix_builds_no_targets_and_leaves_the_default_roster_unchange
         {"agent": "youtrack-clerk", "allowed_callers": []},
         {"agent": "vikunja-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
         {"agent": "zammad-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
+        {"agent": "homelab-check", "allowed_callers": []},
+        {"agent": "web-reader", "allowed_callers": ["hermes"]},
         {"agent": "youtrack-clerk-eval-medium", "allowed_callers": []},
         {"agent": "langgraph", "allowed_callers": ["hermes", "trusted-harness"]},
     ]
