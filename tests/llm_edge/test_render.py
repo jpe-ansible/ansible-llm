@@ -44,7 +44,7 @@ def test_model_entry_follows_the_active_profile_with_our_priority_and_answer_lim
     params = entry["litellm_params"]
     served = next(item for item in REGISTRY if item["profile"] == PROFILE)
     assert params["model"] == "hosted_vllm/example/" + PROFILE
-    assert params["extra_body"] == {**served["extra_body"], "priority": 30}
+    assert params["extra_body"] == {**served.get("extra_body", {}), "priority": 30}
     assert params["additional_drop_params"] == ["max_completion_tokens", "n", "cache_salt"]
     assert params["max_tokens"] == entry["model_info"]["max_output_tokens"] == entry["model_info"]["max_tokens"] == 16384
 
