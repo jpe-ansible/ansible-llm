@@ -35,6 +35,7 @@
           llm_redis_group: [redis-a]
           agentgateway_group: [gateway-b]
           llm_edge_group: [edge-vm-a]
+          open_webui_group: [chat-a]
           llm_vllm_group: [gpu-small-a]
           llm_classify: [classify-a]
           nvidia_gpu_group: [classify-a, gpu-medium-a, gpu-small-a, gpu-trial-a]
@@ -65,6 +66,22 @@
           # The publisher lists a roster agent's guest even without a Hermes tag.
           - hostvars['roster-a'].hermes_agent_identity == 'roster-agent'
           - hostvars['router-a'].hermes_agent_identity is not defined
+
+- name: Verify the values Open WebUI reads
+  hosts: open_webui_group
+  gather_facts: false
+  tasks:
+    - name: Require its port, its address and both keys from the secret store
+      ansible.builtin.assert:
+        that:
+          - open_webui_port == 8080
+          - open_webui_hostname == 'chat.example.test'
+          - open_webui_docling_server_url == 'https://docling-a.example.test'
+          - open_webui_openai_api_key == 'sample-key'
+          - open_webui_secret_key == 'sample-secret'
+      vars:
+        ai_subdomain: example.test
+        bao_local_llm_secrets: {OPEN_WEBUI_OPENAI_API_KEY: sample-key, OPEN_WEBUI_SECRET_KEY: sample-secret}
 
 - name: Verify the values a router reads
   hosts: llm_router_group
