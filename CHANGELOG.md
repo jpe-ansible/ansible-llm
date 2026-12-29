@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.11.1...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* configure the router for outside clients ([#73](https://github.com/jpe-ansible/ansible-llm/issues/73)) ([08ff1b4](https://github.com/jpe-ansible/ansible-llm/commit/08ff1b4a16b15d4ec11f16b0bee13128e06b6af2))
+
 ## [0.11.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.11.0...v0.11.1) (2026-12-29)
 
 
