@@ -25,8 +25,13 @@
         cpu-9b-fixture:
           ip: 127.0.0.1
           tags: [cpu-9b-fixture]
-    bao_local_llm_secrets: {}
-    bao_apps_secrets: {}
+        docling-fixture:
+          ip: 127.0.0.1
+          tags: [docling-fixture]
+    bao_local_llm_secrets: {OPEN_WEBUI_SECRET_KEY: fixture-secret}
+    bao_apps_secrets: {open_webui_llm_router_key: fixture-key}
+    ai_subdomain: example.test
+    ai_orchestration_otel_endpoint: http://otel.example.test:4318
     ai_default_model: "{{ llm_router_primary_serving_model }}"
     hermes_brain_model: "{{ llm_router_primary_model }}"
     hermes_goal_judge_model: judge
@@ -90,6 +95,37 @@
              | selectattr('route_group', 'equalto', llm_router_small_model)
              | selectattr('context_window', 'defined')
              | rejectattr('context_window', 'none') | first }}
+
+    - name: Load Open WebUI's defaults
+      ansible.builtin.include_vars:
+        file: "{{ _role_dir }}/../open_webui/defaults/main.yml"
+
+    - name: Load our Open WebUI values
+      ansible.builtin.include_vars:
+        file: ../../inventory/group_vars/open_webui_group.yml
+
+    - name: Render the environment file of Open WebUI
+      ansible.builtin.set_fact:
+        _env: >-
+          {{ lookup('ansible.builtin.template',
+             _role_dir ~ '/../open_webui/templates/open-webui.env.j2').splitlines() }}
+
+    - name: Open WebUI starts with the served capability and sends its telemetry to our receiver
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - open_webui_model_name_map[ai_default_model] == llm_router_primary_model
+          - "'DEFAULT_MODELS=' ~ llm_router_primary_model in _env"
+          - "'OTEL_EXPORTER_OTLP_ENDPOINT=' ~ ai_orchestration_otel_endpoint in _env"
+          - "'OTEL_METRICS_EXPORTER_OTLP_ENDPOINT=' ~ ai_orchestration_otel_endpoint in _env"
+
+    - name: Check the syntax of the brain-sync script with our model map
+      ansible.builtin.command:
+        argv: [bash, -n]
+        stdin: >-
+          {{ lookup('ansible.builtin.template',
+             _role_dir ~ '/../open_webui/templates/open-webui-brain-sync.sh.j2') }}
+      changed_when: false
 
     - name: The raw default id and role alias resolve to safe capability groups
       ansible.builtin.import_tasks: "{{ _role_dir }}/tasks/assert-safe-models.yml"
