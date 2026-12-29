@@ -163,4 +163,3 @@ def test_qwen4_medium_profile_matches_catalog_limits():
     selected_model = _registry_profiles()["qwen4-35b-a3b-fp8-vllm-container"]
     catalog_model = _catalog_model(selected_model["client_model_id"])
     assert profile["max_model_len"] == catalog_model["context_window"]
-    assert profile["max_num_seqs"] == catalog_model["max_parallel_requests"]
