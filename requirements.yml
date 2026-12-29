@@ -16,6 +16,11 @@ collections:
     type: git
     version: v0
 
+  # The package upgrade of the guests.
+  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
+    type: git
+    version: v0
+
   # The router reads the profiles of the Hermes agents.
   - name: https://github.com/jpe-ansible/ansible-collection-hermes.git
     type: git
