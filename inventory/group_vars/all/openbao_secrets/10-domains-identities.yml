@@ -76,7 +76,7 @@ _openbao_secrets_static_domains_identities:
         optional: true
       - path: ai/mcp/homeassistant  # HOMEASSISTANT_MCP_TOKEN, held by the gateway for its proxied route
         optional: true
-      - ai/open-webui  # OPEN_WEBUI_SECRET_KEY, OPEN_WEBUI_OPENAI_API_KEY
+      - ai/open-webui  # OPEN_WEBUI_SECRET_KEY
       - ai/hermes      # HERMES_GITHUB_APP_{ID,INSTALLATION_ID}.
       # OPENROUTER_API_KEY (the free rung and the general openrouter tier) AND
       # OPENROUTER_HERMES_KEY (the hermes-cloud-openrouter paid rung only, see
