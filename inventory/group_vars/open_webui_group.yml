@@ -11,7 +11,8 @@ open_webui_docling_server_url: >-
   https://{{ tofu_data.containers | select('match', 'docling') | first }}.{{ ai_subdomain }}
 open_webui_otel_endpoint: "{{ ai_orchestration_otel_endpoint }}"
 
-open_webui_openai_api_key: "{{ bao_local_llm_secrets.OPEN_WEBUI_OPENAI_API_KEY }}"
+# The router registers this same value for its caller open-webui.
+open_webui_openai_api_key: "{{ bao_apps_secrets.open_webui_llm_router_key }}"
 open_webui_secret_key: "{{ bao_local_llm_secrets.OPEN_WEBUI_SECRET_KEY }}"
 
 # Only the first sign-up on a new guest reads these two.
