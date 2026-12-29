@@ -184,6 +184,16 @@ _openbao_secrets_static_domains_identities:
   - name: clickhouse-wall
     paths:
       - ai/clickhouse-wall  # WALL_READER_PASSWORD (wall read-only ClickHouse user)
+  - name: llm-edge
+    paths:
+      - mount: ext-ai
+        path: llm-edge/runtime/self
+      - mount: ext-ai
+        path: llm-edge/client-1/ro
+      - mount: ext-ai
+        path: llm-edge/client-2/ro
+      - mount: ext-critical-ingress
+        path: cloudflare/tunnel-connector/llm-edge
   # The router reads these account-scoped YouTrack tokens from int-zone leaves
   # only while the matching tier switch is enabled.
   - name: app-agent-youtrack-clerk-write
