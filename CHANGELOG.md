@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.12.0...v0.13.0) (2026-12-29)
+
+
+### Features
+
+* **open_webui:** add the play for the chat page ([#77](https://github.com/jpe-ansible/ansible-llm/issues/77)) ([2bf12dc](https://github.com/jpe-ansible/ansible-llm/commit/2bf12dca19cad1a70c872db241fef1238c60dc28))
+
 ## [0.12.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.11.1...v0.12.0) (2026-12-29)
 
 
