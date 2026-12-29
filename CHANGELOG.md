@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.2...v0.10.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **tests:** compare the router tests with the released catalog and key limits ([#70](https://github.com/jpe-ansible/ansible-llm/issues/70)) ([b7db8c5](https://github.com/jpe-ansible/ansible-llm/commit/b7db8c5f22fee510f242ab9639ee046364f6396c))
+
 ## [0.10.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.1...v0.10.2) (2026-12-28)
 
 
