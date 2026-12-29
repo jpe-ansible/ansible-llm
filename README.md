@@ -14,6 +14,7 @@ roles come from collections.
 | Laya, the text classifier | `jpe_ansible.llm_serving.laya_systemone` | `laya_systemone` |
 | agentgateway, in front of tools, agents and memory | `jacobpevans.llm_router.agentgateway_docker` | `agentgateway_docker` |
 | LiteLLM edge endpoint | Docker Compose | `llm-edge` |
+| Open WebUI, the chat page | `jacobpevans.llm_router.open_webui` | `open_webui` |
 
 ## Layout
 

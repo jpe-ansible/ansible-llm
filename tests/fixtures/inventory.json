@@ -1,7 +1,7 @@
 {
   "domain": "example.test",
   "nodes": {"node-a": {"role": "node-a"}, "node-b": {"role": "node-b"}},
-  "constants": {"service_ports": {"llm_fast_api": 8080, "ollama_api": 11434, "next_ai_drawio_mcp": 3011, "redis_default": 6379, "postgres_default": 5432, "llm_router_api": 4000, "openbao_api": 8200}, "llm_router_probe_paths": {"liveliness": "/health/liveliness", "readiness": "/health/readiness"}, "llm_cpu_scaler": {"tags": {"moe": "llm-cpu-moe", "nine_b": "llm-cpu-9b"}, "pool_tags": ["llm-cpu-moe", "llm-cpu-9b"]}, "serving": {"host": "serving-a", "ip": "192.0.2.40", "llm_concurrency": 16}},
+  "constants": {"service_ports": {"llm_fast_api": 8080, "ollama_api": 11434, "next_ai_drawio_mcp": 3011, "redis_default": 6379, "postgres_default": 5432, "llm_router_api": 4000, "open_webui_web": 8080, "openbao_api": 8200}, "llm_router_probe_paths": {"liveliness": "/health/liveliness", "readiness": "/health/readiness"}, "llm_cpu_scaler": {"tags": {"moe": "llm-cpu-moe", "nine_b": "llm-cpu-9b"}, "pool_tags": ["llm-cpu-moe", "llm-cpu-9b"]}, "serving": {"host": "serving-a", "ip": "192.0.2.40", "llm_concurrency": 16}},
   "cache_proxy_urls": {"apt_cache": ["http://192.0.2.41:3142"]},
   "agents": {"sample-agent": {"container": "hermes-d"}, "roster-agent": {"container": "roster-a"}},
   "hermes_agents": {"hermes-a": {}, "hermes-b": {}, "hermes-c": {}, "hermes-d": {}, "roster-a": {}},
@@ -22,6 +22,8 @@
     "hermes-d": {"vmid": 114, "node": "node-a", "ip": "192.0.2.24", "tags": ["hermes-agent"]},
     "roster-a": {"vmid": 116, "node": "node-a", "ip": "192.0.2.26", "tags": ["ai"]},
     "gateway-b": {"vmid": 118, "node": "node-a", "ip": "192.0.2.28", "tags": ["ai", "agentgateway"]},
+    "chat-a": {"vmid": 117, "node": "node-a", "ip": "192.0.2.27", "tags": ["ai", "open-webui"]},
+    "docling-a": {"vmid": 120, "node": "node-a", "ip": "192.0.2.31", "tags": ["ai", "docker"]},
     "unrelated": {"vmid": 115, "node": "node-a", "ip": "192.0.2.25", "tags": ["ai", "docker"]}
   },
   "docker_vms": {"edge-vm-a": {"vmid": 119, "node": "node-a", "ip": "192.0.2.29", "tags": ["llm-edge"], "model_api_base": "http://192.0.2.30:8443/v1"}}
