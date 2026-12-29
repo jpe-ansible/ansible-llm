@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.3...v0.11.0) (2026-12-29)
+
+
+### Features
+
+* **agentgateway:** add the play for the agent gateway ([#69](https://github.com/jpe-ansible/ansible-llm/issues/69)) ([cf58fca](https://github.com/jpe-ansible/ansible-llm/commit/cf58fca800f892abe00dc798f263c2abbd6c33f7))
+
 ## [0.10.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.2...v0.10.3) (2026-12-29)
 
 
