@@ -13,6 +13,12 @@
           ansible.builtin.include_tasks: tasks/gather_facts.yml
         - name: Load the model registry
           ansible.builtin.include_tasks: tasks/load_fabric_registry.yml
+        - name: Require one GPU guest and the registry entry of its profile
+          ansible.builtin.assert:
+            that:
+              - groups['llm_gpu_serving_vllm_container_group'] | length == 1
+              - llm_edge_model.upstream_model_id | length > 0
+            quiet: true
         - name: Require endpoint inputs and client keys
           ansible.builtin.assert:
             that:
