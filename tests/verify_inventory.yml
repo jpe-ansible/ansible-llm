@@ -33,6 +33,7 @@
         expected:
           llm_router_group: [router-a, router-b]
           llm_redis_group: [redis-a]
+          agentgateway_group: [gateway-b]
           llm_vllm_group: [gpu-small-a]
           llm_classify: [classify-a]
           nvidia_gpu_group: [classify-a, gpu-medium-a, gpu-small-a, gpu-trial-a]

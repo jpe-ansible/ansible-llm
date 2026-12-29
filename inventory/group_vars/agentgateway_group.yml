@@ -1,7 +1,9 @@
 ---
-# agentgateway LXC (tag `agentgateway` → agentgateway_group via load_tofu.yml).
-# Role config lives in roles/agentgateway_docker/defaults; only group-level
-# reliability wiring belongs here.
+# Our values for jacobpevans.llm_router.agentgateway_docker.
+
+# The Cloudflare Access application in front of the public Duet name.
+agentgateway_docker_duet_access_team_domain: "{{ lookup('env', 'DUET_ACCESS_TEAM_DOMAIN') }}"
+agentgateway_docker_duet_access_audience: "{{ lookup('env', 'DUET_ACCESS_AUD') }}"
 
 # Vikunja signs task webhooks in x-vikunja-signature; the primary Hermes
 # webhook route for the vikunja-pm profile verifies the same HMAC under
@@ -13,11 +15,6 @@ agentgateway_docker_signed_webhook_routes: >-
        'backend_path': '/webhooks/vikunja-task',
        'signature_header': 'x-vikunja-signature'}]
      if llm_router_hermes_vikunja_pm_key_enabled | default(false) | bool else [] }}
-
-# Restart the Docker engine on failure (Phase 9 systemd restart policy);
-# the gateway container itself carries restart: unless-stopped in compose.
-systemd_restart_policy_services:
-  - docker
 
 # Proxied remote MCP servers, from the AGENTGATEWAY_PROXIED_MCP_TARGETS
 # env-doc key: a JSON list whose items name the route, the backend URL, the

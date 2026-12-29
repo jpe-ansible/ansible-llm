@@ -15,7 +15,7 @@
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
 - name: Read each domain's secrets from OpenBao
-  hosts: llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify
+  hosts: llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify:agentgateway_group
   gather_facts: false
   tags: always
   pre_tasks:
@@ -69,6 +69,9 @@
 
 - name: Configure the serving guests, the spend store and the router
   ansible.builtin.import_playbook: llm-serving.yml
+
+- name: Configure the agent gateway
+  ansible.builtin.import_playbook: agentgateway.yml
 
 # Runs only when a launch names its tag.
 - name: Read-only preflight of the router's database
