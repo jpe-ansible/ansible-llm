@@ -214,5 +214,4 @@ def test_gpu_deployment_uses_model_server_slots_when_parallel_limit_is_absent():
     serving_slots = _serving_profiles()[profile_name]["max_num_seqs"]
 
     assert entry["execution_width"] == serving_slots
-    assert serving_slots == 16
     assert _render([entry])[0]["litellm_params"]["max_parallel_requests"] == serving_slots

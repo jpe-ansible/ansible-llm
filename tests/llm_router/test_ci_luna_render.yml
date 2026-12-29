@@ -119,7 +119,7 @@
         quiet: true
         that:
           - llm_router_ci_luna_groups[0] not in _gha.models
-          - _gha.daily_budget is not defined
+          - _gha.daily_budget | float == _llm_router_key_daily_budget | float
           - _gha.max_budget is not defined
           - _gha.budget_duration is not defined
           - _keys | rejectattr('alias', 'equalto', 'github-actions') | map(attribute='models')
