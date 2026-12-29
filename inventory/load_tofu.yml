@@ -41,6 +41,7 @@
         inventory_resolve_container_groups:
           llm_router_group: [llm-router]
           llm_redis_group: [llm-redis]
+          agentgateway_group: [agentgateway]
           nvidia_gpu_group: [nvidia-gpu]
           llm_vllm_group: [llm-vllm]
           llm_classify: [llm-gpu-classify]
