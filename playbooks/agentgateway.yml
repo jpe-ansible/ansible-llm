@@ -26,7 +26,8 @@
           ansible.builtin.include_role:
             name: jacobpevans.platform.docker_engine
           vars:
-            docker_engine_configure_daemon_json: true
+            docker_engine_configure_daemon_json: >-
+              {{ docker_daemon_dockerd is not defined or not (docker_daemon_dockerd.stat.exists | default(false)) }}
         - name: Include the agentgateway role
           ansible.builtin.include_role:
             name: jacobpevans.llm_router.agentgateway_docker

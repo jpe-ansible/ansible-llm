@@ -81,6 +81,24 @@ def test_gpu_guest_groups_skip_the_baseline_docker_restart():
         assert variables["plane_host"] == "{{ inventory_hostname }}"
 
 
+def test_agentgateway_configures_docker_daemon_only_before_baseline_did():
+    play = _load(REPO_ROOT / "playbooks/agentgateway.yml")[0]
+    install_task = next(
+        task for task in play["tasks"][0]["block"] if task.get("name") == "Install Docker"
+    )
+    configure_daemon = jinja2.Environment().from_string(
+        install_task["vars"]["docker_engine_configure_daemon_json"]
+    )
+
+    assert configure_daemon.render(
+        docker_daemon_dockerd={"stat": {"exists": True}}
+    ) == "False"
+    assert configure_daemon.render(
+        docker_daemon_dockerd={"stat": {"exists": False}}
+    ) == "True"
+    assert configure_daemon.render() == "True"
+
+
 def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():
     all_vars = load_group_vars_all()
     profiles_by_engine = all_vars["llm_gpu_active_profiles_by_engine"]
