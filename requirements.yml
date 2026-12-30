@@ -11,18 +11,13 @@ collections:
     type: git
     version: v0
 
-  # Docker on the gateway guests, the restart policy of systemd services.
+  # Docker on the gateway guests, the restart policy of systemd services, the package upgrade.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
     version: v0
 
   # The serving engines, the classifier and the GPU guests.
   - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
-    type: git
-    version: v0
-
-  # The package upgrade of the guests.
-  - name: https://github.com/jpe-ansible/ansible-collection-platform.git
     type: git
     version: v0
 
