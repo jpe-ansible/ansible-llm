@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.13.1...v0.14.0) (2026-12-30)
+
+
+### Features
+
+* upgrade the packages of our guests with their own playbook ([#68](https://github.com/jpe-ansible/ansible-llm/issues/68)) ([2a52a49](https://github.com/jpe-ansible/ansible-llm/commit/2a52a49981b54187a316ca2132757cce9d6439a4))
+
 ## [0.13.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.13.0...v0.13.1) (2026-12-29)
 
 
