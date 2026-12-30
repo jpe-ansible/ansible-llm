@@ -19,6 +19,7 @@ roles come from collections.
 ## Layout
 
 - `playbooks/site.yml`: every play of the group. One app: `--tags <tag>`.
+- `playbooks/upgrade.yml`: package upgrade of the router and Redis guests, one after another; not part of `site.yml`.
 - `llm-models.d/`: the model registry, the only place for a model name, an alias or a tier.
 - `inventory/`: which groups of guests belong here, and our values in `group_vars/` and `host_vars/`.
 - `requirements.yml`: the collections and their versions.
