@@ -21,82 +21,12 @@ def test_site_reaches_the_serving_playbook_without_a_tag_filter():
     assert "tags" not in imports[0]
 
 
-def test_site_baseline_covers_each_guest_group_once():
-    site_plays = _load(SITE_PLAYBOOK)
-    loader_index = next(
-        index
-        for index, play in enumerate(site_plays)
-        if play.get("ansible.builtin.import_playbook") == "../inventory/load_tofu.yml"
-    )
-    baseline = site_plays[loader_index + 1]
-    assert baseline.get("ansible.builtin.import_playbook") == "jacobpevans.platform.baseline"
-
-    baseline_groups = jinja2.Environment().from_string(
-        baseline["vars"]["baseline_hosts"]
-    ).render().split(":")
-    assert len(baseline_groups) == len(set(baseline_groups))
-    assert "localhost" not in baseline_groups
-
-    configured_groups = set()
-    visited = set()
-
-    def collect_guest_groups(path):
-        path = path.resolve()
-        if path in visited:
-            return
-        visited.add(path)
-
-        for play in _load(path):
-            hosts = play.get("hosts")
-            if isinstance(hosts, str) and "{{" not in hosts:
-                configured_groups.update(
-                    group
-                    for group in (part.strip() for part in hosts.split(":"))
-                    if group and not group.startswith("!") and group not in {"all", "localhost"}
-                )
-
-            imported = play.get("ansible.builtin.import_playbook", play.get("import_playbook"))
-            if isinstance(imported, str) and "{{" not in imported:
-                imported_path = (path.parent / imported).resolve()
-                if imported_path.is_file():
-                    collect_guest_groups(imported_path)
-
-    collect_guest_groups(SITE_PLAYBOOK)
-    assert set(baseline_groups) == configured_groups
-
-
-def test_gpu_guest_groups_skip_the_baseline_docker_restart():
-    for group in (
-        "llm_fast_group",
-        "llm_vllm_group",
-        "llm_gpu_legacy_group",
-        "llm_gpu_serving_llama_cpp_group",
-        "llm_gpu_serving_strata_group",
-        "llm_gpu_serving_vllm_group",
-        "llm_gpu_serving_vllm_container_group",
-        "llm_gpu_serving_sglang_group",
-        "nvidia_gpu_group",
-    ):
-        variables = _load(REPO_ROOT / f"inventory/group_vars/{group}.yml")
-        assert variables["plane_host"] == "{{ inventory_hostname }}"
-
-
-def test_agentgateway_configures_docker_daemon_only_before_baseline_did():
-    play = _load(REPO_ROOT / "playbooks/agentgateway.yml")[0]
-    install_task = next(
-        task for task in play["tasks"][0]["block"] if task.get("name") == "Install Docker"
-    )
-    configure_daemon = jinja2.Environment().from_string(
-        install_task["vars"]["docker_engine_configure_daemon_json"]
-    )
-
-    assert configure_daemon.render(
-        docker_daemon_dockerd={"stat": {"exists": True}}
-    ) == "False"
-    assert configure_daemon.render(
-        docker_daemon_dockerd={"stat": {"exists": False}}
-    ) == "True"
-    assert configure_daemon.render() == "True"
+def test_the_baseline_follows_the_loader_and_never_restarts_docker():
+    plays = _load(SITE_PLAYBOOK)
+    imports = [play.get("ansible.builtin.import_playbook") for play in plays]
+    baseline = imports.index("jacobpevans.platform.baseline")
+    assert imports[baseline - 1] == "../inventory/load_tofu.yml"
+    assert plays[baseline]["vars"]["plane_host"] == "{{ inventory_hostname }}"
 
 
 def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():

@@ -6,9 +6,6 @@
 # tasks use this value.
 llama_cpp_gpu_backend: rocm
 
-# The baseline Docker handler skips a restart on a loaded model server.
-plane_host: "{{ inventory_hostname }}"
-
 # Mandatory (no role default). The service template requires this value.
 llama_cpp_parallel: >-
   {{ (llm_model_catalog_models

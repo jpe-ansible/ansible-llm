@@ -1,3 +1,0 @@
----
-# Keep the baseline Docker handler from interrupting the loaded model.
-plane_host: "{{ inventory_hostname }}"

@@ -3,10 +3,6 @@
 # Router-facing identities and backend facts come from the fabric registry:
 # every enabled entry of this tier is served.
 llama_cpp_gpu_backend: vulkan
-
-# The baseline Docker handler skips a restart on a loaded model server.
-plane_host: "{{ inventory_hostname }}"
-
 llama_cpp_registry_tier: vllm
 llama_cpp_max_param_billions: 14
 _llama_cpp_vllm_entries: >-
