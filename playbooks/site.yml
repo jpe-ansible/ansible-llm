@@ -128,22 +128,16 @@
   tasks:
     - name: Converge freellmapi_docker (isolated — failure does not abort downstream plays)
       block:
+        # The role names these inputs after the stored keys.
+        - name: Hand over the stored tunnel values
+          ansible.builtin.set_fact:
+            "freellmapi_docker_{{ item | lower }}": "{{ bao_local_llm_secrets[item] }}"
+          loop: "{{ bao_local_llm_secrets | default({}) | select('search', '_WG_') | list }}"
+          no_log: true
         - name: Include freellmapi_docker role
           ansible.builtin.include_role:
             name: jacobpevans.ai_apps.freellmapi_docker
           vars:
-            freellmapi_docker_proton_wg_iface_private_key: >-
-              {{ (bao_local_llm_secrets | default({})).PROTON_WG_IFACE_PRIVATE_KEY
-                 | default(lookup('env', 'PROTON_WG_IFACE_PRIVATE_KEY'), true) }}
-            freellmapi_docker_proton_wg_iface_address: >-
-              {{ (bao_local_llm_secrets | default({})).PROTON_WG_IFACE_ADDRESS
-                 | default(lookup('env', 'PROTON_WG_IFACE_ADDRESS'), true) }}
-            freellmapi_docker_proton_wg_peer_public_key: >-
-              {{ (bao_local_llm_secrets | default({})).PROTON_WG_PEER_PUBLIC_KEY
-                 | default(lookup('env', 'PROTON_WG_PEER_PUBLIC_KEY'), true) }}
-            freellmapi_docker_proton_wg_peer_endpoint: >-
-              {{ (bao_local_llm_secrets | default({})).PROTON_WG_PEER_ENDPOINT
-                 | default(lookup('env', 'PROTON_WG_PEER_ENDPOINT'), true) }}
             freellmapi_docker_groq_api_key: >-
               {{ (bao_local_llm_secrets | default({})).GROQ_API_KEY
                  | default(lookup('env', 'GROQ_API_KEY'), true) }}
