@@ -1,4 +1,7 @@
 ---
+# Keep the baseline Docker handler from interrupting the loaded model.
+plane_host: "{{ inventory_hostname }}"
+
 llm_active_profile: nemotron-bolt-64k-16
 # Keep the shared profile cache on the guest filesystem when no cache mount is declared.
 llm_gpu_serving_model_cache_mount_path: >-

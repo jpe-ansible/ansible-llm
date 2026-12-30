@@ -14,6 +14,30 @@
 - name: Load infrastructure inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Configure the baseline of every managed guest
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: >-
+      {{ [
+        'llm_router_group',
+        'llm_redis_group',
+        'llm_serving_api_group',
+        'llm_classify',
+        'agentgateway_group',
+        'llm_edge_group',
+        'open_webui_group',
+        'llm_fast_group',
+        'llm_cpu_pool_group',
+        'llm_vllm_group',
+        'llm_gpu_legacy_group',
+        'llm_gpu_serving_llama_cpp_group',
+        'llm_gpu_serving_strata_group',
+        'llm_gpu_serving_vllm_group',
+        'llm_gpu_serving_vllm_container_group',
+        'llm_gpu_serving_sglang_group',
+        'nvidia_gpu_group',
+      ] | join(':') }}
+
 - name: Read each domain's secrets from OpenBao
   hosts: >-
     llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify:agentgateway_group:llm_edge_group:open_webui_group
@@ -87,9 +111,6 @@
         - name: Include the Open WebUI role
           ansible.builtin.include_role:
             name: jacobpevans.llm_router.open_webui
-        - name: Apply the shared systemd restart policy
-          ansible.builtin.include_role:
-            name: jacobpevans.platform.systemd_restart_policy
       rescue:
         - name: Record isolated failure and continue
           ansible.builtin.include_tasks: tasks/record_isolated_failure.yml

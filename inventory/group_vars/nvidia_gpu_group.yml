@@ -1,0 +1,3 @@
+---
+# The baseline Docker handler skips a restart on GPU guests with loaded models.
+plane_host: "{{ inventory_hostname }}"
