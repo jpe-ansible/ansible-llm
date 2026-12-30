@@ -1,5 +1,34 @@
 ---
-# Restart-on-failure for Open WebUI, applied by the shared systemd_restart_policy
-# role (site.yml Phase 9) — keeps restart policy DRY rather than hardcoded in the unit.
+# Our values for jacobpevans.llm_router.open_webui.
+
+open_webui_hostname: "chat.{{ ai_subdomain }}"
+open_webui_port: "{{ tofu_data.constants.service_ports.open_webui_web }}"
+
+open_webui_openai_api_base_url: "https://llm.{{ ai_subdomain }}/v1"
+open_webui_default_model: "{{ open_webui_model_name_map.get(ai_default_model, ai_default_model) }}"
+# The document service's address follows its container name in the published inventory.
+open_webui_docling_server_url: >-
+  https://{{ tofu_data.containers | select('match', 'docling') | first }}.{{ ai_subdomain }}
+open_webui_otel_endpoint: "{{ ai_orchestration_otel_endpoint }}"
+
+# The router registers this same value for its caller open-webui.
+open_webui_openai_api_key: "{{ bao_apps_secrets.open_webui_llm_router_key }}"
+open_webui_secret_key: "{{ bao_local_llm_secrets.OPEN_WEBUI_SECRET_KEY }}"
+
+# Only the first sign-up on a new guest reads these two.
+open_webui_admin_email: "{{ lookup('env', 'OPEN_WEBUI_ADMIN_EMAIL') }}"
+open_webui_admin_password: "{{ lookup('env', 'OPEN_WEBUI_ADMIN_PASSWORD') }}"
+
+# The guest polls the active model with the login that reads only this public path.
+open_webui_brain_sync_enabled: true
+open_webui_brain_sync_cli_role: dryvist.homelab.bao_approle_cli
+open_webui_brain_sync_bao_path: ai/public/brain
+open_webui_brain_sync_bao_field: active_model
+open_webui_brain_sync_bao_addr: >-
+  {{ hostvars['localhost'].openbao_secrets_active_addr | default(lookup('env', 'BAO_ADDR'), true) }}
+open_webui_brain_sync_role_id: "{{ lookup('env', 'AI_PUBLIC_VAULT_ROLE_ID') }}"
+open_webui_brain_sync_secret_id: "{{ lookup('env', 'AI_PUBLIC_VAULT_SECRET_ID') }}"
+
+# The unit itself has no restart rule; the play's last role adds it.
 systemd_restart_policy_services:
   - open-webui

@@ -16,6 +16,8 @@
     "classify-a": {"vmid": 107, "node": "node-a", "ip": "192.0.2.17", "tags": ["llm-gpu-classify", "nvidia-gpu"]},
     "light-a": {"vmid": 108, "node": "node-a", "ip": "192.0.2.18", "tags": ["llm-fast"]},
     "crawler-a": {"vmid": 109, "node": "node-a", "ip": "192.0.2.19", "tags": ["ai", "crawl4ai", "searxng"]},
+    "gateway-b": {"vmid": 118, "node": "node-a", "ip": "192.0.2.28", "tags": ["ai", "agentgateway"]},
+    "chat-a": {"vmid": 117, "node": "node-a", "ip": "192.0.2.27", "tags": ["ai", "open-webui"]},
     "gateway-a": {"vmid": 110, "node": "node-a", "ip": "192.0.2.20", "tags": ["ai", "freellmapi"]},
     "hermes-a": {"vmid": 111, "node": "node-a", "ip": "192.0.2.21", "tags": ["hermes-agent"]},
     "hermes-b": {"vmid": 112, "node": "node-a", "ip": "192.0.2.22", "tags": ["hermes-agent", "hermes-donna"]},

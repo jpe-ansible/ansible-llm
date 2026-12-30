@@ -41,6 +41,8 @@
         inventory_resolve_container_groups:
           llm_router_group: [llm-router]
           llm_redis_group: [llm-redis]
+          agentgateway_group: [agentgateway]
+          open_webui_group: [open-webui]
           nvidia_gpu_group: [nvidia-gpu]
           llm_vllm_group: [llm-vllm]
           llm_classify: [llm-gpu-classify]
@@ -51,6 +53,18 @@
           searxng_group: [searxng]
           freellmapi_group: [freellmapi]
           hermes_agent_group: [hermes-agent]
+
+    # The resolver fails for a requested group without a machine.
+    - name: Add the model endpoint's machine once it is published
+      ansible.builtin.include_role:
+        name: dryvist.homelab.inventory_resolve
+        tasks_from: add_vms
+      vars:
+        inventory_resolve_vm_groups:
+          llm_edge_group: [llm-edge]
+      when: >-
+        tofu_data.docker_vms | default({}, true) | dict2items | selectattr('value.tags', 'defined')
+        | selectattr('value.tags', 'contains', 'llm-edge') | list | length > 0
 
     - name: Add the groups and values that depend on the serving engine
       ansible.builtin.import_tasks: load_tofu/add_llm_groups.yml

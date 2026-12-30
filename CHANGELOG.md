@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.13.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.13.0...v0.13.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **open_webui:** use the key the router registers for the chat page ([#80](https://github.com/jpe-ansible/ansible-llm/issues/80)) ([a4fc917](https://github.com/jpe-ansible/ansible-llm/commit/a4fc917a21784e611d89d87a847955b16715c0d3))
+
+## [0.13.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.12.0...v0.13.0) (2026-12-29)
+
+
+### Features
+
+* **open_webui:** add the play for the chat page ([#77](https://github.com/jpe-ansible/ansible-llm/issues/77)) ([2bf12dc](https://github.com/jpe-ansible/ansible-llm/commit/2bf12dca19cad1a70c872db241fef1238c60dc28))
+
+## [0.12.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.11.1...v0.12.0) (2026-12-29)
+
+
+### Features
+
+* configure the router for outside clients ([#73](https://github.com/jpe-ansible/ansible-llm/issues/73)) ([08ff1b4](https://github.com/jpe-ansible/ansible-llm/commit/08ff1b4a16b15d4ec11f16b0bee13128e06b6af2))
+
+## [0.11.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.11.0...v0.11.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **tests:** follow the gateway defaults of router collection 0.23 ([#74](https://github.com/jpe-ansible/ansible-llm/issues/74)) ([17c0573](https://github.com/jpe-ansible/ansible-llm/commit/17c0573b2482e0b39981ec03ead4a22dc0fd10f7))
+
+## [0.11.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.3...v0.11.0) (2026-12-29)
+
+
+### Features
+
+* **agentgateway:** add the play for the agent gateway ([#69](https://github.com/jpe-ansible/ansible-llm/issues/69)) ([cf58fca](https://github.com/jpe-ansible/ansible-llm/commit/cf58fca800f892abe00dc798f263c2abbd6c33f7))
+
+## [0.10.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.2...v0.10.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **tests:** compare the router tests with the released catalog and key limits ([#70](https://github.com/jpe-ansible/ansible-llm/issues/70)) ([b7db8c5](https://github.com/jpe-ansible/ansible-llm/commit/b7db8c5f22fee510f242ab9639ee046364f6396c))
+
 ## [0.10.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.10.1...v0.10.2) (2026-12-28)
 
 

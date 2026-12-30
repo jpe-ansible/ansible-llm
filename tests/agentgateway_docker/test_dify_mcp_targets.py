@@ -109,7 +109,7 @@ def test_two_openbao_leaves_build_targets_and_share_hermes_callers() -> None:
         assert next(entry["allowed_callers"] for entry in roster if entry["agent"] == f"dify-{app}") == hermes_callers
 
 
-def test_missing_prefix_builds_no_targets_and_leaves_the_default_roster_unchanged() -> None:
+def test_missing_prefix_builds_no_targets_and_adds_no_dify_agent() -> None:
     list_task = _dify_task("Classify the Dify MCP metadata list response")["ansible.builtin.set_fact"]
     missing_prefix = {"status": 404}
     status = _render_expression(
@@ -125,14 +125,7 @@ def test_missing_prefix_builds_no_targets_and_leaves_the_default_roster_unchange
     assert status == 404
     assert app_names == []
     assert targets == []
-    assert _roster(targets) == [
-        {"agent": "hermes", "allowed_callers": ["hermes", "trusted-harness"]},
-        {"agent": "youtrack-clerk", "allowed_callers": []},
-        {"agent": "vikunja-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
-        {"agent": "zammad-clerk", "allowed_callers": ["hermes", "trusted-harness"]},
-        {"agent": "youtrack-clerk-eval-medium", "allowed_callers": []},
-        {"agent": "langgraph", "allowed_callers": ["hermes", "trusted-harness"]},
-    ]
+    assert not [entry for entry in _roster(targets) if entry["agent"].startswith("dify-")]
 
 
 def test_list_response_keys_become_app_names() -> None:

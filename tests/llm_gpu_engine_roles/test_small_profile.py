@@ -2,10 +2,32 @@
 
 from __future__ import annotations
 
+from _inventory_contract import REPO_ROOT, _load
 from test_engine_profiles import (
     _artifacts,
+    _exec_start,
+    _profiles,
     _registry_profiles,
+    _render,
 )
+
+
+def test_small_profile_renders_the_pinned_gguf_with_llama_cpp():
+    artifact = _registry_profiles()["small"]["artifact"]
+    exec_start = _exec_start(_render("small", _profiles()["small"]))
+
+    assert f"/cache/models/{artifact['hf_repo']}/{artifact['gguf_file']}" in exec_start
+    for flag in ("--ctx-size 32768", "--parallel 4", "--n-gpu-layers 99", "--flash-attn on", "--jinja"):
+        assert flag in exec_start
+    assert "vllm serve" not in exec_start
+    assert "--tool-call-parser" not in exec_start
+
+
+def test_the_small_guest_selects_the_small_profile_and_its_own_cache():
+    host_vars = _load(REPO_ROOT / "inventory/host_vars/llm-blackwell-7-96GB-small.yml")
+
+    assert host_vars["llm_active_profile"] == "small"
+    assert host_vars["llm_gpu_serving_model_cache_mount_path"] == "/var/lib/llm"
 
 
 def test_small_artifact_is_the_pinned_gguf_and_the_nvfp4_artifact_is_benchmark_only():

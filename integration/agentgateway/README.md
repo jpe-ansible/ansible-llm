@@ -61,7 +61,7 @@ session translation behavior.
 ## Run locally
 
 Prerequisites are a local Unix-socket Docker engine with Compose, Python
-dependencies from `.github/requirements-ci.txt`, and the Agentgateway source
+dependencies from `requirements-test.txt`, and the Agentgateway source
 checked out at the commit in `.github/workflows/gateway-falsifier.yml`. Set
 `AGENTGATEWAY_SOURCE_DIR` to that source checkout and `FALSIFIER_RUNTIME_DIR`
 to an empty temporary directory.

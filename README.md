@@ -12,6 +12,9 @@ roles come from collections.
 | llama.cpp and vLLM on GPU guests | `jpe_ansible.llm_serving.llm_gpu_serving` | `llm_gpu_serving` |
 | llama.cpp on smaller guests | `jpe_ansible.llm_serving.llama_cpp` | `llama_cpp` |
 | Laya, the text classifier | `jpe_ansible.llm_serving.laya_systemone` | `laya_systemone` |
+| agentgateway, in front of tools, agents and memory | `jacobpevans.llm_router.agentgateway_docker` | `agentgateway_docker` |
+| LiteLLM edge endpoint | Docker Compose | `llm-edge` |
+| Open WebUI, the chat page | `jacobpevans.llm_router.open_webui` | `open_webui` |
 
 ## Layout
 

@@ -120,7 +120,7 @@
                 else []) }}
         _target_budget_mismatches: >-
           {%- set ns = namespace(rows=[]) -%}
-          {%- for _alias in ['claude-llm', 'sandbox-agent'] -%}
+          {%- for _alias in ['claude-llm', 'claude-ocg', 'sandbox-agent'] -%}
           {%- set _key = _keys_now
                 | selectattr('alias', 'equalto', _alias) | first -%}
           {%- if _key.daily_budget | float != _llm_router_agent_key_daily_budget | float
@@ -128,11 +128,6 @@
           {%- set ns.rows = ns.rows + [_alias] -%}
           {%- endif -%}
           {%- endfor -%}
-          {%- set _claude_ocg = _keys_now
-                | selectattr('alias', 'equalto', 'claude-ocg') | first -%}
-          {%- if _claude_ocg.daily_budget is defined -%}
-          {%- set ns.rows = ns.rows + ['claude-ocg'] -%}
-          {%- endif -%}
           {{ ns.rows }}
         _class_model_mismatches: >-
           {%- set ns = namespace(rows=[]) -%}

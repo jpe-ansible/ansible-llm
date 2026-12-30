@@ -1,0 +1,161 @@
+---
+name: Agentgateway Fixture Falsifier
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/gateway-falsifier.yml'
+      - 'integration/agentgateway/**'
+      - 'integration/vikunja-read-token/**'
+      - 'inventory/group_vars/all/**'
+      - 'pytest.ini'
+      - 'requirements-test.txt'
+      - 'requirements.yml'
+      - 'tests/_collection_files.py'
+      - 'tests/_group_vars.py'
+      - 'tests/agentgateway_docker/**'
+      - 'tests/fixtures/agent_app_logins.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gateway-falsifier.yml'
+      - 'integration/agentgateway/**'
+      - 'integration/vikunja-read-token/**'
+      - 'inventory/group_vars/all/**'
+      - 'pytest.ini'
+      - 'requirements-test.txt'
+      - 'requirements.yml'
+      - 'tests/_collection_files.py'
+      - 'tests/_group_vars.py'
+      - 'tests/agentgateway_docker/**'
+      - 'tests/fixtures/agent_app_logins.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  collections:
+    name: Collections
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install ansible-galaxy
+        run: uv tool install 'ansible-core>=2.21'
+
+      - name: Install the collections
+        uses: JacobPEvans/.github/.github/actions/ansible-collections@v1
+        env:
+          ANSIBLE_COLLECTIONS_PATH: .ansible/collections
+
+      - name: Pack the collections
+        run: tar -czf collections.tar.gz .ansible/collections
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: collections
+          path: collections.tar.gz
+          compression-level: 0
+          retention-days: 1
+
+  gateway-falsifier:
+    name: Gateway fixture acceptance
+    needs: collections
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 5 || 10 }}
+    permissions:
+      contents: read
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install the test packages
+        run: uv pip install --system -r requirements-test.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: collections
+
+      - name: Unpack the collections
+        run: tar -xzf collections.tar.gz
+
+      - name: Check out pinned Agentgateway source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: agentgateway/agentgateway
+          ref: ea5608642b9d5c94c5baf5fd9f2f9849b808e963
+          path: .agentgateway
+          persist-credentials: false
+
+      - name: Build pinned MCP testbox
+        run: make -C .agentgateway/controller testbox-docker IMAGE_REGISTRY=gateway-falsifier
+
+      - name: Run gateway falsifier
+        env:
+          FALSIFIER_RUNTIME_DIR: ${{ runner.temp }}/gateway-falsifier
+        run: python -m pytest -o pythonpath="tests tests/agentgateway_docker" -v -s integration/agentgateway
+
+  vikunja-read-token:
+    name: Vikunja read-token permissions
+    needs: collections
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 5 || 10 }}
+    permissions:
+      contents: read
+    env:
+      ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/.ansible/collections
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.14"
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+
+      - name: Install the test packages
+        run: uv pip install --system -r requirements-test.txt
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: collections
+
+      - name: Unpack the collections
+        run: tar -xzf collections.tar.gz
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+
+      - name: Verify Vikunja read-token permissions
+        run: python -m pytest -o pythonpath="tests tests/agentgateway_docker" -q -s integration/vikunja-read-token
