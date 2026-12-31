@@ -26,9 +26,10 @@ def _fixture() -> dict:
 
 
 def _registry_entries(*, include_disabled: bool = False) -> list[dict]:
-    chatgpt_defaults = yaml.safe_load(
-        (role_dir("llm_router") / "defaults/main/34-chatgpt.yml").read_text(encoding="utf-8")
-    )
+    model_ids = {
+        **yaml.safe_load((role_dir("llm_router") / "defaults/main/34-chatgpt.yml").read_text(encoding="utf-8")),
+        **yaml.safe_load((REPO_ROOT / "llm-models.d/40-hermes-cloud.yml").read_text(encoding="utf-8")),
+    }
     entries = []
     for path in REGISTRY_FILES:
         registry = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -37,8 +38,8 @@ def _registry_entries(*, include_disabled: bool = False) -> list[dict]:
             if not include_disabled and not entry.get("enabled", False):
                 continue
             model = entry.get("litellm_model_name") or f"{entry['provider']}/{entry['upstream_model_id']}"
-            for variable in ("llm_router_chatgpt_model", "llm_router_ci_luna_model"):
-                model = model.replace("{{ " + variable + " }}", str(chatgpt_defaults[variable]))
+            for variable in ("llm_router_chatgpt_luna_model", "llm_router_chatgpt_sol_model", "llm_router_ci_luna_model"):
+                model = model.replace("{{ " + variable + " }}", str(model_ids[variable]))
             entries.append({**entry, "_resolved_model": model})
     return entries
 
@@ -182,7 +183,7 @@ def test_pinned_fixture_contains_only_current_rate_map_rows_needed_by_registry()
     entries = _registry_entries(include_disabled=True)
     fixture = _fixture()
     rates, keys_by_entry = _resolve_rates(fixture, entries)
-    assert len(fixture) == 7
+    assert len(fixture) == 8
     assert set(fixture) == set(keys_by_entry.values())
     assert not any(entry["provider"] == "dashscope" and entry["client_model_id"] in rates for entry in entries)
     assert all(rate["input"] > 0 and rate["output"] > 0 for rate in rates.values())

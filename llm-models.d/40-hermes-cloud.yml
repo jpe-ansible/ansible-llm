@@ -1,6 +1,12 @@
 ---
 # Credential-gated cloud rungs in the Hermes fallback chain.
 # One slice of the model registry; see docs/LLM_MODELS_SCHEMA.md.
+# Each id is a chatgpt/ entry in the pinned litellm catalog.
+# renovate: datasource=custom.chatgpt depName=luna versioning=regex:^gpt-(?<major>\d+)(?:\.(?<minor>\d+))?-luna$
+llm_router_chatgpt_luna_model: gpt-6-luna
+# renovate: datasource=custom.chatgpt depName=sol versioning=regex:^gpt-(?<major>\d+)(?:\.(?<minor>\d+))?-sol$
+llm_router_chatgpt_sol_model: gpt-6.2-sol
+
 _llm_registry_hermes_cloud:
   # The free rung of the Hermes chain, and a CONCRETE id rather than the
   # server-side preset this used to name. The preset resolved to a single
@@ -133,7 +139,7 @@ _llm_registry_hermes_cloud:
 
   # SUBSCRIPTION RUNG: LiteLLM's native chatgpt/ provider (OAuth device-code
   # login held on the single holder node llm_router_chatgpt_holder into
-  # CHATGPT_TOKEN_DIR; non-holder nodes relay codex-subscription to the holder
+  # CHATGPT_TOKEN_DIR; non-holder nodes relay codex-sub-luna to the holder
   # as an openai/ deployment when litellm-local-chatgpt-relay is seeded —
   # roles/llm_router/README.md "Subscription rung"). Sits after
   # D1's target ladder places capped subscriptions before on-prem, paid ZDR,
@@ -143,16 +149,14 @@ _llm_registry_hermes_cloud:
   # keeps this rung in the subscription segment.
   # Rendered on the holder with a login or on a relay-ready non-holder.
   # Responses-native on the holder: the proxy
-  # bridges chat completions to it, never the reverse. The model id is ONE
-  # variable (llm_router_chatgpt_model, 35-hermes-cloud.yml) — the operator's
-  # "Luna" is not a chatgpt/ catalog id today (see that variable's note).
+  # bridges chat completions to it, never the reverse.
   # Reasoning effort is the highest the Responses path accepts.
-  - client_model_id: codex-subscription-model
-    upstream_model_id: "{{ llm_router_chatgpt_model }}"
-    litellm_model_name: "chatgpt/{{ llm_router_chatgpt_model }}"
+  - client_model_id: codex-sub-luna-model
+    upstream_model_id: "{{ llm_router_chatgpt_luna_model }}"
+    litellm_model_name: "chatgpt/{{ llm_router_chatgpt_luna_model }}"
     provider: chatgpt
     tier: hermes-cloud
-    route_group: codex-subscription
+    route_group: codex-sub-luna
     price_class: subscription
     route_rank: 10
     enabled: true
@@ -212,8 +216,8 @@ _llm_registry_hermes_cloud:
   # no deployment until re-enabled. The notes below describe it as it runs
   # when enabled.
   - client_model_id: codex-api-model
-    upstream_model_id: "{{ llm_router_chatgpt_model }}"
-    litellm_model_name: "openai/{{ llm_router_chatgpt_model }}"
+    upstream_model_id: "{{ llm_router_chatgpt_luna_model }}"
+    litellm_model_name: "openai/{{ llm_router_chatgpt_luna_model }}"
     provider: openai
     tier: hermes-cloud
     route_group: codex-api
@@ -256,6 +260,30 @@ _llm_registry_hermes_cloud:
     reasoning_effort: xhigh
     hermes_chain: false
     review_private_only: true
+
+  - client_model_id: codex-sub-sol-model
+    upstream_model_id: "{{ llm_router_chatgpt_sol_model }}"
+    litellm_model_name: "chatgpt/{{ llm_router_chatgpt_sol_model }}"
+    provider: chatgpt
+    tier: hermes-cloud
+    route_group: codex-sub-sol
+    price_class: subscription
+    route_rank: 10
+    enabled: true
+    subscription: true
+    mode: responses
+    rpm: 12
+    tpm: 100000
+    max_budget: 5.0
+    budget_duration: 1d
+    credential_env: CHATGPT_LOGIN_FILE
+    key_field: CHATGPT_LOGIN_FILE
+    zero_data_retention: false
+    reasoning_effort: medium
+    model_info:
+      supports_vision: true
+    hermes_chain: false
+    ladder: false
 
   # Not ZDR: public-content coding work through the sandbox key only.
   # Never in the Hermes chain, the D1 ladder or a ZDR group.

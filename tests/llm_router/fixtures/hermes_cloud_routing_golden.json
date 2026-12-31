@@ -20,7 +20,8 @@
       ],
       "retains": [],
       "sub": [
-        "codex-subscription"
+        "codex-sub-luna",
+        "codex-sub-sol"
       ]
     }
   },
@@ -32,9 +33,9 @@
       ]
     },
     {
-      "group": "codex-subscription",
+      "group": "codex-sub-luna",
       "members": [
-        "codex-subscription-model"
+        "codex-sub-luna-model"
       ]
     },
     {
@@ -47,6 +48,12 @@
       "group": "codex-ci",
       "members": [
         "codex-ci-model"
+      ]
+    },
+    {
+      "group": "codex-sub-sol",
+      "members": [
+        "codex-sub-sol-model"
       ]
     },
     {
@@ -83,10 +90,11 @@
     },
     "subscription": {
       "groups": [
-        "codex-subscription"
+        "codex-sub-luna"
       ],
       "members": [
-        "codex-subscription-model",
+        "codex-sub-luna-model",
+        "codex-sub-sol-model",
         "qwencloud-fast",
         "qwencloud-balanced",
         "qwencloud-max"

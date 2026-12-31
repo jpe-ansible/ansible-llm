@@ -66,6 +66,7 @@
           {{ (llm_router_registry_enabled
               | selectattr('provider', 'equalto', 'chatgpt')
               | rejectattr('review_private_only', 'defined')
+              | rejectattr('ladder', 'defined')
               | map(attribute='route_group') | list) | first }}
 
     # (a) Holder with a login renders chatgpt/ for the subscription route group.
@@ -80,6 +81,7 @@
     # A fact renders the config once; a task variable renders it again at every mention.
     - name: Render the holder model list
       ansible.builtin.set_fact:
+        _sol_group: "{{ llm_router_chatgpt_sol_groups | first }}"
         _holder_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Assert the holder's chatgpt/ deployment
@@ -87,12 +89,12 @@
         quiet: true
         that:
           - _holder_sub | length == 1
-          - _holder_sub[0].litellm_params.model == 'chatgpt/' ~ llm_router_chatgpt_model
+          - _holder_sub[0].litellm_params.model == 'chatgpt/' ~ llm_router_chatgpt_luna_model
           - _holder_sub[0].litellm_params.reasoning_effort == 'xhigh'
           - _holder_sub[0].model_info.mode == 'responses'
           - "'api_base' not in _holder_sub[0].litellm_params"
           - "'api_key' not in _holder_sub[0].litellm_params"
-          - _relay_key.models == [_sub_group]
+          - _relay_key.models == [_sub_group, _sol_group]
           - _relay_key.allowed_classes == ['sub']
           - _relay_key.models_authoritative | bool
           - _relay_key.sensitivity_tag == '&sensitivity:public'
@@ -103,6 +105,35 @@
           {{ _holder_config.model_list | selectattr('model_name', 'equalto', _sub_group) | list }}
         _relay_key: >-
           {{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'litellm-local-chatgpt-relay') | first }}
+
+    - name: Verify the Sol deployment, terminal chain and exact grants
+      ansible.builtin.assert:
+        that:
+          - _deployments | length == 1
+          - _params.model == 'chatgpt/' ~ llm_router_chatgpt_sol_model
+          - _params.reasoning_effort == 'medium'
+          - _params.rpm == 12
+          - _params.tpm == 100000
+          - _params.max_budget == 5.0
+          - _params.budget_duration == '1d'
+          - _deployments[0].model_info.mode == 'responses'
+          - _deployments[0].model_info.supports_vision | bool
+          - "_fallbacks | selectattr(_sol_group, 'defined') | list == [{_sol_group: []}]"
+          - _sol_group not in (_fallbacks | map('dict2items') | flatten | map(attribute='value') | flatten)
+          - _sol_group not in _holder_config.router_settings.default_fallbacks
+          - _sol_group not in llm_router_d1_ladder_groups
+          - _sol_group not in llm_router_external_subscription_rungs
+          - _grants == ['litellm-local-chatgpt-relay', 'litellm-local-fusion']
+          - _fusion.allowed_classes == ['local', 'sub']
+          - _fusion.sensitivity_tag == '&sensitivity:public'
+      vars:
+        _deployments: "{{ _holder_config.model_list | selectattr('model_name', 'equalto', _sol_group) | list }}"
+        _params: "{{ _deployments[0].litellm_params }}"
+        _fallbacks: >-
+          {{ _holder_config.router_settings.fallbacks + _holder_config.router_settings.context_window_fallbacks }}
+        _grants: >-
+          {{ llm_router_virtual_keys | selectattr('models', 'contains', _sol_group) | map(attribute='alias') | sort }}
+        _fusion: "{{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'litellm-local-fusion') | first }}"
 
     # (b) Non-holder with llm_router_chatgpt_relay_ready true renders openai/ to holder, no chatgpt/.
     - name: Model relay-ready non-holder
@@ -123,6 +154,13 @@
         quiet: true
         that:
           - _relay_sub | length == 1
+          - _relay_sol | length == 1
+          - _relay_sol[0].litellm_params.model == 'openai/' ~ _sol_group
+          - _relay_sol[0].litellm_params.api_base == _relay_sub[0].litellm_params.api_base
+          - _relay_sol[0].litellm_params.api_key == _relay_sub[0].litellm_params.api_key
+          - _relay_sol[0].model_info.mode == 'chat'
+          - _relay_sol[0].model_info.supports_vision | bool
+          - "_relay_config.router_settings.fallbacks | selectattr(_sol_group, 'defined') | list == [{_sol_group: []}]"
           - _relay_sub[0].litellm_params.model == 'openai/' ~ _sub_group
           - _relay_sub[0].litellm_params.api_base == 'http://192.0.2.10:4000/v1'
           - llm_router_subdomain not in _relay_sub[0].litellm_params.api_base
@@ -134,6 +172,7 @@
         fail_msg: "relay_sub={{ _relay_sub }} chatgpt={{ _chatgpt_deployments }}"
       vars:
         _relay_sub: "{{ _relay_config.model_list | selectattr('model_name', 'equalto', _sub_group) | list }}"
+        _relay_sol: "{{ _relay_config.model_list | selectattr('model_name', 'equalto', _sol_group) | list }}"
         _chatgpt_deployments: >-
           {{ _relay_config.model_list
              | selectattr('litellm_params.model', 'match', '^chatgpt/') | list }}
@@ -178,6 +217,7 @@
         quiet: true
         that:
           - _bare_sub | length == 0
+          - _bare_config.model_list | selectattr('model_name', 'equalto', _sol_group) | list | length == 0
           - _chatgpt_deployments | length == 0
           - llm_router_chatgpt_relay_key_env ~ '=' not in _bare_env
         fail_msg: "bare_sub={{ _bare_sub }} chatgpt={{ _chatgpt_deployments }}"
