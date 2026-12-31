@@ -14,6 +14,17 @@
 - name: Load infrastructure inventory
   ansible.builtin.import_playbook: ../inventory/load_tofu.yml
 
+- name: Configure the baseline of our guests
+  ansible.builtin.import_playbook: jacobpevans.platform.baseline
+  vars:
+    baseline_hosts: "llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify:agentgateway_group:\
+      llm_edge_group:open_webui_group:docling_serve_group:freellmapi_group:\
+      llm_fast_group:llm_cpu_pool_group:llm_vllm_group:llm_gpu_legacy_group:\
+      llm_gpu_serving_llama_cpp_group:llm_gpu_serving_strata_group:llm_gpu_serving_vllm_group:\
+      llm_gpu_serving_vllm_container_group:llm_gpu_serving_sglang_group:nvidia_gpu_group"
+    # A changed daemon file never restarts Docker here: that would unload the models.
+    plane_host: "{{ inventory_hostname }}"
+
 - name: Read each domain's secrets from OpenBao
   hosts: >-
     llm_router_group:llm_redis_group:llm_serving_api_group:llm_classify:agentgateway_group:llm_edge_group:open_webui_group:freellmapi_group

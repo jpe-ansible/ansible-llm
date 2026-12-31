@@ -16,6 +16,11 @@ collections:
     type: git
     version: v0
 
+  # The metrics and log roles of the guest baseline.
+  - name: https://github.com/jpe-ansible/ansible-collection-observability.git
+    type: git
+    version: v0
+
   # The document extraction and freeLLM services.
   - name: https://github.com/jpe-ansible/ansible-collection-ai-apps.git
     type: git
