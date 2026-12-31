@@ -23,11 +23,11 @@ ENV = jinja2.Environment(
     trim_blocks=True,
 )
 ENV.filters.update(FilterModule().filters())
+# Ansible's own default filter knows only the undefined values of its templar.
+ENV.filters["default"] = jinja2.filters.FILTERS["default"]
 ENV.tests.update(AnsibleTestModule().tests())
 # Mirror Ansible's undef(hint) global: rendering the result raises with the hint.
 ENV.globals["undef"] = lambda hint="": jinja2.StrictUndefined(hint=hint)
-# The gateway defaults read this router default, and a strict undefined cannot evaluate `| default`.
-ENV.globals["llm_router_hermes_homelab_check_key_enabled"] = False
 ROLE_DEFAULTS: dict[str, Any] = {}
 for defaults_file in sorted(path for path in DEFAULTS_DIR.iterdir() if path.is_file()):
     ROLE_DEFAULTS.update(yaml.safe_load(defaults_file.read_text()))
