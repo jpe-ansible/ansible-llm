@@ -85,8 +85,6 @@ openbao_secrets_hermes_scoped_domains: >-
 # apps/<caller>-gw; the override below declares callers using another mount.
 # The gateway role still asserts roster keys before it deploys; agent roles can
 # keep their direct path until a key is seeded.
-# The agent-evals gateway key read stays off until the agentgateway-agent-keys
-# policy grants int agentgateway/agent-evals/rw.
 agentgateway_agent_evals_key_enabled: false
 openbao_secrets_gateway_key_path_overrides:
   agent-evals:
@@ -124,6 +122,11 @@ openbao_secrets_domain_groups: >-
   {#- The wall reader's static domain is read only by the ClickHouse guest's play. -#}
   {%- set _ = by_domain.update({'clickhouse-wall': ['clickhouse_group']}) -%}
   {%- set _ = by_domain.update({'llm-edge': ['llm_edge_group']}) -%}
+  {#- The router reads every app login, the gateway only Duet's. -#}
+  {%- for reader in openbao_app_agent_tier_reader_domains -%}
+    {%- set _ = by_domain.update({reader.name: ['llm_router_group']
+          + (['agentgateway_group'] if reader.tier.endswith('-duet') else [])}) -%}
+  {%- endfor -%}
   {{ by_domain }}
 
 # Remove owned MCP paths from static legacy domains before adding roster domains.
