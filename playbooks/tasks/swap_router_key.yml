@@ -1,0 +1,85 @@
+---
+# LiteLLM cannot change the value of a key, so a new key takes over the settings of the live one.
+# The live key first gets the name <alias>-retired and works until the new key exists.
+# A repeated run continues where a failed one stopped.
+- name: Read the live key and one that a failed run left behind
+  ansible.builtin.uri:
+    url: "{{ router_key_api }}/key/list?return_full_object=true&key_alias={{ item | urlencode }}"
+    headers: {Authorization: "Bearer {{ router_key_master }}"}
+  loop: ["{{ router_key_alias }}", "{{ router_key_alias }}-retired"]
+  register: _router_key_reads
+  check_mode: false
+  no_log: true
+
+- name: Compare the live key with the stored value
+  ansible.builtin.set_fact:
+    _router_key_source: "{{ (_live + _retired) | first | default({}) }}"
+    _router_key_is_named: "{{ _live | length > 0 }}"
+    _router_key_is_current: "{{ _live | map(attribute='token') | list == [router_key_value | hash('sha256')] }}"
+  vars:
+    _live: "{{ _router_key_reads.results[0].json['keys'] }}"
+    _retired: "{{ _router_key_reads.results[1].json['keys'] }}"
+  no_log: true
+
+- name: Refuse a key that cannot be copied or a value the router does not accept
+  ansible.builtin.assert:
+    that:
+      - _router_key_source | length > 0
+      - not _router_key_source.expires | default(false, true)
+      - not _router_key_source.blocked | default(false, true)
+      - router_key_value is match('sk-.{13,}$')
+    fail_msg: >-
+      {{ router_key_alias }} is missing on the router, expires or is blocked, or its stored value
+      is not sk- and at least 13 more characters.
+    quiet: true
+
+- name: Rename the live key
+  ansible.builtin.uri:
+    url: "{{ router_key_api }}/key/update"
+    method: POST
+    headers: {Authorization: "Bearer {{ router_key_master }}"}
+    body_format: json
+    body: {key: "{{ _router_key_source.token }}", key_alias: "{{ router_key_alias }}-retired"}
+  when: _router_key_is_named and not _router_key_is_current
+  changed_when: true
+  no_log: true
+
+- name: Create the new key with the settings of the live one
+  ansible.builtin.uri:
+    url: "{{ router_key_api }}/key/generate"
+    method: POST
+    headers: {Authorization: "Bearer {{ router_key_master }}"}
+    body_format: json
+    body: >-
+      {{ _router_key_source | dict2items | selectattr('key', 'in', _copied) | rejectattr('value', 'none')
+         | items2dict | combine({'key': router_key_value, 'key_alias': router_key_alias}) }}
+  vars:
+    _copied:
+      - aliases
+      - allowed_routes
+      - budget_duration
+      - budget_limits
+      - max_budget
+      - max_parallel_requests
+      - metadata
+      - models
+      - object_permission
+      - router_settings
+      - rpm_limit
+      - team_id
+      - tpm_limit
+  when: not _router_key_is_current
+  changed_when: true
+  no_log: true
+
+- name: Delete the retired key
+  ansible.builtin.uri:
+    url: "{{ router_key_api }}/key/delete"
+    method: POST
+    headers: {Authorization: "Bearer {{ router_key_master }}"}
+    body_format: json
+    body: {key_aliases: ["{{ router_key_alias }}-retired"]}
+    status_code: [200, 404]
+  register: _router_key_delete
+  changed_when: _router_key_delete.status == 200
+  no_log: true
