@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.1...v0.15.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ansible:** read host facts in every run ([#93](https://github.com/jpe-ansible/ansible-llm/issues/93)) ([2f72663](https://github.com/jpe-ansible/ansible-llm/commit/2f726637662c4bdd6f9e744a5e6e785a6c8272ce))
+
 ## [0.15.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.0...v0.15.1) (2026-12-31)
 
 
