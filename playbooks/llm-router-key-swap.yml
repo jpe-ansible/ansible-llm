@@ -1,0 +1,31 @@
+---
+# Puts the stored value of one router key live, without a router converge.
+# -e '{"router_key_swap": {"alias": "example", "path": "apps/example", "field": "example_llm_router_key"}}'
+# "keep_old": true in router_key_swap leaves the old key alive; a second run without it deletes that key.
+- name: Load infrastructure inventory
+  ansible.builtin.import_playbook: ../inventory/load_tofu.yml
+
+- name: Swap one router key
+  # The keys are in the shared database, so one member is enough.
+  hosts: llm_router_group[0]
+  gather_facts: false
+  tasks:
+    - name: Read the stored value
+      ansible.builtin.include_role:
+        name: dryvist.homelab.openbao_secrets
+      vars:
+        openbao_secrets_domains: [{name: apps, paths: ["{{ router_key_swap.path }}"]}]
+        openbao_secrets_domain_groups: {}
+        openbao_secrets_fail_on_missing_credentials: true
+        openbao_secrets_optional_domains: []
+        openbao_secrets_fail_when_unavailable: true
+        openbao_secrets_strict_reads: true
+
+    - name: Swap the key
+      ansible.builtin.import_tasks: tasks/swap_router_key.yml
+      vars:
+        router_key_alias: "{{ router_key_swap.alias }}"
+        router_key_keep_old: "{{ router_key_swap.keep_old | default(false) }}"
+        router_key_value: "{{ hostvars['localhost'].openbao_secrets_by_domain.apps[router_key_swap.field] }}"
+        router_key_api: "http://127.0.0.1:{{ hostvars['localhost'].tofu_data.constants.service_ports.llm_router_api }}"
+        router_key_master: "{{ lookup('ansible.builtin.env', 'LLM_ROUTER_MASTER_KEY') }}"
