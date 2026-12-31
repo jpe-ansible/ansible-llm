@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.0...v0.15.1) (2026-12-31)
+
+
+### Performance Improvements
+
+* **inventory:** read an app login only for the guests that use it ([#91](https://github.com/jpe-ansible/ansible-llm/issues/91)) ([57278c0](https://github.com/jpe-ansible/ansible-llm/commit/57278c0959c0b51cb3d18defaefc1463688a3930))
+
 ## [0.15.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.14.0...v0.15.0) (2026-12-31)
 
 
