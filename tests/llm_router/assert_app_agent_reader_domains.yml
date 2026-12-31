@@ -26,6 +26,25 @@
     llm_router_slack_clerk_app_tiers: "{{ _llm_router_app_agent_defaults.llm_router_slack_clerk_app_tiers }}"
     openbao_agent_tier_reader_extra_tiers: "{{ _identity_vars.openbao_agent_tier_reader_extra_tiers }}"
 
+- name: Load the domain groups
+  ansible.builtin.include_vars:
+    file: "{{ playbook_dir }}/../../inventory/group_vars/all/openbao_secrets/11-roster-domains.yml"
+    name: _roster_vars
+
+- name: Require the router for every reader domain and the gateway for Duet's alone
+  ansible.builtin.assert:
+    quiet: true
+    that:
+      - _reader_groups | rejectattr('value', 'contains', 'llm_router_group') | list | length == 0
+      - >-
+        _reader_groups | selectattr('value', 'contains', 'agentgateway_group') | map(attribute='key') | sort
+        == ['app-agent-vikunja-duet', 'app-agent-zammad-duet']
+  vars:
+    openbao_app_agent_tier_reader_domains: "{{ _app_agent_reader_domains }}"
+    _reader_groups: >-
+      {{ _roster_vars.openbao_secrets_domain_groups | dict2items
+         | selectattr('key', 'in', _app_agent_reader_domains | map(attribute='name') | list) | list }}
+
 - name: Require one optional reader domain per exact tier leaf
   ansible.builtin.assert:
     quiet: true
