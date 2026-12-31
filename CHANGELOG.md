@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.2...v0.16.0) (2026-12-31)
+
+
+### Features
+
+* add Docling and freeLLM plays ([#87](https://github.com/jpe-ansible/ansible-llm/issues/87)) ([63be9d9](https://github.com/jpe-ansible/ansible-llm/commit/63be9d9a4899eea9f2f2b21aad69966542e94c0f))
+
 ## [0.15.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.1...v0.15.2) (2026-12-31)
 
 
