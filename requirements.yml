@@ -21,6 +21,11 @@ collections:
     type: git
     version: v0
 
+  # The document extraction and freeLLM services.
+  - name: https://github.com/jpe-ansible/ansible-collection-ai-apps.git
+    type: git
+    version: v0
+
   # The serving engines, the classifier and the GPU guests.
   - name: https://github.com/jpe-ansible/ansible-collection-llm-serving.git
     type: git
