@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.16.0...v0.17.0) (2026-12-31)
+
+
+### Features
+
+* **baseline:** cover every managed guest ([#88](https://github.com/jpe-ansible/ansible-llm/issues/88)) ([58e29ed](https://github.com/jpe-ansible/ansible-llm/commit/58e29ed8e47f6ab387bbeac082c7e51e5f7c0009))
+
 ## [0.16.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.15.2...v0.16.0) (2026-12-31)
 
 
