@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.14.0...v0.15.0) (2026-12-31)
+
+
+### Features
+
+* **llm_router:** swap one router key without a converge ([#89](https://github.com/jpe-ansible/ansible-llm/issues/89)) ([d03e616](https://github.com/jpe-ansible/ansible-llm/commit/d03e616d7241665838025e8788c75b09dbcd88b6))
+
 ## [0.14.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.13.1...v0.14.0) (2026-12-30)
 
 
