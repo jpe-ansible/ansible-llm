@@ -98,10 +98,24 @@ def test_old_key_survives_a_failed_create_and_the_next_run_finishes(router, tmp_
     assert aliases(router) == {"probe": record("probe", NEW)["token"]}
 
 
+def test_kept_old_key_works_until_a_second_run_deletes_it(router, tmp_path):
+    router.keys = [record("probe", OLD)]
+    keep = ["-e", '{"router_key_keep_old": true}']
+    both = {"probe": record("probe", NEW)["token"], "probe-retired": record("probe", OLD)["token"]}
+    for _ in range(2):
+        assert swap(router, tmp_path, NEW, *keep).returncode == 0
+        assert aliases(router) == both
+    assert swap(router, tmp_path, "sk-third-0123456789abc").returncode != 0
+    assert aliases(router) == both
+    assert swap(router, tmp_path).returncode == 0
+    assert aliases(router) == {"probe": both["probe"]}
+
+
 @pytest.mark.parametrize("live, value, args", [
     ([], NEW, []),
     ([record("probe", OLD)], "no-prefix-0123456789", []),
     ([{**record("probe", OLD), "expires": "2027-01-01"}], NEW, []),
+    ([{**record("probe", OLD), "permissions": {"a": True}}], NEW, []),
     ([record("probe", OLD)], NEW, ["--check"]),
 ])
 def test_nothing_is_written_when_refused_or_checked(router, tmp_path, live, value, args):
