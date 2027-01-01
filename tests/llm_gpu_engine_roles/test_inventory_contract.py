@@ -21,6 +21,14 @@ def test_site_reaches_the_serving_playbook_without_a_tag_filter():
     assert "tags" not in imports[0]
 
 
+def test_the_baseline_follows_the_loader_and_never_restarts_docker():
+    plays = _load(SITE_PLAYBOOK)
+    imports = [play.get("ansible.builtin.import_playbook") for play in plays]
+    baseline = imports.index("jacobpevans.platform.baseline")
+    assert imports[baseline - 1] == "../inventory/load_tofu.yml"
+    assert plays[baseline]["vars"]["plane_host"] == "{{ inventory_hostname }}"
+
+
 def test_each_engine_profile_and_router_alias_follow_the_single_tofu_selector():
     all_vars = load_group_vars_all()
     profiles_by_engine = all_vars["llm_gpu_active_profiles_by_engine"]

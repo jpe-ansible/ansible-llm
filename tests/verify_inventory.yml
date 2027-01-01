@@ -34,6 +34,8 @@
           llm_router_group: [router-a, router-b]
           llm_redis_group: [redis-a]
           agentgateway_group: [gateway-b]
+          docling_serve_group: [docling-a]
+          freellmapi_group: [gateway-a]
           llm_edge_group: [edge-vm-a]
           open_webui_group: [chat-a]
           llm_vllm_group: [gpu-small-a]
