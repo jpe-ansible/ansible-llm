@@ -162,7 +162,7 @@
     _small_role_models: >-
       {{ _small_case_role_deployments
          | rejectattr('role', 'in',
-             ['recorder-medium', 'large', 'openhands-local-max'])
+             ['recorder-medium', 'large', 'openhands-local-max', 'medium-fast'])
          | map(attribute='model') | list }}
     _medium_role_models: >-
       {{ _small_case_role_deployments | selectattr('role', 'equalto', 'recorder-medium')
