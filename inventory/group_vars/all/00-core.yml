@@ -43,6 +43,13 @@ hindsight_service_enabled: >-
 # model server guard (3600) > router attempt > client's stream read.
 ai_stream_read_timeout_seconds: 1800
 ai_router_request_timeout_seconds: 2400
+# One input per class of time limit; every limit on the path is computed from these.
+# The fast class is for a caller that wants to fail fast.
+ai_router_fast_timeout_seconds: 90
+# First byte of a stream. Measured: about 20 thousand prompt tokens a second, so a full window needs about 25 s.
+ai_router_first_byte_timeout_seconds: 120
+# An inner layer gives up this long before the layer around it.
+ai_router_timeout_layer_margin_seconds: 5
 # Tier 2 adds waiting time to both.
 ai_tier_2_wait_timeout_seconds: 43200
 ai_tier_2_router_request_timeout_seconds: >-
@@ -50,9 +57,6 @@ ai_tier_2_router_request_timeout_seconds: >-
 ai_tier_2_client_timeout_seconds: >-
   {{ (ai_tier_2_wait_timeout_seconds | int) + (ai_stream_read_timeout_seconds | int) }}
 ai_router_retry_after_seconds: 2
-# The HTTPS entrance's limit for the first byte. Every local rung's limit stays below it,
-# or the caller sees the entrance's 504 before the router's fallback. Change both together.
-ai_ingress_response_header_timeout_seconds: 120
 
 # Each switch mints one router key and reads its path. A path whose policy grants no read
 # fails the whole domain, so its switch stays off until the grant exists.
