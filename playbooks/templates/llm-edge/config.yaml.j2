@@ -4,8 +4,8 @@ model_list:
       model: {{ ('hosted_vllm/' ~ llm_edge_model.upstream_model_id) | to_json }}
       api_base: {{ llm_edge_upstream_url | to_json }}
       api_key: none
-      timeout: 600
-      stream_timeout: 120
+      timeout: {{ ai_router_request_timeout_seconds | int }}
+      stream_timeout: {{ ai_router_first_byte_timeout_seconds | int }}
       max_parallel_requests: {{ llm_edge_clients | map(attribute='max_parallel_requests') | sum }}
       input_cost_per_token: {{ llm_edge_input_cost_per_token }}
       output_cost_per_token: {{ llm_edge_output_cost_per_token }}

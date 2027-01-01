@@ -39,8 +39,7 @@ hindsight_service_enabled: >-
   {{ (tofu_data | default({})).get('constants', {}).get('service_state', {})
      .get('hindsight_enabled', false) is sameas true }}
 
-# Each outer layer must outlive the inner one, so only the client gives up:
-# model server guard (3600) > router attempt > client's stream read.
+# The router's attempt must outlive the client's stream read, so only the client gives up.
 ai_stream_read_timeout_seconds: 1800
 ai_router_request_timeout_seconds: 2400
 # One input per class of time limit; every limit on the path is computed from these.

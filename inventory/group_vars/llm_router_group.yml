@@ -144,12 +144,11 @@ llm_router_db_host: >-
 # does not, and expect unknown names to cost gate round-trips again.
 llm_router_large_passthrough_enabled: false
 
-# Keep the registry-selected model on the dedicated endpoint. Long prompts need
-# more time to return the first token.
+# Keep the registry-selected model on the dedicated endpoint. Its first-byte limit
+# is its own: long prompts need more time there. The whole-call limit is the router's.
 llm_router_large_role_params:
   api_base: "https://{{ llm_router_llm_large_fqdn }}:11440/v1"
   api_key: os.environ/LLM_LARGE_BEARER_TOKEN
-  timeout: 1800
   stream_timeout: 600
 
 # SSO admin identity for the LiteLLM UI (PROXY_ADMIN_ID under generic OIDC):
