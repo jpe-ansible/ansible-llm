@@ -181,7 +181,7 @@
         _environment: >-
           {{ lookup('template', _role_dir ~ '/templates/litellm.env.j2') }}
 
-    - name: OpenRouter and the always-on legs join the Hermes fallback chain
+    - name: The always-on legs form the chain, and OpenRouter adds only names
       ansible.builtin.assert:
         quiet: true
         that:
@@ -190,8 +190,8 @@
           # The catalog must keep more than the free endpoint under the
           # provider key, so newly declared paid-ZDR rungs remain represented.
           - _openrouter_groups | length > 1
+          - _openrouter_groups | difference(_config.model_list | map(attribute='model_name') | list) | length == 0
           - _local_groups == [llm_router_d1_auto_initial_group]
-          - _fallback_chain | length > 0
           - _fallback_chain | difference(_config.model_list | map(attribute='model_name') | list) | length == 0
           - (_config.router_settings.model_group_alias | list) | length > 0
           # hermes-cloud-openrouter (Kimi K2.6) stays dark: its credential is
@@ -210,8 +210,7 @@
         # The class order is asserted in test_ladder_keys_order.yml. This fixture
         # isolates credential membership for the OpenRouter provider.
         _expected_chain: >-
-          {{ (_local_groups + _openrouter_groups)
-             | select('in', llm_router_zdr_asserted_group_names) | list }}
+          {{ _local_groups | select('in', llm_router_zdr_asserted_group_names) | list }}
         _expected_rendered_chain: >-
           {{ _expected_chain
              | reject('equalto', llm_router_d1_auto_initial_group)

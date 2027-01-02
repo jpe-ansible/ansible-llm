@@ -36,6 +36,7 @@
       OPENROUTER_API_KEY: sk-or-fixture
       OPENROUTER_HERMES_KEY: sk-orh-fixture
       OPENAI_API_KEY: sk-oa-fixture
+      OPENCODE_API_KEY: sk-oc-fixture
   tasks:
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:

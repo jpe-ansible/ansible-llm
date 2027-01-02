@@ -5,8 +5,9 @@ The registry projection assumes every credential is present. Each checker is pro
 path stays the source of truth for rendered chains.
 
 Lane contract: light never leaves local rungs (an exact empty fail-fast entry); standard
-pays only over ZDR routes; critical leads with the registry subscription rung, then
-paid ZDR rungs; long shares the standard chain; every lane has an explicit entry.
+adds the ZDR Go models; critical leads with the registry subscription rung, then the
+first ZDR Go model; no lane holds a model billed per token; long shares the standard
+chain; every lane has an explicit entry.
 """
 
 from __future__ import annotations
@@ -104,22 +105,9 @@ def unzdr_paid_groups(chain: list[str], entries: list[dict]) -> list[str]:
 
 def mirrored_chains(entries: list[dict]) -> dict[str, list[str]]:
     live = [e for e in entries if e.get("enabled", True)]
-    standard = _unique(
-        group_of(e)
-        for e in live
-        if not is_free(e) and (is_local(e) or e.get("zero_data_retention") is True)
-    )
-    critical = _unique(
-        [group_of(e) for e in live if is_subscription(e)]
-        + [
-            group_of(e)
-            for e in live
-            if not is_local(e)
-            and not is_subscription(e)
-            and not is_free(e)
-            and e.get("zero_data_retention") is True
-        ]
-    )
+    go = [group_of(e) for e in live if e.get("tier") == "opencode" and e.get("zero_data_retention") is True]
+    standard = _unique([group_of(e) for e in live if is_local(e) and not is_free(e)] + go)
+    critical = _unique([group_of(e) for e in live if is_subscription(e)] + go[:1])
     return {"light": [], "standard": standard, "critical": critical, "long": standard}
 
 
@@ -130,7 +118,7 @@ def test_every_lane_has_an_explicit_chain_entry() -> None:
     chains = mirrored_chains(entries)
     assert set(chains) == set(LANES)
     assert chains["standard"], "standard lane has no local or ZDR rung"
-    assert chains["critical"], "critical lane has no subscription or ZDR paid rung"
+    assert chains["critical"], "critical lane has no subscription or ZDR Go rung"
 
 
 def test_light_group_members_are_all_local() -> None:
@@ -223,7 +211,7 @@ def test_planted_non_zdr_paid_entry_stays_out_of_standard() -> None:
     assert unzdr_paid_groups(["planted-paid"], entries) == ["planted-paid"]
 
 
-def test_critical_leads_with_the_subscription_then_zdr_paid_rungs() -> None:
+def test_critical_leads_with_the_subscription_then_a_zdr_go_model() -> None:
     entries = load_registry()
     critical = mirrored_chains(entries)["critical"]
     subscriptions = _unique(group_of(e) for e in entries if e.get("enabled", True) and is_subscription(e))

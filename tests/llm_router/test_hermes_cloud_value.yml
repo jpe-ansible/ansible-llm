@@ -52,6 +52,24 @@
     - name: Verify every routable name has a complete, wide-enough fallback ladder
       ansible.builtin.import_tasks: tasks/test_fallback_completeness.yml
 
+    - name: Verify that no fallback chain holds a model billed per token
+      ansible.builtin.assert:
+        quiet: true
+        that:
+          - _paid_models | length > 0
+          - _chain_targets | length > 0
+          - _chain_targets | intersect(_paid_models) | length == 0
+        fail_msg: "Billed per token and in a chain: {{ _chain_targets | intersect(_paid_models) }}"
+      vars:
+        _settings: "{{ _config.router_settings }}"
+        _paid_models: >-
+          {{ _config.model_list | selectattr('litellm_params.tags', 'defined')
+             | selectattr('litellm_params.tags', 'contains', 'telemetry_billing_class_paid')
+             | map(attribute='model_name') | unique | list }}
+        _chain_targets: >-
+          {{ (_settings.fallbacks + _settings.context_window_fallbacks) | map('dict2items') | flatten
+             | map(attribute='value') | flatten | union(_settings.default_fallbacks) }}
+
     - name: Capture Hermes cloud route-group membership and ordering
       ansible.builtin.set_fact:
         _hermes_cloud_route_groups_json: >-

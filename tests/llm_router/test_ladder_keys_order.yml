@@ -48,16 +48,16 @@
           - >-
             llm_router_d1_ladder_groups ==
             (llm_router_d1_zdr_rungs_by_class['local']
-             + llm_router_d1_zdr_rungs_by_class['sub']
-             + llm_router_d1_zdr_rungs_by_class['paid-zdr']) | unique | list
+             + llm_router_d1_zdr_rungs_by_class['sub']) | unique | list
           - _config.router_settings.default_fallbacks == llm_router_d1_ladder_groups
           - llm_router_model_group_aliases.auto == llm_router_primary_model
           - _hermes_fallback == _expected_hermes_fallback
           - _primary_members | length == _active_primary_members | length * llm_router_priority_tiers | length
           - _primary_orders == _expected_primary_orders
           - llm_router_d1_rungs_by_class['retains'] == []
-          # Precondition: the ordering below reads the first paid rung, so an empty class must fail here by name.
+          # Precondition: with an empty paid class, the next line proves nothing.
           - llm_router_d1_rungs_by_class['paid-zdr'] | length > 0
+          - llm_router_d1_ladder_groups | intersect(llm_router_d1_rungs_by_class['paid-zdr']) | length == 0
           - llm_router_d1_ladder_groups | intersect(_active_zdr_unasserted_terminal_rungs) | length == 0
           - _sub_rows | length > 0
           - _bad_non_zdr_subscriptions | length == 0
