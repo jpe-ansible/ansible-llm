@@ -3,8 +3,15 @@
     "ladder_groups": [
       "medium",
       "small",
-      "minimax/minimax-m3",
-      "hermes-cloud-openrouter"
+      "opencode/minimax-m3",
+      "go-kimi-k3",
+      "go-glm-5.3",
+      "go-glm-5.3-flash",
+      "go-kimi-k3.1-pro",
+      "go-mimo-pro",
+      "go-minimax-m3.1-flash",
+      "go-qwen3.7-plus",
+      "go-gemini-4-argon"
     ],
     "rungs_by_class": {
       "free": [
@@ -20,6 +27,18 @@
       ],
       "retains": [],
       "sub": [
+        "opencode/minimax-m3",
+        "go-kimi-k3",
+        "go-glm-5.3",
+        "go-glm-5.3-flash",
+        "go-kimi-k3.1-pro",
+        "go-mimo-pro",
+        "go-minimax-m3.1-flash",
+        "go-qwen3.7-plus",
+        "go-gemini-4-argon",
+        "go-deepseek-pro",
+        "go-gpt-6-luna",
+        "go-grok-4.7",
         "codex-subscription"
       ]
     }

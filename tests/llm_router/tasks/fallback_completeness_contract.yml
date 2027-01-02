@@ -105,13 +105,16 @@
     # own resolved chain, or comes before it in any rendered chain (the shared
     # default ladder included), so traffic reaches the primary only after the
     # wider group was tried. That clause also covers a primary no other group
-    # is as wide as (nothing upstream to check). A primary with no window
+    # is as wide as (nothing upstream to check). Only a group of the shared
+    # ladder counts as such a group: no chain may hold a free, retaining or
+    # paid one, however wide it is. A primary with no window
     # (wildcard) is skipped.
     _no_wide_rung: >-
       {%- set ns = namespace(bad=[]) -%}
       {%- set peers = _routing.win | dict2items | rejectattr('value', 'none')
             | rejectattr('key', 'in', llm_router_cross_modality_fail_fast_names)
-            | rejectattr('key', 'in', _routing.seeded) | list -%}
+            | rejectattr('key', 'in', _routing.seeded)
+            | selectattr('key', 'in', llm_router_d1_ladder_groups) | list -%}
       {%- set all_chains = (_routing.rungs.values() | map(attribute='general') | list) + [_routing.fallback_chain] -%}
       {%- for n, r in _routing.rungs.items() if r.general | length > 0 -%}
       {%- set own = _routing.aliases.get(n, n) -%}
