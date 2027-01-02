@@ -145,7 +145,6 @@ _openbao_secrets_static_domains_fleet:
       - {path: apps/hermes-vikunja-clerk-hermes, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-clerk-pepper, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-clerk-untrusted, optional: true, enabled: *tracker_variants}
-      - {path: apps/hermes-vikunja-clerk-jobs, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-clerk-inbox, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-clerk-openhands, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-triage, optional: true, enabled: *tracker_variants}
@@ -155,18 +154,6 @@ _openbao_secrets_static_domains_fleet:
       - {path: apps/hermes-vikunja-triage-acceptance, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-nightly-acceptance, optional: true, enabled: *tracker_variants}
       - {path: apps/hermes-vikunja-windows-acceptance, optional: true, enabled: *tracker_variants}
-      # One leaf per Slack clerk profile: the base behind its key switch, variants behind theirs.
-      - path: apps/hermes-slack-clerk
-        optional: true
-        enabled: "{{ llm_router_hermes_slack_clerk_key_enabled | default(false) | bool }}"
-      - path: apps/hermes-slack-clerk-workstation
-        optional: true
-        enabled: &slack_variants >-
-          {{ llm_router_hermes_slack_clerk_variants_enabled | default(false) | bool }}
-      - {path: apps/hermes-slack-clerk-hermes, optional: true, enabled: *slack_variants}
-      - {path: apps/hermes-slack-clerk-pepper, optional: true, enabled: *slack_variants}
-      - {path: apps/hermes-slack-clerk-openhands, optional: true, enabled: *slack_variants}
-      - {path: apps/hermes-slack-clerk-jobs, optional: true, enabled: *slack_variants}
       # These profile-key buckets are in the apps read policy. The optional
       # entries let an absent key stay empty until it is seeded.
       - path: apps/hermes-vikunja-pm
