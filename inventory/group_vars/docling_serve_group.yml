@@ -1,0 +1,4 @@
+---
+# Our values for jacobpevans.ai_apps.docling_serve.
+
+docling_serve_port: "{{ hostvars['localhost']['tofu_data'].constants.service_ports.docling_serve_api }}"
