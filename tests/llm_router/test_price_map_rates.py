@@ -167,7 +167,6 @@ def _render_model_list(entries: list[dict], rates: dict) -> list[dict]:
         llm_router_local_stream_timeout_seconds=1,
         llm_router_local_request_timeout_seconds=1,
         llm_router_local_max_parallel_requests=1,
-        llm_router_vllm_first_byte_timeout_seconds=1,
         llm_router_llm_large_base_url="https://fixture.invalid/v1",
         llm_router_llm_light_base_url="https://fixture.invalid/v1",
         llm_router_llm_vllm_base_url="https://fixture.invalid/v1",

@@ -45,8 +45,6 @@
     ai_router_request_timeout_seconds: 2400
     ai_stream_read_timeout_seconds: 1800
     ai_router_retry_after_seconds: 2
-    ai_ingress_response_header_timeout_seconds: 120
-    llm_router_vllm_first_byte_timeout_seconds: 40
     llm_router_llm_vllm_enabled: false
     llm_router_vllm_precheck_passed: false
     hermes_brain_model: "{{ llm_router_primary_model }}"

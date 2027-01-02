@@ -39,7 +39,6 @@
     ai_router_request_timeout_seconds: 2400
     ai_stream_read_timeout_seconds: 1800
     ai_router_retry_after_seconds: 2
-    ai_ingress_response_header_timeout_seconds: 120
     hermes_brain_model: medium
     hindsight_retain_model: qwen3-4b
     hermes_goal_judge_model: judge
@@ -89,7 +88,7 @@
           - _config.router_settings.retry_after | int <= llm_router_admission_budget_seconds | int
           - _config.router_settings.num_retries | int == 0
 
-    - name: Every local deployment is bounded below the ingress cut with no retries
+    - name: Every local deployment is bounded by the first-byte limit with no retries
       ansible.builtin.assert:
         quiet: true
         that:
@@ -97,25 +96,25 @@
           - _local | rejectattr('litellm_params.stream_timeout', 'defined') | list | length == 0
           - _local | rejectattr('litellm_params.num_retries', 'defined') | list | length == 0
           - _local | selectattr('litellm_params.num_retries', 'gt', 0) | list | length == 0
-          - _over_ingress | length == 0
+          - _over_first_byte | length == 0
         fail_msg: >-
           Local deployments without a bound:
           {{ _local | rejectattr('litellm_params.stream_timeout', 'defined') | map(attribute='model_name') | list }};
-          at or over the {{ ai_ingress_response_header_timeout_seconds }}s ingress cut: {{ _over_ingress }}
+          over the {{ llm_router_local_stream_timeout_seconds }}s first-byte limit: {{ _over_first_byte }}
         success_msg: >-
           {{ _local | length }} local deployments bounded at
           <= {{ _local | map(attribute='litellm_params.stream_timeout') | max }}s
-          under the {{ ai_ingress_response_header_timeout_seconds }}s ingress cut
+          within the {{ llm_router_local_stream_timeout_seconds }}s first-byte limit
       vars:
         _local: >-
           {{ _config.model_list
              | selectattr('litellm_params.api_base', 'defined')
              | selectattr('litellm_params.api_base', 'in', _local_bases)
              | rejectattr('litellm_params.model', 'search', '[*]$') | list }}
-        _over_ingress: >-
+        _over_first_byte: >-
           {{ _local
              | rejectattr('litellm_params.tags', 'contains', 'tier-2')
-             | selectattr('litellm_params.stream_timeout', 'ge', ai_ingress_response_header_timeout_seconds | int)
+             | selectattr('litellm_params.stream_timeout', 'gt', llm_router_local_stream_timeout_seconds | int)
              | map(attribute='model_name') | list }}
 
     - name: The retry budget on a local rung is a product that fits the admission budget

@@ -33,7 +33,6 @@
     llm_large_serving_host: llm-large
     llm_router_subdomain: "pve.example.test"
     ai_router_request_timeout_seconds: 2400
-    ai_ingress_response_header_timeout_seconds: 120
   tasks:
     - name: Load the role defaults as they ship
       ansible.builtin.include_vars:

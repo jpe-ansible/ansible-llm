@@ -61,6 +61,7 @@ _llm_registry_large:
       critical:
         - *security_review_alias
     order: 2
+    # Its own limit: only the admission probe waits this long, never a caller.
     first_byte_timeout: 60
     direct_route_aliases: [studio-direct, inkling-2-mini]
 
@@ -174,7 +175,7 @@ _llm_registry_large:
     serving_role: ocr
     route_group: ocr
     order: 1
-    # The first request loads the model.
+    # Its own limit: only the admission probe reads it, and the first request loads the model.
     first_byte_timeout: 60
     # Its client name comes from this route_group; `serving_role` remains an
     # internal registry selector.
