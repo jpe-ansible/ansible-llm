@@ -40,6 +40,7 @@ _llm_registry_local_gpu:
     order: 1
     catalog_limit_overrides: [context_window]
     context_window: 16384
+    timeout_class: fast
     input_cost_per_token: 0
     output_cost_per_token: 0
     probe_before_render: true
