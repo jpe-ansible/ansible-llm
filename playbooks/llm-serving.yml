@@ -213,6 +213,8 @@
       ansible.builtin.import_tasks: tasks/llm_router_rolling_restart.yml
 
 # `--skip-tags llm_router_rolling` skips both router plays; seeding still runs.
+# `--tags llm_router_seed` runs this play alone. Skip its parts with `llm_router_keys`, `llm_router_roles` and
+# `llm_router_drift`; the keys alone are `--tags llm_router_seed --skip-tags llm_router_roles,llm_router_drift`.
 #
 # Virtual keys, their budgets, and caller-facing roles — its own run_once
 # play, not a task inside the rolling converge above: seed-consumers.yml
@@ -240,8 +242,29 @@
         _hermes_agent_role_dir: "{{ llm_collections_dir }}/jacobpevans/hermes/roles/hermes_agent"
     - name: Gate on pool-member reachability
       ansible.builtin.import_tasks: tasks/pool_member_gate.yml
+    # The key scopes use the facts below. The render play sets them in a run that includes it.
+    - name: Record whether this run skipped the render play
+      ansible.builtin.set_fact:
+        _llm_router_render_skipped: "{{ not (_llm_router_serving_precheck_completed | default(false) | bool) }}"
+    - name: Resolve the key inputs without the render play
+      when: _llm_router_render_skipped | bool
+      block:
+        - name: Gather facts
+          ansible.builtin.include_tasks: tasks/gather_facts.yml
+        - name: Load router registry projections
+          ansible.builtin.include_role:
+            name: jacobpevans.llm_router.llm_router
+            tasks_from: registry.yml
+            public: true
+        - name: Resolve safe model inputs while GPU profiles are drained
+          ansible.builtin.import_tasks: tasks/resolve_llm_router_model_inputs.yml
+        - name: Record the live state that the key scopes depend on
+          ansible.builtin.include_role:
+            name: jacobpevans.llm_router.llm_router
+            tasks_from: seed-inputs.yml
   tags:
     - llm_router
+    - llm_router_seed
     - llm
     - ai
   tasks:
@@ -263,6 +286,8 @@
       ansible.builtin.include_role:
         name: jacobpevans.llm_router.llm_router
         tasks_from: drift-check.yml
+      tags:
+        - llm_router_drift
 
 # Zero-host plays do not fail. Scope this localhost assertion to routers
 # selected by --limit; GPU-only limits select none.
