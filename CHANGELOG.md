@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.2...v0.18.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **llm_router:** read the reader domains from the app login rows ([#108](https://github.com/jpe-ansible/ansible-llm/issues/108)) ([50e8580](https://github.com/jpe-ansible/ansible-llm/commit/50e8580a031895ae44e7cd59a551b4b78d0cd932))
+
 ## [0.18.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.1...v0.18.2) (2027-01-02)
 
 
