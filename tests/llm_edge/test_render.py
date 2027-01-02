@@ -23,7 +23,7 @@ def render():
         groups={"llm_gpu_serving_vllm_container_group": ["gpu"]},
         hostvars={"gpu": {"llm_active_profile": PROFILE}},
     )
-    context = {**CORE, **SETTINGS,"llm_edge_upstream_url": "http://192.0.2.30:8443/v1", "llm_edge_model": model}
+    context = {**CORE, **SETTINGS, "llm_edge_upstream_url": "http://192.0.2.30:8443/v1", "llm_edge_model": model}
 
     def _render(name):
         source = (ROOT / f"playbooks/templates/llm-edge/{name}.j2").read_text()
@@ -48,7 +48,7 @@ def test_model_entry_follows_the_active_profile_with_our_priority_and_answer_lim
     assert params["extra_body"] == {**served.get("extra_body", {}), "priority": 30}
     assert (params["timeout"], params["stream_timeout"]) == (
         CORE["ai_router_request_timeout_seconds"], CORE["ai_router_first_byte_timeout_seconds"])
-    assert params["additional_drop_params"] ==["max_completion_tokens", "n", "cache_salt"]
+    assert params["additional_drop_params"] == ["max_completion_tokens", "n", "cache_salt"]
     assert params["max_tokens"] == entry["model_info"]["max_output_tokens"] == entry["model_info"]["max_tokens"] == 16384
 
 
