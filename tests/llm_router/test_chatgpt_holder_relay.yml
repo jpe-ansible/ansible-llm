@@ -114,7 +114,9 @@
           - _holder_config.router_settings.model_group_alias[_sub_alias] == _sub_group
           - _sub_alias not in (_holder_config.model_list | map(attribute='model_name'))
           - _sub_alias not in (llm_router_virtual_keys | map(attribute='models') | flatten)
-          - _sub_alias not in (_holder_config.router_settings.fallbacks | map('dict2items') | flatten | map(attribute='value') | flatten)
+          - >-
+            _sub_alias not in (_holder_config.router_settings.fallbacks
+                               | map('dict2items') | flatten | map(attribute='value') | flatten)
 
     - name: Verify the Sol deployment, terminal chain and exact grants
       ansible.builtin.assert:
