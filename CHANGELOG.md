@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.20.0...v0.21.0) (2027-01-02)
+
+
+### Features
+
+* **llm_router:** serve Luna by default and Sol by name ([#96](https://github.com/jpe-ansible/ansible-llm/issues/96)) ([5a546c2](https://github.com/jpe-ansible/ansible-llm/commit/5a546c29959fb45090c334a7f9e785517b037e54))
+
 ## [0.20.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.19.0...v0.20.0) (2027-01-02)
 
 
