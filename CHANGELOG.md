@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.21.0...v0.21.1) (2027-01-02)
+
+
+### Performance Improvements
+
+* **site:** read no secrets in a baseline-only run ([#116](https://github.com/jpe-ansible/ansible-llm/issues/116)) ([44384d0](https://github.com/jpe-ansible/ansible-llm/commit/44384d0a34291dd55fc050c2dc64c3b6c1ac2f1b))
+
 ## [0.21.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.20.0...v0.21.0) (2027-01-02)
 
 
