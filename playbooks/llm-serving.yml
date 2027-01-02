@@ -300,6 +300,7 @@
          | intersect(groups['llm_router_group'] | default([])) }}
   tags:
     - llm_router
+    - llm_router_seed
     - llm
     - ai
   tasks:

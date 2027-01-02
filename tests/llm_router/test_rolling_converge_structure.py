@@ -53,7 +53,9 @@ def test_router_render_is_parallel_and_only_pending_restarts_roll() -> None:
 def test_seed_runs_alone_and_resolves_the_inputs_of_the_render_play() -> None:
     plays = yaml.safe_load(SERVING_PLAYBOOK.read_text(encoding="utf-8"))
     seed = next(play for play in plays if play.get("name", "").startswith("Seed llm_router"))
-    assert [play["name"] for play in plays if "llm_router_seed" in play.get("tags", [])] == [seed["name"]]
+    assert [play["name"] for play in plays if "llm_router_seed" in play.get("tags", [])] == [
+        seed["name"], "Fail loudly if the whole llm_router pool failed the reachability gate",
+    ]
 
     inputs = next(task for task in seed["pre_tasks"] if "block" in task)
     assert inputs["when"] == "_llm_router_render_skipped | bool"
