@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.17.0...v0.18.0) (2027-01-02)
+
+
+### Features
+
+* **inventory:** set one input per class of router time limit ([#99](https://github.com/jpe-ansible/ansible-llm/issues/99)) ([9d887cb](https://github.com/jpe-ansible/ansible-llm/commit/9d887cb1b2a04c384918e04c78c8e7c5860865e1))
+
 ## [0.17.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.16.0...v0.17.0) (2026-12-31)
 
 
