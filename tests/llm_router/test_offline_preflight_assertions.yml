@@ -40,7 +40,6 @@
     ai_router_request_timeout_seconds: 2400
     ai_stream_read_timeout_seconds: 1800
     ai_router_retry_after_seconds: 2
-    ai_ingress_response_header_timeout_seconds: 120
   tasks:
     - name: Add fixture members for every router serving group
       ansible.builtin.add_host:

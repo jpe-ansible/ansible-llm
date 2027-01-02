@@ -34,7 +34,7 @@
       - >-
         _profile.execution_width
         == (_serving_profiles.llm_profiles | combine(_container_serving_profiles.vllm_container_serving_profiles_core))
-           [llm_active_profile].max_num_seqs | int
+           [llm_active_profile] | jpe_ansible.llm_serving.llm_parallel_width
       - >-
         _profile.admitted_waiters
         == _profile.max_parallel_requests - _profile.execution_width

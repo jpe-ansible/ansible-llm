@@ -66,7 +66,7 @@
           - >-
             _local_keys | map(attribute='alias') | sort
             == (_local_roles | difference([
-                  'recorder-medium', 'openhands-local-max'
+                  'recorder-medium', 'openhands-local-max', 'medium-fast'
                 ])) | sort
           - _local_keys | map(attribute='models') | flatten | intersect(_cloud_groups) | length == 0
           - _recorder_key.allowed_classes == ['local']

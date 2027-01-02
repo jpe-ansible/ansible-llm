@@ -52,7 +52,7 @@
       - llm_router_large_role_params.api_base | urlsplit('hostname')
         == llm_large_serving_host ~ '.' ~ llm_router_apex_domain
       - _role_seed.large | map(attribute='params.model') | unique == [_expected_model]
-      - _role_seed.large[0].params.timeout == 1800
+      - _role_seed.large[0].params.timeout == 2395
       - _role_seed.large[0].params.stream_timeout == 600
       - _role_seed.large[1].params.timeout == llm_router_tier_2_timeout_seconds
       - _role_seed.large[1].params.stream_timeout == llm_router_tier_2_timeout_seconds

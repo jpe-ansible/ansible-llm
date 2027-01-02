@@ -214,6 +214,9 @@ Optional:
                       `context_window` and `max_output_tokens`. Every listed
                       field must also have a value on the entry; unlisted
                       limit fields stay projected from the shared catalog.
+  timeout_class       Optional class of time limit; `fast` is the only one. The
+                      router computes the whole-call limit from the class and
+                      ignores the catalog's `request_timeout`.
   monthly_budget      Deployment-level monthly USD ceiling, backed by Redis.
   max_budget          Optional deployment-level USD ceiling, backed by Redis.
                       Pair with budget_duration for a non-monthly period.

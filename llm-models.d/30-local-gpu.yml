@@ -19,7 +19,7 @@ _llm_registry_local_gpu:
         enable_thinking: false
     order: 1
     probe_before_render: true
-    # Admission probe timeout only (52-probe.yml, verify-servable.yml); stream_timeout is set separately.
+    # Its own limit: only the admission probe waits this long (52-probe.yml, verify-servable.yml), never a caller.
     first_byte_timeout: 30
     hints:
       speed: moderate
@@ -40,6 +40,7 @@ _llm_registry_local_gpu:
     order: 1
     catalog_limit_overrides: [context_window]
     context_window: 16384
+    timeout_class: fast
     input_cost_per_token: 0
     output_cost_per_token: 0
     probe_before_render: true

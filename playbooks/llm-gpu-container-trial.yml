@@ -42,7 +42,7 @@
 
     - name: Install Docker on the trial guest through the artifact cache proxy
       ansible.builtin.include_role:
-        name: dryvist.homelab.docker_engine
+        name: jacobpevans.platform.docker_engine
         apply:
           environment: "{{ llamacpp_release_proxy_environment }}"
 

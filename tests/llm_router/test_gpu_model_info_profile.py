@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import runpy
 import subprocess
 import tempfile
 from functools import lru_cache
@@ -18,7 +19,7 @@ import yaml
 
 from _group_vars import group_var
 
-from _collection_files import role_dir
+from _collection_files import collection_file, role_dir
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_DIRS = {
@@ -102,7 +103,7 @@ def _serving_profiles() -> dict:
     vllm_container_families = yaml.safe_load(
         VLLM_CONTAINER_DEFAULTS.with_name("11-profile-families.yml").read_text(encoding="utf-8")
     )["vllm_container_serving_profiles_specialized"]
-    return {
+    profiles = {
         **legacy,
         **vllm,
         **llamacpp,
@@ -110,6 +111,8 @@ def _serving_profiles() -> dict:
         **vllm_container_core,
         **vllm_container_families,
     }
+    width = runpy.run_path(str(collection_file("jpe_ansible/llm_serving/plugins/filter/parallel_width.py")))
+    return {name: {**profile, "max_num_seqs": width["parallel_width"]({}, profile)} for name, profile in profiles.items()}
 
 
 def _combine(original: dict, update: dict, recursive: bool = False) -> dict:

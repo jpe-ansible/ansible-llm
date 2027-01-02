@@ -5,7 +5,7 @@ from pathlib import Path
 import yaml
 
 from _gpu_registry_small_alternatives import assert_small_alternatives
-from test_gpu_model_info_profile import _projected_entries
+from test_gpu_model_info_profile import _projected_entries, _serving_profiles
 
 from _collection_files import role_dir
 
@@ -38,27 +38,6 @@ def _entries() -> list[dict]:
 
 GPU_CORE_DEFAULTS = role_dir("llm_gpu_serving") / "defaults/main/00-core.yml"
 LEGACY_DEFAULTS = role_dir("llm_gpu_serving") / "defaults/main/10-profiles.yml"
-
-
-def _serving_profiles() -> dict:
-    vllm_core = yaml.safe_load(VLLM_DEFAULTS.read_text(encoding="utf-8"))[
-        "vllm_serving_profiles_core"
-    ]
-    vllm_families = yaml.safe_load(
-        VLLM_DEFAULTS.with_name("11-profile-families.yml").read_text(encoding="utf-8")
-    )["vllm_serving_profiles_specialized"]
-    vllm = {**vllm_core, **vllm_families}
-    llamacpp = yaml.safe_load(LLAMACPP_DEFAULTS.read_text(encoding="utf-8"))["llamacpp_serving_profiles"]
-    sglang = yaml.safe_load(SGLANG_DEFAULTS.read_text(encoding="utf-8"))["sglang_serving_profiles"]
-    vllm_container_core = yaml.safe_load(VLLM_CONTAINER_DEFAULTS.read_text(encoding="utf-8"))[
-        "vllm_container_serving_profiles_core"
-    ]
-    vllm_container_families = yaml.safe_load(
-        VLLM_CONTAINER_DEFAULTS.with_name("11-profile-families.yml").read_text(encoding="utf-8")
-    )["vllm_container_serving_profiles_specialized"]
-    vllm_container = {**vllm_container_core, **vllm_container_families}
-    legacy = yaml.safe_load(LEGACY_DEFAULTS.read_text(encoding="utf-8"))["llm_profiles"]
-    return {**legacy, **vllm, **llamacpp, **sglang, **vllm_container}
 
 
 def test_pro6000_profiles_are_guarded_and_free(llm_model_catalog: list[dict]) -> None:
