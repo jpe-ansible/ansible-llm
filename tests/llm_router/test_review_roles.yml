@@ -146,7 +146,7 @@
         that:
           - _chatgpt | length == 1
           - "'api_key' not in _chatgpt[0].litellm_params"
-          - _chatgpt[0].litellm_params.model == 'chatgpt/' ~ llm_router_chatgpt_model
+          - _chatgpt[0].litellm_params.model == 'chatgpt/' ~ llm_router_chatgpt_luna_model
           - _chatgpt[0].litellm_params.reasoning_effort == 'xhigh'
           - _chatgpt[0].litellm_params.stream_timeout | int <= llm_router_admission_budget_seconds | int
           - _chatgpt[0].litellm_params.num_retries | int == 0
@@ -160,20 +160,20 @@
           - _chatgpt[0].litellm_params.max_budget | float == _chatgpt_entry.max_budget | float
           - _chatgpt[0].litellm_params.budget_duration == _chatgpt_entry.budget_duration
           - _chatgpt_entry.budget_duration == '1d'
-          - "'codex-subscription' in llm_router_hermes_cloud_budgeted_groups"
+          - "'codex-sub-luna' in llm_router_hermes_cloud_budgeted_groups"
           # codex-api is disabled in the registry: no api-key group, no OpenAI
           # deployment, and the paid segment ends on its last paid cloud rung.
           - llm_router_hermes_cloud_api_key_groups | length == 0
           - _openai | length == 0
           - "'codex-api' not in llm_router_external_terminal_rungs"
           - llm_router_external_terminal_rungs | last == llm_router_external_paid_rungs | last
-          - llm_router_external_subscription_rungs == ['codex-subscription']
+          - llm_router_external_subscription_rungs == ['codex-sub-luna']
           - >-
-            llm_router_external_terminal_rungs.index('codex-subscription')
+            llm_router_external_terminal_rungs.index('codex-sub-luna')
             < llm_router_external_terminal_rungs.index(llm_router_external_paid_rungs | first)
           - llm_router_external_free_rungs | intersect(llm_router_external_terminal_rungs) | length == 0
       vars:
-        _chatgpt: "{{ _config.model_list | selectattr('model_name', 'equalto', 'codex-subscription') | list }}"
+        _chatgpt: "{{ _config.model_list | selectattr('model_name', 'equalto', 'codex-sub-luna') | list }}"
         _chatgpt_entry: >-
           {{ llm_router_registry_enabled
              | selectattr('provider', 'equalto', 'chatgpt') | first }}

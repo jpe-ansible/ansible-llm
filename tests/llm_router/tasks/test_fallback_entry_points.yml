@@ -83,7 +83,12 @@
         _servable_non_primary: >-
           {{ llm_router_all_servable_models | reject('equalto', llm_router_primary_model) | list }}
         _entry_points: >-
-          {{ (llm_router_all_servable_models + _rendered_aliases) | unique | list }}
+          {{ (llm_router_all_servable_models
+              + (_rendered_aliases | difference(_cloud_route_aliases))) | unique | list }}
+        # These have the chain of their route, which the exact-match check below compares.
+        _cloud_route_aliases: >-
+          {{ _llm_router_m_hermes_cloud_models_credentialed
+             | selectattr('stable_aliases', 'defined') | map(attribute='stable_aliases') | flatten }}
         _escape_entry_points: >-
           {{ _entry_points | difference(llm_router_cross_modality_fail_fast_names)
              | difference(llm_router_context_window_no_wider_entry_points) }}
@@ -162,6 +167,11 @@
           {%- if alias in (llm_router_cross_modality_fail_fast_names
                             + llm_router_local_only_fail_fast_names) -%}
           {%- set _expected = [] -%}
+          {%- endif -%}
+          {#- An alias of a cloud route carries the chain of that route. -#}
+          {%- if alias not in llm_router_model_group_aliases -%}
+          {%- set _expected = _fallbacks_by_key.get(
+                _config.router_settings.model_group_alias[alias], []) -%}
           {%- endif -%}
           {%- if (_fallbacks_by_key[alias] | default([])) != _expected -%}
           {%- set ns.bad = ns.bad + [alias ~ ': expected=' ~ (_expected | string)

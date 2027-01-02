@@ -65,7 +65,8 @@
 # Names the role explicitly gives no general fallback, read from role data,
 # never typed: the cross-modality and local-only lists (58-review-roles.yml),
 # the credentialed CI Luna terminal (whose exact empty entry is pinned by
-# test_ci_luna_render.yml), plus every ladder terminal — a medium chain group
+# test_ci_luna_render.yml), the Sol terminal (pinned the same way by
+# test_chatgpt_holder_relay.yml), plus every ladder terminal — a medium chain group
 # with no admissible rung left
 # after it (the chain's own tail, minus every ZDR-unasserted rung for a
 # ZDR-asserted group). The terminals are recomputed here from the chain and
@@ -87,7 +88,7 @@
       {%- endfor -%}
       {{ (llm_router_cross_modality_fail_fast_names
           + llm_router_local_only_fail_fast_names
-          + llm_router_ci_luna_groups + ns.terminals) | unique | list }}
+          + llm_router_ci_luna_groups + llm_router_chatgpt_sol_groups + ns.terminals) | unique | list }}
 
 - name: Collect the violations of each contract
   ansible.builtin.set_fact:

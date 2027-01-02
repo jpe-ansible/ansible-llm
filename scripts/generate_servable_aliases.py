@@ -56,7 +56,8 @@ def load_registry(path: pathlib.Path) -> list[dict]:
         with slice_file.open(encoding="utf-8") as handle:
             data = yaml.safe_load(handle)
         for value in (data or {}).values():
-            entries.extend(value)
+            if isinstance(value, list):
+                entries.extend(value)
     if not entries:
         raise SystemExit(
             f"{path} defined no registry entries. "
@@ -87,7 +88,8 @@ def build_contract(entries: list[dict]) -> dict:
             aliases[alias] = entry["client_model_id"]
 
     # `model_group_alias` is the union of stable aliases projected from entries
-    # the router admits as servable, plus its explicit long-context exception.
+    # the router admits as servable and from its cloud routes, plus its explicit
+    # long-context exception.
     # Keep that public alias vocabulary separate from direct routes below.
     long_context_alias_ids = {
         entry["client_model_id"]
@@ -101,7 +103,7 @@ def build_contract(entries: list[dict]) -> dict:
             alias
             for entry in entries
             if (
-                (entry.get("enabled") and entry.get("servable"))
+                (entry.get("enabled") and (entry.get("servable") or entry.get("tier") == "hermes-cloud"))
                 or entry.get("client_model_id") in long_context_alias_ids
             )
             for alias in entry.get("stable_aliases", [])
