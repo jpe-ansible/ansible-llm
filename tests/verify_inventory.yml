@@ -86,6 +86,14 @@
         bao_apps_secrets: {open_webui_llm_router_key: sample-key}
         bao_local_llm_secrets: {OPEN_WEBUI_SECRET_KEY: sample-secret}
 
+- name: Verify the values docling-serve reads
+  hosts: docling_serve_group
+  gather_facts: false
+  tasks:
+    - name: Require its port
+      ansible.builtin.assert:
+        that: docling_serve_port == 5001
+
 - name: Verify the values a router reads
   hosts: llm_router_group
   gather_facts: false
