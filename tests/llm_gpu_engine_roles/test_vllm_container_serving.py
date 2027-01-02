@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import runpy
 from pathlib import Path
 
 import jinja2
@@ -26,6 +27,8 @@ def _render_default_profile(port: int = 8000) -> str:
     env = jinja2.Environment(keep_trailing_newline=True, trim_blocks=True)
     env.filters["to_json"] = lambda val, **kw: json.dumps(val, **kw)
     env.filters["combine"] = lambda value, updates: {**value, **updates}
+    width = runpy.run_path(str(ROLE_ROOT.parents[1] / "plugins/filter/parallel_width.py"))
+    env.filters["jpe_ansible.llm_serving.llm_parallel_width"] = width["parallel_width"]
 
     context = {
         **engine_defaults,
