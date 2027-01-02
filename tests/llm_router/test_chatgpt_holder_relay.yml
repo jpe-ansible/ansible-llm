@@ -81,6 +81,9 @@
     - name: Render the holder model list
       ansible.builtin.set_fact:
         _sol_group: "{{ llm_router_chatgpt_sol_groups | first }}"
+        _sub_alias: >-
+          {{ (llm_router_registry_enabled | selectattr('route_group', 'defined')
+              | selectattr('route_group', 'equalto', _sub_group) | first).stable_aliases | first }}
         _holder_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Assert the holder's chatgpt/ deployment
@@ -104,6 +107,14 @@
           {{ _holder_config.model_list | selectattr('model_name', 'equalto', _sub_group) | list }}
         _relay_key: >-
           {{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'litellm-local-chatgpt-relay') | first }}
+
+    - name: Verify that the alias adds a name to the Luna route and no deployment, grant or fallback
+      ansible.builtin.assert:
+        that:
+          - _holder_config.router_settings.model_group_alias[_sub_alias] == _sub_group
+          - _sub_alias not in (_holder_config.model_list | map(attribute='model_name'))
+          - _sub_alias not in (llm_router_virtual_keys | map(attribute='models') | flatten)
+          - _sub_alias not in (_holder_config.router_settings.fallbacks | map('dict2items') | flatten | map(attribute='value') | flatten)
 
     - name: Verify the Sol deployment, terminal chain and exact grants
       ansible.builtin.assert:
@@ -153,6 +164,7 @@
         quiet: true
         that:
           - _relay_sub | length == 1
+          - _relay_config.router_settings.model_group_alias[_sub_alias] == _sub_group
           - _relay_sol | length == 1
           - _relay_sol[0].litellm_params.model == 'openai/' ~ _sol_group
           - _relay_sol[0].litellm_params.api_base == _relay_sub[0].litellm_params.api_base
@@ -216,6 +228,7 @@
         quiet: true
         that:
           - _bare_sub | length == 0
+          - _sub_alias not in _bare_config.router_settings.model_group_alias
           - _bare_config.model_list | selectattr('model_name', 'equalto', _sol_group) | list | length == 0
           - _chatgpt_deployments | length == 0
           - llm_router_chatgpt_relay_key_env ~ '=' not in _bare_env

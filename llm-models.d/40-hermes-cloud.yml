@@ -157,6 +157,7 @@ _llm_registry_hermes_cloud:
     provider: chatgpt
     tier: hermes-cloud
     route_group: codex-sub-luna
+    stable_aliases: [codex-subscription]
     price_class: subscription
     route_rank: 10
     enabled: true

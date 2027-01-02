@@ -56,7 +56,8 @@ def load_registry(path: pathlib.Path) -> list[dict]:
         with slice_file.open(encoding="utf-8") as handle:
             data = yaml.safe_load(handle)
         for value in (data or {}).values():
-            entries.extend(value)
+            if isinstance(value, list):
+                entries.extend(value)
     if not entries:
         raise SystemExit(
             f"{path} defined no registry entries. "
