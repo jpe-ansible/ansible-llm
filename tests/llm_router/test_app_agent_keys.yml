@@ -117,9 +117,7 @@
           {{ (lookup('file', hermes_role_dir ~ '/defaults/main/150-fleet-health-profiles.yml')
               | from_yaml)['_hermes_agent_profiles_core']
              + (lookup('file', hermes_role_dir ~ '/defaults/main/154-tracker-profiles.yml')
-                | from_yaml)['_hermes_agent_tracker_profiles']
-             + (lookup('file', hermes_role_dir ~ '/defaults/main/151-slack-clerk-profiles.yml')
-                | from_yaml)['_hermes_agent_slack_clerk_profiles'] }}
+                | from_yaml)['_hermes_agent_tracker_profiles'] }}
 
     - name: Ensure clerk callers receive only the agent model grant
       ansible.builtin.import_tasks: assert_clerk_caller_grants.yml
