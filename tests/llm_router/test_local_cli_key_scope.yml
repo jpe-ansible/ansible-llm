@@ -79,8 +79,8 @@
       vars:
         _key: "{{ llm_router_virtual_keys | selectattr('alias', 'equalto', 'local-cli') | first }}"
         _expected_local_tier_models: >-
-          {{ [llm_router_small_model, llm_router_primary_model, llm_router_large_model]
-             | unique | list }}
+          {{ ([llm_router_small_model, llm_router_primary_model, llm_router_large_model]
+              + llm_router_key_shared_models) | unique | list }}
         # Classify the key's groups from the enabled registry entries that serve them.
         _key_capability_entries: >-
           {{ llm_router_registry_enabled | selectattr('route_group', 'defined')
