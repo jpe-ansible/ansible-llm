@@ -40,7 +40,7 @@
           - _sandbox_local_key | length == 1
           - _sandbox_key | length == 1
           - _sandbox_local_key[0].allowed_classes == ['local']
-          - _sandbox_local_key[0].models == llm_router_key_shared_models
+          - _sandbox_local_key[0].models == [llm_router_primary_model, 'medium-fast']
           - _sandbox_local_key[0].models | difference(_llm_router_local_tier_group_names) == ['medium-fast']
           - "'&local' in _sandbox_local_key[0].tags"
           - _config.general_settings.enforce_fallback_model_access | bool

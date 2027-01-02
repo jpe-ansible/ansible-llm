@@ -101,7 +101,7 @@
       ansible.builtin.assert:
         quiet: true
         that:
-          - _ci_fix.models == llm_router_key_shared_models
+          - _ci_fix.models == ([llm_router_primary_model] + llm_router_key_shared_models) | unique | list
           - >-
             _pr_review.models == ([llm_router_primary_model, llm_router_review_aliases.private]
                                   + llm_router_review_local_chain + llm_router_studio_model_names
