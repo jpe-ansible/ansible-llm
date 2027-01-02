@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.1...v0.18.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **llm_router:** load the two profile lists of the Hermes role ([#106](https://github.com/jpe-ansible/ansible-llm/issues/106)) ([5046361](https://github.com/jpe-ansible/ansible-llm/commit/50463618d30ecfdf460e53236f68342c87166f5f))
+
 ## [0.18.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.0...v0.18.1) (2027-01-02)
 
 
