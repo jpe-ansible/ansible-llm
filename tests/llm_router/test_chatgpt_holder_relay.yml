@@ -81,9 +81,7 @@
     - name: Render the holder model list
       ansible.builtin.set_fact:
         _sol_group: "{{ llm_router_chatgpt_sol_groups | first }}"
-        _sub_alias: >-
-          {{ (llm_router_registry_enabled | selectattr('route_group', 'defined')
-              | selectattr('route_group', 'equalto', _sub_group) | first).stable_aliases | first }}
+        _sub_alias: codex-subscription
         _holder_config: "{{ lookup('template', _role_dir ~ '/templates/config.yaml.j2') | from_yaml }}"
 
     - name: Assert the holder's chatgpt/ deployment
@@ -93,6 +91,8 @@
           - _holder_sub | length == 1
           - _holder_sub[0].litellm_params.model == 'chatgpt/' ~ llm_router_chatgpt_luna_model
           - _holder_sub[0].litellm_params.reasoning_effort == 'xhigh'
+          - _holder_sub[0].litellm_params.max_budget == 1.0
+          - _holder_sub[0].litellm_params.budget_duration == '1d'
           - _holder_sub[0].model_info.mode == 'responses'
           - "'api_base' not in _holder_sub[0].litellm_params"
           - "'api_key' not in _holder_sub[0].litellm_params"
