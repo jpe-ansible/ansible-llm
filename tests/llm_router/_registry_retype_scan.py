@@ -75,6 +75,8 @@ def _scalars(node, path=()):
 
 
 _QUOTED = re.compile(r"""['"]([^'"\n]+)['"]""")
+# A comparison of `timeout_class` names a class of time limit, which can share its word with an alias.
+_TIMEOUT_CLASS_TEST = re.compile(r"""\btimeout_class\s*(?:\|\s*default\('[^']*'\)\s*)?[!=]=\s*'[^']*'""")
 
 
 @cache
@@ -124,6 +126,7 @@ def _hits(root: Path, globs, values, contextual_values=frozenset()):
             if "llm-models.d" in path.parts or not path.is_file():
                 continue
             for where, literal in _literals(path):
+                literal = _TIMEOUT_CLASS_TEST.sub("", literal)
                 for value in values & _name_forms(literal):
                     if value not in contextual_values or _model_value_context(path, where, literal):
                         yield f"{name} [{where}] spells '{value}'"

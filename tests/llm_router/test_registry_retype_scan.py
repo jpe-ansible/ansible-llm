@@ -129,6 +129,24 @@ def test_the_scan_can_see_a_planted_literal(tmp_path: Path):
     assert consumer == ["roles/other/defaults/main.yml [model] spells 'vendor/physical-name'"], consumer
 
 
+@pytest.mark.parametrize(("model_name", "found"), [("planted-alias", 1), ("other", 0)])
+def test_a_timeout_class_is_not_a_retype_but_the_same_word_as_a_model_is(tmp_path: Path, model_name, found):
+    (tmp_path / "llm-models.d").mkdir()
+    (tmp_path / "llm-models.d" / "10.yml").write_text(
+        "_r:\n  - {client_model_id: org/planted-model, servable: true, stable_aliases: [planted-alias]}\n"
+    )
+    tasks = tmp_path / "roles/llm_router/tasks"
+    tasks.mkdir(parents=True)
+    (tasks / "x.yml").write_text(
+        "limits: >-\n"
+        "  {%- if model.timeout_class | default('planted-alias') != 'planted-alias' -%}\n"
+        f"  {{%- set model = '{model_name}' -%}}\n"
+        "  {%- endif -%}\n"
+    )
+    projection, _ = scan(tmp_path)
+    assert len(projection) == found, projection
+
+
 def test_python_dict_key_is_not_a_retype_but_a_value_still_is(tmp_path: Path):
     """A schema field name in key position (e.g. llama_cpp's `embeddings` bool flag) is not scanned;
     the identical string in value position still is. Uses a word that is not itself a registry value, so
