@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.20.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.19.0...v0.20.0) (2027-01-02)
+
+
+### Features
+
+* run the router's key step and drift report by themselves ([#113](https://github.com/jpe-ansible/ansible-llm/issues/113)) ([368a3d4](https://github.com/jpe-ansible/ansible-llm/commit/368a3d4421a7ad45e36e0a6da4aafd1b261dd0be))
+
+
+### Bug Fixes
+
+* **docling_serve:** pass the published port ([#114](https://github.com/jpe-ansible/ansible-llm/issues/114)) ([0fa8212](https://github.com/jpe-ansible/ansible-llm/commit/0fa821263806d1de4ff32ad9d1831ee6cc9ec0f0))
+
 ## [0.19.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.3...v0.19.0) (2027-01-02)
 
 

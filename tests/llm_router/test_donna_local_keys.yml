@@ -69,7 +69,8 @@
           - _donna | length == 1
           - _profiles | length == _llm_router_hermes_profile_names | length
           - _trusted.allowed_classes == _llm_router_consumer_classes_standard
-          - _trusted.models | intersect(llm_router_d1_rungs_by_class['paid-zdr']) | length > 0
+          - _trusted.models | intersect(llm_router_d1_zdr_rungs_by_class['sub']) | length > 0
+          - _trusted.models | intersect(llm_router_d1_rungs_by_class['paid-zdr']) | length == 0
           - _public.allowed_classes == _llm_router_consumer_classes_public
           - _public.tags == ['!zdr', '!local', '!sub', '!paid-zdr', '&tier-1']
           - _public.sensitivity_tag == '&sensitivity:public'

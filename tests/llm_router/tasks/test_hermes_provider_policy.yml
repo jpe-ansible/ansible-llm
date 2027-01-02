@@ -43,15 +43,17 @@
         # The Alibaba, Gemini and OpenAI API routes are disabled in the registry,
         # so their provider keys are not rendered and not in the allowed set.
         _allowed_provider_api_keys:
+          - OPENCODE_API_KEY
           - OPENROUTER_API_KEY
           - OPENROUTER_HERMES_KEY
         # The hermes-cloud tier's only OpenRouter entry consumes the dedicated
         # OPENROUTER_HERMES_KEY, so the tier-scoped set drops OPENROUTER_API_KEY
         # even though the full environment still renders it for the general
-        # openrouter tier's own :free entries.
+        # openrouter tier's own :free entries. OPENCODE_API_KEY belongs to the
+        # opencode tier.
         _allowed_registry_provider_api_keys: >-
           {{ (_allowed_provider_api_keys
-              | reject('equalto', 'OPENROUTER_API_KEY') | list)
+              | reject('in', ['OPENROUTER_API_KEY', 'OPENCODE_API_KEY']) | list)
              + ['ANTHROPIC_API_KEY']
              + (llm_router_hermes_cloud_models | default([])
                 | selectattr('provider', 'equalto', 'openai')
