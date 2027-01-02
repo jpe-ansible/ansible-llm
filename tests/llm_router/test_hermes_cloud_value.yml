@@ -58,14 +58,17 @@
         that:
           - _paid_models | length > 0
           - _chain_targets | length > 0
-          - _chain_targets | intersect(_paid_models) | length == 0
-        fail_msg: "Billed per token and in a chain: {{ _chain_targets | intersect(_paid_models) }}"
+          - _chain_targets | intersect(_paid_models + _paid_aliases) | length == 0
+        fail_msg: "Billed per token and in a chain: {{ _chain_targets | intersect(_paid_models + _paid_aliases) }}"
       vars:
         _settings: "{{ _config.router_settings }}"
         _paid_models: >-
           {{ _config.model_list | selectattr('litellm_params.tags', 'defined')
              | selectattr('litellm_params.tags', 'contains', 'telemetry_billing_class_paid')
              | map(attribute='model_name') | unique | list }}
+        _paid_aliases: >-
+          {{ _settings.model_group_alias | dict2items
+             | selectattr('value', 'in', _paid_models) | map(attribute='key') | list }}
         _chain_targets: >-
           {{ (_settings.fallbacks + _settings.context_window_fallbacks) | map('dict2items') | flatten
              | map(attribute='value') | flatten | union(_settings.default_fallbacks) }}
