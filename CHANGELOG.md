@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.3...v0.19.0) (2027-01-02)
+
+
+### Features
+
+* **llm-models:** put GLM-OCR in the fast class of time limit ([#103](https://github.com/jpe-ansible/ansible-llm/issues/103)) ([19624d7](https://github.com/jpe-ansible/ansible-llm/commit/19624d733fecda5a2e6c51deeca02c23453030b5))
+
 ## [0.18.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.2...v0.18.3) (2027-01-02)
 
 
