@@ -9,7 +9,7 @@ collections:
   # The router and its spend store.
   - name: https://github.com/jpe-ansible/ansible-collection-llm-router.git
     type: git
-    version: v0
+    version: v0.28.0
 
   # Docker on the gateway guests, the restart policy of systemd services, the package upgrade.
   - name: https://github.com/jpe-ansible/ansible-collection-platform.git
