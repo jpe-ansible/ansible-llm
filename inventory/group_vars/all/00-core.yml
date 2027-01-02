@@ -57,6 +57,10 @@ ai_tier_2_client_timeout_seconds: >-
   {{ (ai_tier_2_wait_timeout_seconds | int) + (ai_stream_read_timeout_seconds | int) }}
 ai_router_retry_after_seconds: 2
 
+# Router keys no longer declared: the converge deletes their live key.
+llm_router_retired_key_aliases:
+  - hermes-tracker-reporter
+
 # Each switch mints one router key and reads its path. A path whose policy grants no read
 # fails the whole domain, so its switch stays off until the grant exists.
 llm_router_oss_ci_key_enabled: true
