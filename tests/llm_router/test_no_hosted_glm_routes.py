@@ -73,7 +73,7 @@ def test_hosted_glm_routes_and_router_name_lists_are_absent() -> None:
                 )
 
     hermes_registry = yaml.safe_load((REPO_ROOT / REGISTRY_FILES[1]).read_text(encoding="utf-8"))
-    hermes_entries = next(iter(hermes_registry.values()))
+    hermes_entries = hermes_registry["_llm_registry_hermes_cloud"]
     kimi = next(
         entry
         for entry in hermes_entries
