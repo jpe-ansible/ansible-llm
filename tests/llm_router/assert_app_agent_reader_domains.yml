@@ -9,8 +9,6 @@
     - {file: "{{ playbook_dir }}/../fixtures/agent_app_logins.yml", name: _app_login_fixture}
     - {file: "{{ playbook_dir }}/../../inventory/group_vars/all/openbao_secrets/10-domains-identities.yml",
        name: _identity_vars}
-    - {file: "{{ router_role_dir }}/defaults/main/81-app-agents.yml",
-       name: _llm_router_app_agent_defaults}
 
 - name: Read the app-agent tier readers from inventory
   ansible.builtin.set_fact:
@@ -23,8 +21,6 @@
          | selectattr('name', 'equalto', 'local-llm') | first).paths }}
   vars:
     agent_callers_app_logins: "{{ _app_login_fixture.agent_callers_app_logins }}"
-    llm_router_slack_clerk_app_tiers: "{{ _llm_router_app_agent_defaults.llm_router_slack_clerk_app_tiers }}"
-    openbao_agent_tier_reader_extra_tiers: "{{ _identity_vars.openbao_agent_tier_reader_extra_tiers }}"
 
 - name: Load the domain groups
   ansible.builtin.include_vars:
@@ -59,9 +55,7 @@
         | selectattr('mount', 'defined') | map(attribute='path') | list
         | intersect(_tiers) | length == 0
   vars:
-    # One per app login row, in the shared rows' order, then the named tiers
-    # that are not app logins. Every name a hand list used to carry stays
-    # identical; vikunja-machines is the row that list lacked.
+    # One per app login row, in the shared rows' order.
     _tiers:
       - vikunja-read
       - vikunja-write
@@ -84,5 +78,3 @@
       - zammad-duet
       - youtrack-write
       - semaphore-write
-      - slack-clerk-read
-      - slack-clerk-post

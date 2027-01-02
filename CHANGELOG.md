@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.18.3](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.2...v0.18.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **llm_router:** read the reader domains from the app login rows ([#108](https://github.com/jpe-ansible/ansible-llm/issues/108)) ([50e8580](https://github.com/jpe-ansible/ansible-llm/commit/50e8580a031895ae44e7cd59a551b4b78d0cd932))
+
+## [0.18.2](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.1...v0.18.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **llm_router:** load the two profile lists of the Hermes role ([#106](https://github.com/jpe-ansible/ansible-llm/issues/106)) ([5046361](https://github.com/jpe-ansible/ansible-llm/commit/50463618d30ecfdf460e53236f68342c87166f5f))
+
+## [0.18.1](https://github.com/jpe-ansible/ansible-llm/compare/v0.18.0...v0.18.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **gpu:** take the Docker engine of the trial from the platform collection ([#102](https://github.com/jpe-ansible/ansible-llm/issues/102)) ([201094e](https://github.com/jpe-ansible/ansible-llm/commit/201094ed35e15dd0352975cee3f9ca4a9822c60c))
+
 ## [0.18.0](https://github.com/jpe-ansible/ansible-llm/compare/v0.17.0...v0.18.0) (2027-01-02)
 
 
